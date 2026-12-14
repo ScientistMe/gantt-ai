@@ -361,11 +361,10 @@ case.
 **FEATURE + BUG FIX - Backlog TODO 50: User Stories nestable inside other User Stories, Tasks
 visible as rows in the timeline**
 
-**Reported/requested by the user**: "1) When I drag a User Story into another User Story,
-nothing happens — the correct flow would be to check whether I'm dropping the item inside
-another one, check if it already has a parent, remove it, and attach the new parent. 2) I'd
-like to also see the tasks contained in a User Story, expanding it like the other hierarchy
-levels, with the option to hide them from the Level menu."
+**Problem and request**: 1) dragging a User Story onto another User Story did nothing — the
+expected behavior is to make it a child of the target, removing its current parent if it has
+one; 2) the Tasks contained in a User Story could not be shown in the timeline by expanding it
+like the other hierarchy levels, with the option to hide them from the Level menu.
 
 **Cause of bug (1)**: dragging a User Story onto another User Story computed the new parent
 as "the same parent as the target User Story" (becoming a sibling) instead of "the target
@@ -374,8 +373,8 @@ parent (the common case), this computed the same value as the current parent and
 silently discarded as a no-op. The write to Azure DevOps (`setParent`) already correctly
 handled removing the old parent and adding the new one, so no change was needed there.
 
-**Fix (1)**: dropping an item onto ANY row (Epic, Feature, or User Story) now makes it a child
-of that row, uniformly — exactly the algorithm described.
+**Fix (1)**: dropping an item onto ANY row (Epic, Feature or User Story) now makes it a child
+of that row, uniformly.
 
 **Feature (2)**: new "Up to Task" option in the Level menu. Tasks are shown as rows nested
 under their parent User Story (or Epic/Feature), with a draggable bar like any other leaf
@@ -385,11 +384,9 @@ actions (multi-select + bulk date shift) remain intentionally scoped to User Sto
 today.
 
 **Verified only through code and data inspection**, not through live interaction in this
-specific release — at the user's explicit request, since they will do the manual testing
-themselves. Confirmed the real dataset contains 7,205 Tasks with valid `parentId` links to
-their User Stories, and that the app loads without errors with the new Level option selected
-(4,200+ visible rows, no crash). The drag/reparent flow itself was not exercised live in this
-release.
+release; a manual test of the drag/reparent flow is planned separately. Confirmed that the real
+dataset contains 7,205 Tasks with valid `parentId` links to their User Stories, and that the app
+loads without errors with the new Level option selected (4,200+ visible rows, no crash).
 
 ---
 
@@ -397,9 +394,9 @@ release.
 **CRITICAL FIX - Backlog TODO 49: Azure DevOps stopped loading anything on large
 organizations — real cause found and fixed**
 
-**Reported by the user**, with a real log from their own Windows machine: "I keep seeing the
-new versions pull down Azure data, but I don't see anything in the Gantt" — the log showed
-loads consistently timing out after 180 seconds, for both Azure DevOps and Jira.
+**Problem**: on large organizations, new versions downloaded the Azure DevOps data but showed
+nothing in the Gantt; the logs showed loads consistently timing out after 180 seconds, for both
+Azure DevOps and Jira.
 
 **Real cause found live** (not the same one assumed in the previous two releases): Azure
 DevOps's batch-fetch endpoint (`workitemsbatch`) **does not accept `fields` and `$expand`
@@ -422,12 +419,12 @@ dependencies every time it ran — including right after adding that very depend
 sped up Jira's sprint calendar (a project's boards are now fetched in parallel instead of one
 at a time).
 
-**Rigorously live-verified** against the user's real Azure DevOps organization (the same one
-from the attached log): before the fix, every load attempt failed after 180 seconds with
-hundreds of bisections. After the fix: **0 bisections**, **12,528/12,528 items fetched
-successfully** (none actually inaccessible), full load completed in **10.5 seconds** instead
-of failing after 3 minutes. The Gantt now correctly shows 5 projects, 102 Epics, and thousands
-of real User Stories — data that had never made it onto the screen before.
+**Rigorously verified live** against a real Azure DevOps organization with the same symptom:
+before the fix, every load attempt failed after 180 seconds with hundreds of bisections. After
+the fix: **0 bisections**, **12,528/12,528 items fetched successfully** (none actually
+inaccessible), full load completed in **10.5 seconds** instead of failing after 3 minutes. The
+Gantt now correctly shows 5 projects, 102 Epics and thousands of User Stories — data that had
+never made it onto the screen before.
 
 ---
 
@@ -435,10 +432,9 @@ of real User Stories — data that had never made it onto the screen before.
 **BUG FIX - Backlog TODO 48: some edits were missing the targeted post-write refresh (had to
 wait for the 2-minute auto-refresh to see them reflected)**
 
-**Reported by the user**: "when I move a date, drag a bar, or make any kind of change that
-affects an item, I want that item's state re-read from the provider and the graphical view
-updated right away for it. Having to wait up to 2 minutes for a refresh to actually see a
-change to an item just isn't workable."
+**Problem**: after moving a date, dragging a bar or making any other change to an item, the
+view did not re-read that item from the provider, so the change could take up to 2 minutes (the
+next automatic refresh) to show.
 
 **Cause**: a targeted refresh mechanism (`refreshNodeFromAdo`, since TODO 10.3) already
 existed to re-read ONE item's authoritative state from the provider right after a write,
@@ -466,10 +462,9 @@ this fix, neither case triggered it.
 **BUG FIX - Backlog TODO 47: data disappearing from the Gantt after a failed refresh, ESC
 discarding everything instead of showing what had already loaded**
 
-**Reported by the user**: "1) I'm trying to load Azure DevOps again, the PAT pulls down some
-data but then I see nothing in the Gantt. 2) When loading something very large (Jira) and I
-interrupt it by pressing ESC, it tells me the data was kept but actually nothing loads — I'd
-expect it to at least load the stories/features/epics it had already loaded by that point."
+**Problem**: 1) after loading Azure DevOps, data was downloaded but the Gantt stayed empty;
+2) interrupting a very large load (e.g. Jira) with ESC reported that the data had been kept, but
+nothing was shown — not even the epics, features and stories already loaded up to that point.
 
 **Cause 1 (data disappearing)**: `loadFromADO()` always replaced the ENTIRE `ALL_NODES` with
 only the nodes that arrived in THIS attempt — if a provider failed (even from a transient
@@ -495,15 +490,13 @@ recent load that already applied" (only then are results discarded). The message
 ESC was updated to reflect the real behavior ("...loading continues in the background and
 will update on its own once done") instead of implying nothing more would happen.
 
-**Live-verified**: confirmed the app still loads/boots correctly after these changes, and that
-an Azure DevOps failure (reproduced live with the user's real PAT, currently with reduced org
-access) is handled correctly, still showing the rest of the data with no errors. **Not
-live-reproduced end-to-end**: the exact "ESC during a long load → data still arrives
-afterward" sequence — in this environment Azure DevOps now fails quickly (there's no longer a
-load long enough to cancel mid-way) and no real Jira account is configured here; the logic's
-correctness was verified by carefully reading the code and its flow, not by observing the
-exact scenario the user reported. Recommend the user re-test this themselves, since they have
-real conditions (an actually long Jira load) to fully confirm fix 2.
+**Verified live**: the app still loads and starts correctly after these changes, and an Azure
+DevOps failure (reproduced live with a token that has reduced access to the organization) is
+handled correctly, still showing the rest of the data with no errors. **Not reproduced live end
+to end**: the exact sequence "ESC during a long load → the data still arrives afterwards" — in
+the test environment Azure DevOps fails quickly (there is no load long enough to cancel halfway)
+and no real Jira account is configured; the correctness of the logic was verified by reading the
+code and its flow. A test on a genuinely long Jira load is recommended to fully confirm fix 2.
 
 ---
 
@@ -547,8 +540,8 @@ becomes a no-op if it no longer matches the current one. Also fixed the second r
 overall timeout (previously only per-request timeouts existed, which weren't enough when many
 fast requests pile up on a project with many iterations).
 
-**FEATURE — all 8 remaining TODO 44 items** (a feature list proposed in an earlier session,
-built in full at the user's explicit request):
+**FEATURE — all 8 remaining TODO 44 items** (from a feature list proposed earlier, now built
+in full):
 
 - **Critical path**: a toolbar button that highlights, with a colored border, the longest chain
   of dependency-linked items (a simplified CPM algorithm — memoized DFS over duration, with a
@@ -851,8 +844,8 @@ blurred glow.
 ## v1.17.7 (July 2026)
 **BUG FIX - Backlog TODO 18: "Check now" said "up to date" right after a real release**
 
-**User-reported**: right after confirming the website was already on v1.17.6, clicking
-"Check now" in the app (still on v1.17.5) reported "you're up to date" — clearly wrong.
+**Problem**: right after a new version was published, "Check now" in an app still on the
+previous version reported "you're up to date" — wrong.
 
 **Cause**: the update-information file (and the update packages themselves) had no explicit
 "don't cache this" instruction, so they got cached and served again unchanged even after a
@@ -868,38 +861,37 @@ fixed right away, verified live before considering this closed.
 ## v1.17.6 (July 2026)
 **BUG FIX - Backlog TODO 17: work items created on non-ADO providers with no project**
 
-**User-reported**: creating a work item on Trello, the bar didn't show up on the item's own
-row despite having start/end dates set, and a dark/wrong-looking bar showed up on the parent
+**Problem**: after creating a work item on Trello, no bar appeared on the item's own row even
+though start and end dates were set, and a dark, wrong-looking bar appeared on the parent
 instead.
 
-**Cause found live, on your real Trello data**: creating a new work item didn't pass the
-parent's project through to the adapter — Azure DevOps isn't affected (it derives it from
-its own data), but Trello (and potentially other non-ADO providers) needed it to work
-correctly. The new work item ended up with no project assigned, which excluded it from the
-filters and crashed the project menu the next time it rendered.
+**Cause found live, on real Trello data**: creating a new work item didn't pass the parent's
+project through to the adapter — Azure DevOps isn't affected (it derives it from its own data),
+but Trello (and potentially other non-ADO providers) needed it to work correctly. The new work
+item ended up with no project assigned, which excluded it from the filters and crashed the
+project menu the next time it rendered.
 
 **Fix**: a new work item now correctly inherits its parent's project, same as it already
 does for the hierarchy. Also hardened a related weak spot so a similar gap in a future
 provider can no longer take down the whole app. The work item already created with this bug
-in your real data was repaired in place, no data lost.
+was repaired in place, with no data lost.
 
 ---
 
 ## v1.17.5 (July 2026)
 **BUG FIX - Backlog TODO 16: multi-provider handling in work item creation + crash with real Trello data**
 
-**User-reported**: clicking "+" on a row from a provider other than Azure DevOps, the
-create modal still showed "Create on Azure DevOps" — an understandable source of
-confusion, even though the write already correctly went to the right provider. Fixed: the
-button label (and the confirmation messages after creating, renaming, or changing dates)
-now always names the actual provider involved. Also fixed the initial loading screen,
-which always named Azure DevOps regardless of which providers were configured.
+**Problem**: clicking "+" on a row of a provider other than Azure DevOps, the creation modal
+still showed "Create on Azure DevOps" — confusing, even though the write already went to the
+right provider. Fixed: the button label (and the confirmation messages after creating,
+renaming or changing dates) now always names the provider involved. The initial loading
+screen, which always named Azure DevOps whatever providers were configured, was fixed too.
 
-**Found while verifying this, with your real Trello data**: the app crashed on launch as
-soon as it loaded work items with non-numeric ids (Trello ids are alphanumeric strings, not
-numbers like Azure DevOps/Jira) — the bar coloring logic assumed numeric ids. Fixed: it now
-works with any id format, without changing the color already assigned to existing Azure
-DevOps work items.
+**Found during verification, with real Trello data**: the app crashed on launch as soon as
+it loaded work items with non-numeric ids (Trello ids are alphanumeric strings, not numbers
+like Azure DevOps/Jira) — the bar coloring logic assumed numeric ids. Fixed: it now works with
+any id format, without changing the color already assigned to existing Azure DevOps work
+items.
 
 ---
 
@@ -1114,8 +1106,8 @@ these services — don't take them for granted like the rest of the app.
   no UI code hand-written per provider, a future ninth provider will only need its
   adapter file.
 - Loading made resilient: if one of these providers (not yet verified) fails to load,
-  the others — including your real ADO connection — keep working normally; the error is
-  shown with a toast indicating which provider failed, without blocking the others.
+  the others — including an existing Azure DevOps connection — keep working normally; the
+  error is shown with a toast indicating which provider failed, without blocking the others.
   Verified live with a dummy provider that always fails: the 12,446 real ADO nodes
   remained intact.
 - Each provider maps the application's Epic/Feature/User Story/Task hierarchy in its own

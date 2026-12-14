@@ -362,11 +362,11 @@ tasto destro, e assenza del menu contestuale nativo in entrambi i casi.
 **FEATURE + BUG FIX - Backlog TODO 50: User Story annidate dentro altre User Story, Task
 visibili come righe nella timeline**
 
-**Segnalato/richiesto dall'utente**: "1) quando sposto una user story dentro un'altra user
-story vedo che la cosa non accade — il flusso corretto sarebbe verificare se sto spostando
-l'item dentro un altro, controllare se ha già un parent, rimuoverlo, e associare il nuovo
-parent. 2) vorrei vedere anche i task contenuti nella user story, espandendola come per le
-altre gerarchie, con possibilità di nasconderli dal menu Livello."
+**Problema e richiesta**: 1) trascinare una User Story su un'altra User Story non produceva
+nessun effetto — il comportamento atteso è renderla figlia della destinazione, rimuovendo il
+parent attuale se presente; 2) i Task contenuti in una User Story non si potevano mostrare nella
+timeline espandendola come gli altri livelli della gerarchia, con la possibilità di nasconderli
+dal menu Livello.
 
 **Causa del bug (1)**: trascinare una User Story sopra un'altra User Story calcolava il nuovo
 parent come "lo stesso parent della User Story bersaglio" (diventa un fratello) invece di "la
@@ -388,8 +388,7 @@ multiple (selezione + spostamento in blocco) restano intenzionalmente limitate a
 Story, come oggi.
 
 **Verificato solo tramite ispezione del codice e dei dati**, non con interazione dal vivo su
-questa release specifica — su richiesta esplicita dell'utente, che effettuerà lui stesso il
-test manuale. Confermato che il dataset reale contiene 7.205 Task con `parentId` validi verso
+questa release specifica; un test manuale è previsto a parte. Confermato che il dataset reale contiene 7.205 Task con `parentId` validi verso
 le rispettive User Story, e che l'app carica senza errori con la nuova opzione di Livello
 selezionata (4200+ righe visibili, nessun crash). Il flusso di trascinamento/riparent non è
 stato esercitato dal vivo in questa release.
@@ -398,10 +397,9 @@ stato esercitato dal vivo in questa release.
 **CRITICAL FIX - Backlog TODO 49: Azure DevOps non caricava più nulla su organizzazioni grandi
 — causa reale trovata e risolta**
 
-**Segnalato dall'utente**, con un log reale dalla propria macchina Windows: "continuo a vedere
-che le nuove versioni tirano giù i dati di Azure, ma non vedo nulla nel Gantt" — il log
-mostrava caricamenti che finivano sempre in timeout dopo 180 secondi, sia per Azure DevOps che
-per Jira.
+**Problema**: su organizzazioni grandi, le nuove versioni scaricavano i dati di Azure DevOps ma
+il Gantt restava vuoto; i log mostravano caricamenti che andavano sempre in timeout dopo 180
+secondi, sia per Azure DevOps sia per Jira.
 
 **Causa reale trovata dal vivo** (non la stessa ipotizzata nelle due release precedenti):
 l'endpoint di fetch a blocchi di Azure DevOps (`workitemsbatch`) **non accetta `fields` e
@@ -426,8 +424,8 @@ volta che veniva aggiornato — incluso subito dopo aver aggiunto la dipendenza 
 Migliorata anche la velocità del calendario sprint di Jira (i "board" di un progetto vengono
 ora recuperati in parallelo invece che uno alla volta).
 
-**Verificato dal vivo in modo rigoroso** contro l'organizzazione Azure DevOps reale
-dell'utente (la stessa che appare nel log allegato): prima del fix, ogni tentativo di
+**Verificato dal vivo in modo rigoroso** su un'organizzazione Azure DevOps reale
+con lo stesso sintomo: prima del fix, ogni tentativo di
 caricamento falliva dopo 180 secondi con centinaia di bisezioni. Dopo il fix: **0
 bisezioni**, **12.528/12.528 item recuperati con successo** (nessuno davvero inaccessibile),
 caricamento completo in **10,5 secondi** invece di fallire dopo 3 minuti. Il Gantt ora mostra
@@ -438,10 +436,9 @@ mai arrivati a comparire.
 **BUG FIX - Backlog TODO 48: refresh mirato mancante dopo alcune modifiche (bisogna aspettare
 il refresh automatico ogni 2 minuti per vederle riflesse)**
 
-**Segnalato dall'utente**: "quando sposto una data, o muovo una barra o faccio qualsiasi tipo
-di modifica che impattano un item, per quell'item voglio che riesegui una lettura dello stato
-dal provider ed aggiorni la situazione grafica nell'app. Questo perché non è possibile dover
-aspettare un refresh dopo 2 minuti per vedere concretizzata una modifica ad un item."
+**Problema**: dopo aver spostato una data, trascinato una barra o fatto qualsiasi altra modifica
+a un elemento, la vista non rileggeva quell'elemento dal provider, quindi la modifica poteva
+impiegare fino a 2 minuti (il refresh automatico successivo) per comparire.
 
 **Causa**: esiste già dal TODO 10.3 un meccanismo di refresh mirato (`refreshNodeFromAdo`) che
 rilegge lo stato autoritativo di UN item dal provider subito dopo una scrittura, senza
@@ -470,11 +467,10 @@ anche dopo l'annullamento — prima di questo fix non accadeva in nessuno dei du
 **BUG FIX - Backlog TODO 47: dati che spariscono dal Gantt dopo un refresh fallito, ESC che
 scarta tutto invece di mostrare quanto già caricato**
 
-**Segnalato dall'utente**: "1) Sto provando a caricare ancora azuredevops, il PAT tira giù dei
-dati ma poi nel Gantt non vedo nulla. 2) Quando sta caricando qualcosa di molto grande (Jira)
-e interrompo premendo ESC, mi dice che i dati sono stati mantenuti ma in realtà non carica
-nulla — mi aspetterei che caricasse almeno le storie/feature/epic già caricate fino a quel
-momento."
+**Problema**: 1) caricando Azure DevOps, i dati venivano scaricati ma il Gantt restava vuoto;
+2) interrompendo con ESC un caricamento molto grande (per esempio Jira) compariva il messaggio
+che i dati erano stati mantenuti, ma non veniva mostrato nulla — nemmeno le epic, feature e
+storie già caricate fino a quel momento.
 
 **Causa 1 (dati che spariscono)**: `loadFromADO()` sostituiva SEMPRE l'intero `ALL_NODES` con
 i soli nodi arrivati in QUESTO tentativo — se un provider falliva (anche solo per un errore di
@@ -506,15 +502,15 @@ reale ("...il caricamento continua in background e si aggiornerà da solo al ter
 di lasciar intendere che nulla sarebbe più successo.
 
 **Verificato dal vivo**: confermato che l'app continua a caricare/avviarsi correttamente dopo
-le modifiche, e che un fallimento di Azure DevOps (riprodotto dal vivo con il PAT reale
-dell'utente, attualmente con accesso ridotto sull'org) viene gestito correttamente mostrando
+le modifiche, e che un fallimento di Azure DevOps (riprodotto dal vivo con un token con
+accesso ridotto all'organizzazione) viene gestito correttamente mostrando
 comunque il resto dei dati senza errori. **Non riprodotta dal vivo end-to-end** la sequenza
 esatta "ESC durante un caricamento lungo → i dati arrivano comunque dopo" — in questo
 ambiente Azure DevOps fallisce rapidamente (non c'è più un caricamento abbastanza lungo da
 annullare a metà) e non è configurato alcun account Jira reale; la correttezza della logica è
-stata verificata leggendo con attenzione il codice e il suo flusso, non osservando l'esatto
-scenario riportato dall'utente. Consigliato un nuovo test da parte dell'utente stesso, che ha
-condizioni reali (un caricamento Jira effettivamente lungo) per confermare pienamente il fix 2.
+stata verificata leggendo con attenzione il codice e il suo flusso, non osservando lo scenario
+esatto. Si consiglia una prova su un caricamento Jira davvero lungo per confermare
+pienamente il fix 2.
 
 ## v1.17.31 (Luglio 2026)
 **UX IMPROVEMENT - Backlog TODO 46: rendere visibili ovunque le feature di baseline e TODO 44**
@@ -556,8 +552,8 @@ sprint"): il fetch del calendario sprint per progetto ora ha un timeout compless
 (prima i timeout erano solo per singola richiesta, insufficienti quando tante richieste veloci
 si accumulano su un progetto con molte iterazioni).
 
-**FEATURE — tutte le 8 funzioni rimaste del TODO 44** (lista di feature proposte in una sessione
-precedente, sviluppate per intero su richiesta esplicita dell'utente):
+**FEATURE — tutte le 8 funzioni rimaste del TODO 44** (da un elenco di funzionalità proposto in
+precedenza, ora realizzato per intero):
 
 - **Percorso critico**: bottone in toolbar che evidenzia con un bordo colorato la catena più
   lunga di elementi collegati da dipendenze (algoritmo CPM semplificato — DFS memoizzata sulla
@@ -653,7 +649,7 @@ non solo letto come codice.
 ## v1.17.27 (Luglio 2026)
 **BUG FIX - Backlog TODO 42: gerarchia Epic→Story mancante su progetti Jira "classic"**
 
-**Segnalato dall'utente**: sincronizzando un progetto Jira, le Epic venivano scaricate ma
+**Problema**: sincronizzando un progetto Jira, le Epic venivano scaricate ma
 apparivano vuote — nessuna User Story/Task/Bug annidata sotto, nonostante esistessero
 davvero lato Jira.
 
@@ -671,12 +667,12 @@ correttamente anche sui progetti "classic".
 
 **Trasparenza**: corretto e verificato con test mirati sulla logica (simulando dati realistici
 di un progetto classic), ma non è stato possibile verificarlo dal vivo contro un'istanza Jira
-reale in questo ambiente — resta da confermare con la tua prossima sincronizzazione.
+reale in questo ambiente — resta da confermare con una sincronizzazione reale.
 
 ## v1.17.26 (Luglio 2026)
 **UX IMPROVEMENT - Backlog TODO 41: velocità zoom orizzontale invertita**
 
-**Richiesto dall'utente**: lo zoom orizzontale (Ctrl+scroll) era veloce di default e più
+**Richiesta**: lo zoom orizzontale (Ctrl+scroll) era veloce di default e più
 rapido ancora tenendo premuto Shift (TODO 11). L'esperienza migliore è il contrario: veloce
 di default, più preciso/lento con Shift premuto.
 
@@ -686,7 +682,7 @@ scroll quella precisa. Aggiornato anche il testo della guida in-app in tutte le 
 ## v1.17.25 (Luglio 2026)
 **BUG FIX - Backlog TODO 40: sync Jira poteva bloccarsi, chiusura finestra Windows ancora lenta**
 
-**Segnalato dall'utente**: 1) sincronizzando un progetto Jira, il caricamento si è bloccato
+**Problema**: 1) sincronizzando un progetto Jira, il caricamento si è bloccato
 sulla dicitura "calendario sprint" senza andare più avanti, costringendo a chiudere e
 riaprire l'app; 2) su Windows la finestra rimane visibile per almeno 5 secondi dopo aver
 cliccato sulla X, nonostante il fix precedente (TODO 29).
@@ -726,7 +722,7 @@ confermare con un test reale.
 ## v1.17.24 (Luglio 2026)
 **BUG FIX - Strumenti di sviluppo si aprivano da soli su Windows**
 
-**Segnalato dall'utente**: su Windows, la finestra degli strumenti di sviluppo (l'equivalente
+**Problema**: su Windows, la finestra degli strumenti di sviluppo (l'equivalente
 della console di un browser) si apriva automaticamente ogni volta all'avvio dell'app.
 
 **Causa**: un'impostazione (`enableInspector`) rimasta attiva dalla fase di sviluppo, mai
@@ -741,7 +737,7 @@ l'apertura automatica.
 ## v1.17.23 (Luglio 2026)
 **CRITICAL FIX - Live-update su Windows: rilevamento cartella d'installazione poteva puntare a C:\Windows\System32**
 
-**Segnalato dall'utente**: nel tentativo di aggiornamento successivo alla conferma del TODO
+**Problema**: nel tentativo di aggiornamento successivo alla conferma del TODO
 34, l'`updater.log` ha mostrato `installDir=C:\Windows\System32` — l'aggiornamento ha
 tentato di estrarre i file dell'app dentro la cartella di sistema di Windows, fallendo solo
 perché Windows nega la scrittura lì senza permessi di amministratore.
@@ -777,7 +773,7 @@ diverso.
 
 **Ricerca per tag**: la casella di ricerca nella sidebar (che già cercava per titolo,
 assegnatario e ID) ora cerca anche nei tag/etichette dell'attività — stessa casella, nessun
-filtro nuovo da imparare. Implementato per Azure DevOps (verificato dal vivo sui tuoi dati
+filtro nuovo da imparare. Implementato per Azure DevOps (verificato dal vivo su dati
 reali: 12.613 elementi ricaricati correttamente con il nuovo campo). Esteso anche agli altri
 8 provider non ancora verificati dal vivo, sullo stesso concetto nativo di ciascuno (labels
 per Jira/GitLab/GitHub/Shortcut, etichette colorate per Trello, tag nativi per YouTrack,
@@ -788,7 +784,7 @@ reali.
 ## v1.17.21 (Luglio 2026)
 **BUG FIX - Backlog TODO 34: terzo log reale, "Accesso negato" persistente su tutti e 3 i tentativi**
 
-**Segnalato dall'utente**: terzo `updater.log` reale, con lo stesso identico errore su tutti e
+**Problema**: terzo `updater.log` reale, con lo stesso identico errore su tutti e
 3 i tentativi automatici appena introdotti (con pause di qualche secondo tra uno e l'altro):
 `Impossibile eseguire il comando a causa dell'errore seguente: Accesso negato.`
 
@@ -813,7 +809,7 @@ solo dal prossimo tentativo.
 ## v1.17.20 (Luglio 2026)
 **BUG FIX - Backlog TODO 34: secondo log reale, "Accesso negato" al riavvio finale**
 
-**Segnalato dall'utente**: secondo `updater.log` reale. Questa volta lo script è arrivato
+**Problema**: secondo `updater.log` reale. Questa volta lo script è arrivato
 oltre il punto in cui si bloccava prima (grazie al fix precedente) e ha effettivamente
 intercettato un errore vero invece di morire in silenzio: `FATAL: Impossibile eseguire il
 comando a causa dell'errore seguente: Accesso negato.`, proprio nel tentativo di riavviare
@@ -840,7 +836,7 @@ dal prossimo tentativo.
 ## v1.17.19 (Luglio 2026)
 **BUG FIX - Backlog TODO 34: primo log reale ottenuto, causa trovata nel riavvio finale**
 
-**Segnalato dall'utente**: primo `updater.log` reale mai raccolto. Mostra chiaramente che il
+**Problema**: primo `updater.log` reale mai raccolto. Mostra chiaramente che il
 download, la chiusura dell'app e l'estrazione dei file funzionano tutti correttamente (i file
 vengono davvero sostituiti — confermato riavviando manualmente l'app, che risultava già
 aggiornata). Il log però si ferma di colpo subito dopo il messaggio "extraction complete,
@@ -896,7 +892,7 @@ prossimo punto esatto di blocco.
 ## v1.17.17 (Luglio 2026)
 **IN CORSO - Backlog TODO 34: live-update su Windows, ulteriore tentativo**
 
-**Segnalato dall'utente**: dopo il fix precedente, l'aggiornamento continuava a non
+**Problema**: dopo il fix precedente, l'aggiornamento continuava a non
 sostituire i file né a riavviare l'app.
 
 **Trovato**: un secondo problema, indipendente dal precedente — il processo che applica
@@ -916,7 +912,7 @@ versione lo dirà.
 ## v1.17.16 (Luglio 2026)
 **BUG FIX - Backlog TODO 32: live-update, l'app non si sostituiva dopo la chiusura**
 
-**Segnalato dall'utente**: dopo i fix precedenti, il download e la chiusura funzionavano,
+**Problema**: dopo i fix precedenti, il download e la chiusura funzionavano,
 ma l'app non ripartiva da sola e riavviandola manualmente la versione era rimasta quella
 vecchia — nessuna sostituzione dei file.
 
@@ -933,7 +929,7 @@ hanno già la versione precedente riceveranno la correzione automaticamente.
 ## v1.17.15 (Luglio 2026)
 **BUG FIX - Backlog TODO 31: Jira Server/Data Center usava l'API sbagliata**
 
-**Segnalato dall'utente**: durante un nuovo test dal vivo, il caricamento dati da Jira
+**Problema**: durante un nuovo test dal vivo, il caricamento dati da Jira
 falliva con un errore di parsing ("Unexpected token '<'... is not valid JSON").
 
 **Causa**: l'app chiamava sempre la versione 3 delle API REST di Jira, che è disponibile
@@ -951,7 +947,7 @@ Center (stesso meccanismo del fix CORS già applicato al caricamento dati princi
 ## v1.17.14 (Luglio 2026)
 **BUG FIX - Backlog TODO 30: live-update bloccato su Windows subito dopo il download**
 
-**Segnalato dall'utente**: sul secondo test reale, il download dell'aggiornamento
+**Problema**: sul secondo test reale, il download dell'aggiornamento
 completava correttamente (confermato dal log) ma subito dopo l'app restava ferma senza
 errori né progressi.
 
@@ -1004,7 +1000,7 @@ di avvio esistente.
 ## v1.17.11 (Luglio 2026)
 **BUG FIX - Backlog TODO 28: live-update bloccato senza errore**
 
-**Segnalato dall'utente**: durante il primo vero test del live-update su Windows, il
+**Problema**: durante il primo vero test del live-update su Windows, il
 pulsante "Aggiorna ora" restava bloccato con lo spinner per diversi minuti, senza nessun
 errore visibile.
 
@@ -1029,9 +1025,9 @@ aperta, in attesa di ulteriori dettagli.
 ## v1.17.10 (Luglio 2026)
 **FEATURE - Backlog TODO 27: Jira Server/Data Center con solo PAT**
 
-**Segnalato dall'utente**: nel suo caso reale lato cliente, l'accesso a Jira avviene con un
-Personal Access Token di un'utenza tecnica, senza email — la configurazione attuale
-richiedeva sempre email + token (autenticazione valida solo per Jira Cloud).
+**Problema**: in alcune installazioni Jira Server/Data Center l'accesso avviene con un
+Personal Access Token di un'utenza tecnica, senza email — la configurazione richiedeva sempre
+email + token (autenticazione valida solo per Jira Cloud).
 
 **Causa**: Jira Cloud e Jira Server/Data Center usano due schemi di autenticazione diversi,
 non una semplice variante — Cloud usa Basic auth (email:token), Server/Data Center usa
@@ -1091,9 +1087,8 @@ un'impressione datata.
 ## v1.17.7 (Luglio 2026)
 **BUG FIX - Backlog TODO 18: "Controlla ora" diceva "sei aggiornato" subito dopo una release reale**
 
-**Segnalato dall'utente**: dopo aver visto confermare che il sito era già alla v1.17.6,
-cliccando "Controlla ora" nell'app (ferma alla v1.17.5) il risultato era "sei già aggiornato"
-— chiaramente sbagliato.
+**Problema**: subito dopo la pubblicazione di una nuova versione, "Controlla ora" in un'app
+ancora alla versione precedente rispondeva "sei già aggiornato" — sbagliato.
 
 **Causa**: il file delle informazioni sugli aggiornamenti (e i pacchetti stessi) non avevano
 nessuna indicazione esplicita di "non salvare in cache", quindi venivano cacheati e serviti
@@ -1109,11 +1104,11 @@ considerarlo chiuso.
 ## v1.17.6 (Luglio 2026)
 **BUG FIX - Backlog TODO 17: work item creati su provider non-ADO senza progetto**
 
-**Segnalato dall'utente**: creando un work item su Trello, la barra non appariva sulla riga
+**Problema**: creando un work item su Trello, la barra non appariva sulla riga
 dell'attività nonostante start/end date impostate, e appariva invece una barra scura/sbagliata
 sulla voce padre.
 
-**Causa trovata dal vivo, sui tuoi dati Trello reali**: la creazione di un nuovo work item non
+**Causa trovata dal vivo, su dati Trello reali**: la creazione di un nuovo work item non
 passava il progetto del genitore all'adapter — Azure DevOps non ne risente (lo ricava dai
 propri dati), ma Trello (e potenzialmente altri provider non-ADO) ne avevano bisogno per
 funzionare correttamente. Il nuovo work item finiva senza progetto assegnato, il che lo
@@ -1122,19 +1117,19 @@ escludeva dai filtri e mandava in crash il menu dei progetti al primo utilizzo s
 **Fix**: il nuovo work item eredita ora correttamente il progetto del suo genitore, come già
 avviene per la gerarchia. Corretta anche una fragilità di fondo perché un problema simile con
 un provider futuro non possa più bloccare l'intera app. Ripristinato senza perdite il work
-item già creato con questo bug sui tuoi dati reali.
+item già creato con questo bug.
 
 ## v1.17.5 (Luglio 2026)
 **BUG FIX - Backlog TODO 16: gestione multi-provider nella creazione work item + crash con dati Trello reali**
 
-**Segnalato dall'utente**: cliccando "+" su una riga di un provider diverso da Azure DevOps,
+**Problema**: cliccando "+" su una riga di un provider diverso da Azure DevOps,
 la modale di creazione mostrava comunque "Crea su Azure DevOps" — equivoco comprensibile,
 anche se la scrittura andava già correttamente al provider giusto. Corretto: l'etichetta
 del pulsante (e i messaggi di conferma dopo creazione, rinomina, modifica data) ora nominano
 sempre il provider realmente interessato. Corretta anche la schermata di caricamento
 iniziale, che nominava sempre Azure DevOps a prescindere dai provider configurati.
 
-**Trovato durante la verifica, con i tuoi dati Trello reali**: l'app andava in crash
+**Trovato durante la verifica, con dati Trello reali**: l'app andava in crash
 all'avvio non appena venivano caricati work item con id non numerici (gli id di Trello sono
 stringhe alfanumeriche, non numeri come Azure DevOps/Jira) — la logica di assegnazione
 colore delle barre presumeva id numerici. Corretto: ora funziona con qualunque formato di
@@ -1343,7 +1338,7 @@ credenziali di uno di questi servizi — non darli per garantiti come il resto d
   richiedere — nessun codice UI scritto a mano per provider, un nono provider futuro
   richiederà solo il suo file adapter.
 - Caricamento reso resiliente: se uno di questi provider (non ancora verificato) fallisce
-  il caricamento, gli altri — inclusa la tua connessione ADO reale — continuano a
+  il caricamento, gli altri — inclusa una connessione ADO già esistente — continuano a
   funzionare normalmente; l'errore viene mostrato con un toast che indica quale provider
   ha fallito, senza bloccare gli altri. Verificato dal vivo con un provider fittizio che
   fallisce sempre: i 12.446 nodi ADO reali sono rimasti intatti.

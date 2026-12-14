@@ -1,5 +1,7 @@
 # Gantt AI — Struttura del progetto
 
+*Versione inglese: [docs/PROJECT_STRUCTURE.md](../PROJECT_STRUCTURE.md)*
+
 ```
 Gantt AI/
 ├── neutralino.config.json     # Manifest Neutralino: versione, finestra, nativeAllowList

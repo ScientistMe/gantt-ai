@@ -1,5 +1,7 @@
 # Gantt AI
 
+*English version: [README.md](../../README.md)*
+
 **Gantt live per Azure DevOps, Jira, GitLab e altri provider** — applicazione desktop Neutralino.js, open source (MIT).
 
 Sito: https://scientistme.github.io/gantt-ai/ · Sostieni il progetto: https://paypal.me/upper81
@@ -49,7 +51,8 @@ Al primo avvio: bottone **⚙️** → incolla un PAT Azure DevOps con scope
 
 ## Documentazione
 
-- [docs/STRUTTURA_PROGETTO.md](docs/STRUTTURA_PROGETTO.md) — architettura e moduli
-- [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md) — note di rilascio
-- [docs/BACKLOG.md](docs/BACKLOG.md) — TODO futuri (spec §8)
-- [.github/agents/gantt-ai-expert.agent.md](.github/agents/gantt-ai-expert.agent.md) — agente esperto
+- [STRUTTURA_PROGETTO.md](STRUTTURA_PROGETTO.md) — architettura e moduli
+- [RELEASE_PROCESS.md](RELEASE_PROCESS.md) — processo di rilascio
+- [RELEASE_NOTES.md](RELEASE_NOTES.md) — note di rilascio
+- [BACKLOG.md](BACKLOG.md) — backlog di sviluppo
+- [gantt-ai-expert.agent.md](../../.github/agents/gantt-ai-expert.agent.md) — agente esperto

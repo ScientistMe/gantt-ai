@@ -178,8 +178,8 @@ below). Example:
   into the manifest at publish time — no extra templating needed. In this repo the
   per-language, per-version files already exist and are hosting-ready:
   `docs/release-notes/<lang>/vX.Y.Z.md` (one folder per app language, one file per released
-  version inside it, alongside the single Italian `docs/RELEASE_NOTES.md` which stays the
-  canonical/dev-facing rolling changelog — the per-language per-version files are translations
+  version inside it, alongside the rolling changelogs `docs/RELEASE_NOTES.md` (English) and
+  `docs/it/RELEASE_NOTES.md` (Italian) — the per-language per-version files are translations
   of its individual sections, not a separate document). The per-file structure also makes it
   practical to build a "past releases" browsing view later (list the files in a language
   folder, newest first) without having to parse one big file — not built yet, but the file

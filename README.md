@@ -10,7 +10,7 @@ A free, open-source desktop app (macOS · Windows · Linux) that turns your Azur
 GitLab, GitHub Issues, Linear, Trello, YouTrack, ClickUp or Shortcut backlog into one interactive
 timeline, and writes every change back to your tracker.
 
-[Website](https://scientistme.github.io/gantt-ai/) · [Download](https://github.com/ScientistMe/gantt-ai/releases/latest) · [Release notes](docs/RELEASE_NOTES.md) · [Support ♥](https://paypal.me/upper81) · [Italiano](README.it.md)
+[Website](https://scientistme.github.io/gantt-ai/) · [Download](https://github.com/ScientistMe/gantt-ai/releases/latest) · [Release notes](docs/RELEASE_NOTES.md) · [Support ♥](https://paypal.me/upper81) · [Italiano](docs/it/README.md)
 
 <img src="docs/assets/demo-hero.gif" alt="Gantt AI demo" width="900">
 
@@ -58,7 +58,7 @@ Build distributable packages:
 .\build-package.ps1         # Windows (needs rcedit.exe in the project root for icon/metadata)
 ```
 
-The architecture is described in [docs/STRUTTURA_PROGETTO.md](docs/STRUTTURA_PROGETTO.md).
+The architecture is described in [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md); the release checklist is in [docs/RELEASE_PROCESS.md](docs/RELEASE_PROCESS.md).
 Each provider is a single module in `resources/js/` (`ado.js`, `jira.js`, `gitlab.js`, …) registered in
 `providers.js`, so adding a new tracker doesn't touch the rendering code.
 

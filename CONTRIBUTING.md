@@ -19,6 +19,8 @@ Press **Ctrl+Shift+D** in the app to enable debug mode (verbose logs in the app 
 - **New providers**: add a module in `resources/js/` modelled on an existing one (e.g. `linear.js`)
   and register it in `providers.js`. Provider-specific logic must stay inside its module.
 - **Translations**: UI strings live in `resources/js/i18n.js`.
+- **Docs**: the documentation is in English, with Italian versions in [docs/it/](docs/it/). If you change
+  a document that has an Italian twin, update it too (or mention it in the PR so a maintainer can).
 - **Pull requests**: keep them focused. Add an entry to `docs/RELEASE_NOTES.md` describing the change
   for end users.
 

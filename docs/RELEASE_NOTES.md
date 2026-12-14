@@ -1,1839 +1,1602 @@
 # Gantt AI — Release Notes
 
-## v1.17.45 (Luglio 2026)
-**UX IMPROVEMENT - Riquadro informativo più grande e leggibile, e due icone rifatte**
-
-**Cosa cambia**:
-
-*Il riquadro di una barra cresce con quello che contiene.* Era stato dimensionato quando
-mostrava metà delle informazioni di oggi: 440 pixel di larghezza e testo da 12. Da allora si
-sono aggiunti stato, sprint e assegnatario modificabili, le spiegazioni degli indicatori, gli
-allegati. Ora è largo fino a 560 pixel, il testo di base passa a 13, il titolo a 16,5 e la
-tabella dei campi respira di più. I campi modificabili — le caselle di ricerca di
-assegnatario, sprint e stato, i loro elenchi e il bottone di conferma — sono più alti e con
-caratteri più grandi, così si leggono e si centrano col mouse senza sforzo.
-
-*Il testo non viene più tagliato.* Con molte informazioni il contenuto poteva superare
-l'altezza della finestra, e la parte in fondo — proprio le spiegazioni aggiunte di recente —
-restava fuori senza alcun modo di raggiungerla. Ora il riquadro non supera mai l'altezza utile
-dello schermo e scorre al suo interno, e la sua posizione viene comunque mantenuta dentro i
-bordi della finestra.
-
-*Due icone rifatte.* Il bottone che espande e collassa tutta la gerarchia, e le frecce che
-riducono i pannelli laterali, usavano glifi sottili e grigi che si leggevano come i segni
-tipografici « » più che come icone. Sono ora icone piene, nel colore d'accento del tema, in
-linea con il resto dell'interfaccia. Nello stesso passaggio quel bottone ha smesso di essere
-l'unico con l'etichetta scritta in italiano nel codice: ora segue la lingua scelta come tutto
-il resto.
-
-**Note**: verificato dal vivo sull'organizzazione Azure DevOps reale usata per lo sviluppo:
-riquadro informativo nella nuova dimensione con i campi modificabili ingranditi, e le due
-icone nella loro nuova forma.
-
-## v1.17.44 (Luglio 2026)
-**FEATURE + BUG FIX - Le barre tratteggiate diventano modificabili: si spostano, si chiudono,
-e nascono da un doppio click**
-
-**Cosa cambia**:
-
-*Le barre tratteggiate si trascinano.* Un elemento con la sola data di inizio viene disegnato
-come una barra sfumata e tratteggiata larga sette giorni: una durata dichiaratamente ancora da
-decidere. Finora quella barra era inerte — nessun trascinamento, nessun bordo afferrabile —
-perché il calcolo delle zone di trascinamento usciva subito quando mancava la data di fine.
-Ora la geometria usa la stessa fine effettiva con cui la barra viene disegnata: spostare la
-barra cambia la sola data di inizio (nessuna fine viene inventata), e il bordo sinistro fa lo
-stesso.
-
-*Confermare la data di fine dal bordo destro.* Trascinando il bordo destro di una barra
-tratteggiata si sceglie la data di fine, che da quel momento è reale e la barra diventa piena.
-Rilasciare senza spostarsi non è un gesto a vuoto: conferma come fine proprio il giorno su cui
-la barra già finiva, che è il modo più diretto per chiudere una barra lasciandola dov'è.
-
-*Il doppio click su una riga senza barra.* Ora imposta la sola data di inizio, facendo nascere
-la barra tratteggiata di sette giorni invece di inventare una fine a tre giorni che nessuno
-aveva scelto. Vale per qualsiasi riga foglia, User Story e Task: da quando i Task hanno una
-riga propria, limitare la scorciatoia alle sole User Story ne lasciava fuori metà. Restano
-esclusi Epic e Feature, le cui date sono la somma dei figli. Inoltre un doppio click su una
-barra tratteggiata ora apre l'elemento, come su qualsiasi altra barra: prima cadeva nel ramo
-di creazione e ne riscriveva la data di inizio.
-
-*Annullamento della creazione rapida.* Era l'unica scrittura senza voce di annullamento:
-creata per sbaglio sulla riga accanto, l'unico rimedio era ripulire il campo sul provider. Ora
-si annulla con Ctrl+Z come tutto il resto. Perché funzioni è stato corretto anche il modo in
-cui si svuota una data: Azure DevOps rifiuta un valore nullo ("Value cannot be null") e vuole
-l'operazione di rimozione del campo.
-
-**Note**: verificato dal vivo sull'organizzazione Azure DevOps reale usata per lo sviluppo il
-doppio click su una riga senza date — nel log la scrittura della sola data di inizio, e la
-barra tratteggiata comparsa di conseguenza — e lo svuotamento dei campi data, usato per
-riportare l'elemento di prova esattamente com'era. Il trascinamento di una barra tratteggiata
-(spostamento e conferma della fine) è stato verificato solo per ispezione del codice: in questa
-sessione la finestra dell'app ha smesso di ricevere gli eventi di tastiera necessari a
-raggiungere l'elemento di prova, mentre un trascinamento di controllo su una barra normale ha
-confermato che il comportamento esistente non è stato toccato.
-
-## v1.17.43 (Luglio 2026)
-**FEATURE - Cambio di stato direttamente dal tooltip di una barra**
-
-**Cosa cambia**:
-
-*Modificare lo stato.* Dopo assegnatario e sprint, anche lo stato di un elemento si cambia
-dal tooltip: una nuova riga "Stato" apre l'elenco degli stati, filtrabile mentre si scrive,
-con un bottone che conferma. La modifica viene scritta subito sul provider e si annulla con
-Ctrl+Z come qualsiasi altra.
-
-*Gli stati proposti sono quelli davvero ammessi.* Non vengono dedotti dagli stati incontrati
-nei dati già caricati, ma richiesti al provider per quel tipo di elemento in quel progetto:
-su Azure DevOps dipendono dal processo del progetto — Agile, Scrum, CMMI o un processo
-ereditato personalizzato — quindi due progetti della stessa organizzazione possono
-legittimamente offrirne insiemi diversi, e proporre uno stato non ammesso produrrebbe solo
-una scrittura rifiutata. L'elenco arriva con i colori definiti dal provider stesso, ed è
-richiesto una sola volta per progetto e tipo. Se la richiesta non riesce, si ripiega sugli
-stati osservati nei dati: meglio una lista imperfetta che nessuna scelta.
-
-*Aggiornamento immediato ovunque.* Confermata la modifica, si aggiornano insieme il tooltip,
-il colore della barra e la pastiglia di stato nella barra laterale, e l'elemento viene
-riletto dal provider per confermare lo stato reale. Se è attivo un filtro Stato, la riga può
-uscire dalla vista, perché non lo soddisfa più.
-
-*Altri provider.* Come per le dipendenze, l'assegnatario e lo sprint, è una capacità
-opzionale: la riga resta di sola lettura dove il provider non la espone. È stata predisposta
-anche per Jira, dove cambiare stato non è la scrittura di un campo ma l'esecuzione di una
-transizione del workflow: l'adattatore chiede le transizioni disponibili per quella issue ed
-esegue quella che porta allo stato richiesto, dicendo esplicitamente se nessuna ci arriva.
-Non essendo disponibile un account Jira reale, quel percorso resta non verificato.
-
-**Note**: verificato dal vivo sull'organizzazione Azure DevOps reale usata per lo sviluppo, su
-un elemento vero: elenco stati recuperato dal processo del progetto (New, Active, Ready for
-test, Closed, Removed con i colori di Azure DevOps), passaggio da "Ready for test" ad
-"Active" con aggiornamento immediato di tooltip, colore della barra e barra laterale, e
-ritorno allo stato iniziale con l'annullamento — entrambe le scritture registrate nel log.
-
-## v1.17.42 (Luglio 2026)
-**FEATURE - Cambio sprint direttamente dal tooltip di una barra**
-
-**Cosa cambia**:
-
-*Spostare un elemento in un altro sprint.* La riga "Sprint" del tooltip è diventata
-modificabile, come già l'assegnatario: si apre l'elenco delle iterazioni del progetto a cui
-quell'elemento appartiene, ciascuna con le proprie date, filtrabile mentre si scrive, e un
-bottone con la spunta conferma. La modifica viene scritta subito sul provider — su Azure
-DevOps cambia l'Iteration Path del work item — e si annulla con Ctrl+Z come qualsiasi altra
-modifica.
-
-L'elenco proposto è sempre e solo il calendario del progetto di quell'elemento, mai una lista
-globale: lo stesso "Sprint 1" esiste in progetti diversi con date completamente diverse, e
-mostrarli insieme sarebbe un invito a sbagliare. Le date accanto a ogni voce servono allo
-stesso scopo, oltre a rendere evidente se si sta spostando un elemento nel passato.
-
-*Aggiornamento immediato.* Dopo la conferma l'elemento viene riletto dal provider e la vista
-ricostruita: la riga mostra subito il nuovo sprint. Per un elemento senza date proprie — che
-quindi le ereditava dallo sprint — anche la barra si sposta da sola sul nuovo periodo. Se il
-filtro Sprint è attivo, la riga può uscire dalla vista, perché non lo soddisfa più.
-
-*Altri provider.* La scrittura dello sprint è una capacità opzionale del contratto provider,
-come già le dipendenze e l'assegnatario: la riga resta di sola lettura dove il provider non la
-espone, o dove il progetto non ha un calendario di iterazioni da cui scegliere. Oltre ad Azure
-DevOps è stata predisposta anche per Jira, tramite l'endpoint Agile che sposta una issue in
-uno sprint; non essendo disponibile un account Jira reale, quel percorso resta non verificato,
-come tutto il resto dell'adattatore Jira.
-
-**Note**: verificato dal vivo sull'organizzazione Azure DevOps reale usata per lo sviluppo, su
-un elemento vero: spostato da Sprint 8 a Sprint 9, riletto con il nuovo sprint mostrato nel
-tooltip, e riportato a Sprint 8 con l'annullamento — entrambe le scritture registrate nel log.
-
-## v1.17.41 (Luglio 2026)
-**UX IMPROVEMENT - Capacità con date nella lingua scelta e sprint in intestazione, pannelli
-laterali richiudibili**
-
-**Cosa cambia**:
-
-*Intestazioni della Capacità.* Le colonne della tabella indicavano la settimana con un crudo
-"07-20", un formato che metà del mondo legge al contrario. Ora la data di inizio settimana
-segue il formato della lingua selezionata — "20 lug" in italiano, "Jul 20" in inglese — e
-cambia immediatamente cambiando lingua, senza riaprire nulla. Sotto la data compare inoltre lo
-sprint che copre quella settimana, così una colonna dice a colpo d'occhio non solo quando, ma
-anche in quale iterazione ci si trova. Quando una settimana è a cavallo di due sprint viene
-mostrato quello che la copre di più, e vengono considerati soltanto gli sprint dei progetti
-attualmente selezionati.
-
-*Pannelli laterali richiudibili.* Sia l'elenco Epic / Feature / User Story sia la colonna dei
-widget agganciati hanno un bottone che li riduce a una sottile striscia, restituendo tutto lo
-spazio al diagramma, e li riapre alla larghezza che avevano prima. Lo stato viene ricordato
-tra un avvio e l'altro. La striscia resta volutamente visibile e cliccabile: un pannello
-chiuso del tutto porterebbe via anche il modo di riaprirlo, dato che sia il bottone sia la
-maniglia di ridimensionamento vivono al suo interno.
-
-*Correzioni emerse durante la verifica.* Il tasto Esc non chiudeva le finestre Capacità e
-Dipendenze, a differenza di tutte le altre; ora sì.
-
-**Note**: verificato dal vivo sull'organizzazione Azure DevOps reale usata per lo sviluppo:
-intestazioni in italiano e in inglese con i rispettivi formati e lo sprint sotto la data,
-aggiornamento immediato al cambio lingua, chiusura e riapertura di entrambi i pannelli con il
-diagramma che si ridimensiona di conseguenza.
-
-## v1.17.40 (Luglio 2026)
-**UX IMPROVEMENT - Larghezze decise da chi usa l'app: colonna dei widget ridimensionabile e
-barra laterale senza limite fisso**
-
-**Cosa cambia**:
-
-*Colonna dei widget ridimensionabile.* La colonna di destra che ospita i widget agganciati si
-allarga e si restringe trascinandone il bordo sinistro, esattamente come la barra laterale di
-sinistra. La larghezza scelta viene ricordata tra un avvio e l'altro, e la tabella della
-Capacità si ridisegna sullo spazio nuovo mostrando più settimane quando la colonna si allarga.
-
-*Barra laterale senza tetto fisso.* L'elenco Epic / Feature / User Story si fermava a 640
-pixel, una soglia decisa in fase di sviluppo che con titoli lunghi restava stretta. Il limite
-è ora relativo alla finestra: si può arrivare all'85% della sua larghezza. Non è illimitata di
-proposito — la maniglia di ridimensionamento vive sul bordo destro della barra, quindi una
-barra a tutto schermo porterebbe via anche il modo di rimpicciolirla.
-
-**Note**: verificato dal vivo sull'organizzazione Azure DevOps reale usata per lo sviluppo:
-colonna dei widget portata da 340 a 683 pixel con la tabella Capacità che si è ridisegnata
-sulle settimane in più e il diagramma che si è ristretto di conseguenza, valore ritrovato nelle
-impostazioni salvate; barra laterale portata a 1022 pixel, ben oltre il vecchio limite.
-
-## v1.17.39 (Luglio 2026)
-**FEATURE - Le frecce di dipendenza diventano navigabili: salto animato tra i due elementi
-collegati e tipo di legame esplicito**
-
-**Cosa cambia**:
-
-*Saltare da un capo all'altro di un collegamento.* Cliccando una freccia di dipendenza la
-vista si sposta sull'altro elemento collegato con una breve animazione con rimbalzo, e un
-messaggio conferma su quale elemento si è arrivati; ricliccando la stessa freccia si torna
-indietro. Si può così percorrere una catena di dipendenze avanti e indietro senza cercare a
-mano dove sia finito il predecessore, che nella maggior parte dei casi sta fuori dalla
-porzione di timeline inquadrata — è il motivo per cui una freccia usciva dal bordo dello
-schermo senza portare, in pratica, da nessuna parte. Se l'elemento collegato non è tra le
-righe visibili perché escluso da un filtro o nascosto sotto un genitore collassato, viene
-detto esplicitamente invece di lasciare il click senza effetto.
-
-*Tipo di legame.* Il riquadro che compare passando il mouse su una freccia ora dichiara anche
-di che tipo è la dipendenza — fine → inizio (finish-to-start) — e da quale provider proviene
-il collegamento. È l'unico tipo che l'applicazione crea, ed è la semantica dei legami nativi
-su cui si appoggia (Predecessore/Successore su Azure DevOps, "Blocks" su Jira): dichiararlo
-evita di doverlo dedurre dalla forma della freccia. Lo stesso riquadro ricorda che la freccia
-è cliccabile, e il puntatore cambia forma quando ci passa sopra.
-
-**Note**: verificato dal vivo sull'organizzazione Azure DevOps reale usata per lo sviluppo,
-su una dipendenza vera tra due elementi del backlog: comparsa del tipo e dei due titoli al
-passaggio del mouse, salto animato al predecessore con messaggio di conferma, e ritorno al
-successore al click successivo.
-
-## v1.17.38 (Luglio 2026)
-**BUG FIX + FEATURE - Tooltip che mancava su 1 barra su 8, riassegnazione dal tooltip,
-dipendenze leggibili, widget agganciabili**
-
-**Cosa cambia**:
-
-*Il tooltip mancante.* Passando il mouse su alcune barre non compariva nulla. Riguardava
-ogni elemento senza una data di fine propria: quelli disegnati come segnaposto di 7 giorni e
-quelli che arrivano alla sola Target Date — 1.577 elementi su 12.246 nel dataset reale su cui
-è stato riprodotto il problema, cioè circa una barra su otto. Il tooltip veniva effettivamente
-aperto, ma posizionato fuori dalla finestra: il calcolo della sua posizione usava la data di
-fine grezza, che per quelle barre è assente, e una data assente non produce un errore
-evidente bensì il 1° gennaio 1970, cioè una coordinata di centinaia di migliaia di pixel a
-sinistra dello schermo. Ora la posizione usa la stessa data di fine effettiva con cui la
-barra viene disegnata.
-
-*Riassegnazione dal tooltip.* La riga "Assegnatario" del tooltip è diventata cliccabile: si
-apre un campo di ricerca con l'elenco delle persone già presenti nei dati caricati, filtrato
-mentre si scrive, e un bottone con la spunta per confermare. La modifica viene scritta subito
-sul provider e si annulla con Ctrl+Z come qualsiasi altra. È una capacità opzionale del
-contratto provider: oggi la implementa Azure DevOps, e dove manca la riga resta informativa
-come prima.
-
-*Dipendenze leggibili.* Passando il mouse su una freccia di collegamento, la spezzata si
-accende in arancione con un alone e un messaggio indica quali due elementi collega, con i
-titoli veri. Dove più frecce si incrociano non era possibile capire quale linea si stesse
-seguendo.
-
-*Widget agganciabili.* La finestra Capacità ha ora un bottone "Aggancia a destra" che sposta
-la tabella in una colonna laterale permanente: il Gantt si restringe invece di essere coperto,
-e il contenuto si aggiorna da solo a ogni cambio di filtri o di assegnazione. La colonna è
-pensata come area dei widget agganciati, di cui la Capacità è il primo.
-
-*Riconoscibilità delle righe.* Nella barra laterale anche User Story e Task mostrano l'icona
-del proprio tipo: prima l'avevano solo Epic e Feature, cioè le due categorie meno numerose.
-
-*Sostieni sempre raggiungibile.* Il bottone è stato spostato nella testata accanto alle
-statistiche, così resta visibile qualunque scheda sia attiva e anche con la barra
-multifunzione compressa.
-
-**Note**: verificato dal vivo sull'organizzazione Azure DevOps reale usata per lo sviluppo:
-comparsa del tooltip su una barra segnaposto che prima non ne mostrava alcuno, riassegnazione
-di un elemento reale con successiva conferma dell'annullamento (entrambe le scritture
-registrate nel log), evidenziazione di una freccia di dipendenza reale, aggancio e sgancio
-del widget Capacità con il canvas ridimensionato di conseguenza, icone di tipo sulle righe e
-bottone Sostieni in testata. L'aggiornamento automatico del widget agganciato è stato
-osservato al cambio dei filtri; il ricalcolo immediato dopo una riassegnazione passa dalla
-stessa funzione ma non è stato osservato produrre un numero diverso a schermo.
-
-## v1.17.37 (Luglio 2026)
-**UX IMPROVEMENT - Barra multifunzione a schede, percorso critico che risponde, palette
-delle barre legata al tema**
-
-**Cosa cambia**:
-
-*Barra multifunzione a schede.* La barra in alto raccoglieva una ventina di comandi in
-un'unica fila piatta, senza raggruppamenti, che già sotto i 1600 pixel andava a capo su due
-righe. I comandi sono ora organizzati in quattro schede — Home (filtri, gerarchia,
-navigazione, annulla/ripristina), Analisi (percorso critico, capacità, baseline), Condividi
-(esportazione e viste salvate) e App (tema, impostazioni, guida, sostegno) — con bottoni a
-icona grande ed etichetta, raccolti in gruppi con didascalia. La testata resta sempre
-visibile con le statistiche del piano. Doppio click su una scheda (o la freccetta in alto a
-destra) comprime la fascia dei comandi e restituisce l'altezza al Gantt: da compressa, un
-click su una scheda la mostra al volo e si richiude da sola al primo click fuori. Scheda
-attiva e stato compresso vengono ricordati tra un avvio e l'altro. L'intero ribbon è
-costruito sulle variabili di tema, quindi si adatta da solo a tutti e 26 i temi disponibili
-in entrambe le varianti chiara e scura.
-
-*Percorso critico.* Il bottone accendeva un bordo arancione su una catena di barre che, in
-pratica, non era quasi mai nella porzione di timeline inquadrata: dal punto di vista di chi
-lo premeva non succedeva nulla di visibile. Ora ogni attivazione riporta quanti elementi
-sono stati evidenziati e quanti giorni copre la catena, e la vista si sposta sul primo
-elemento del percorso. Soprattutto, i due casi in cui un percorso critico non esiste
-davvero vengono detti apertamente invece di essere lasciati interpretare: nessuna dipendenza
-impostata tra le attività, oppure dipendenze presenti che però non formano una catena tra
-gli elementi caricati. In entrambi i casi il messaggio indica come procedere.
-
-*Palette delle barre.* Fino a oggi le barre usavano sempre gli stessi quindici pastelli,
-identici su qualunque tema: un tema giallo e nero e un tema grigio caldo mostravano
-esattamente gli stessi azzurrini. Nelle Impostazioni generali c'è ora la scelta della
-palette, con anteprima dei colori reali: i pastelli classici (default invariato), sei
-palette a tema — vivace, tenue, oceano, tramonto, foresta, monocromatica — e "Automatica",
-che ricava i colori dalle tinte del tema attivo, così cambiando tema cambia anche il Gantt.
-
-**Note**: verificato dal vivo sull'organizzazione Azure DevOps reale usata per lo sviluppo
-(4.636 elementi): navigazione tra le quattro schede, compressione ed espansione della
-fascia comandi con il richiamo temporaneo, apertura dei menu a tendina dei filtri, messaggi
-del percorso critico e cambio di palette con aggiornamento immediato delle barre. Durante la
-verifica è emerso e stato corretto un difetto di questa stessa release: la fascia comandi
-tagliava i menu a tendina dei filtri al proprio bordo inferiore.
-
-## v1.17.36 (Luglio 2026)
-**UX IMPROVEMENT - Il Gantt si spiega da solo: indicatori con spiegazione, guida in linea
-ridisegnata, navigazione orizzontale su macOS**
-
-**Cosa cambia**:
-
-*Navigazione orizzontale su macOS.* Su Mac, Ctrl+clic è il clic secondario di sistema: la
-gesture documentata per spostarsi nel tempo faceva quindi comparire il menu contestuale
-nativo del webview — una sola voce, "Reload", che per giunta avrebbe ricaricato l'app
-buttando via tutto il backlog già scaricato. Quel menu non compare più sull'area dell'app
-(resta dove serve davvero: nei campi di testo per copia/incolla, e in debug mode per
-l'ispettore). Alla stessa gesture si aggiungono due alternative comode su Mac: Cmd +
-trascinamento e trascinamento con il tasto destro del mouse.
-
-*Ogni indicatore della barra ha una spiegazione.* Il tooltip di una barra ha una nuova
-sezione "Cosa vedi su questa barra" che elenca, in linguaggio esplicito, solo le situazioni
-che riguardano davvero quell'elemento: ritardo, durata sconosciuta, fine dedotta dalla
-target, barra aggregata dai figli, riga Task, milestone, target date, scostamento dalla
-baseline, percorso critico, avanzamento. I segni disegnati fuori dalla barra — la fascia
-rossa tratteggiata con il triangolo di avviso che arriva fino a oggi, l'intervallo
-tratteggiato della target, la barra fantasma della baseline — non erano raggiungibili dal
-tooltip perché stanno oltre i bordi della barra: ora hanno una spiegazione dedicata che
-compare passandoci sopra il mouse, con i dati concreti del caso (data di fine prevista,
-giorni di ritardo, stato dell'elemento).
-
-*Guida in linea ridisegnata.* Da colonna stretta di testo piccolo a finestra larga su due
-colonne: indice laterale con tutte le sezioni ed evidenziazione di quella che si sta
-leggendo, ricerca live che filtra le sezioni mentre si scrive, corpo del testo più grande e
-con maggiore interlinea. Nuova sezione "Legenda delle barre" con la legenda visiva completa
-di ogni segno del Gantt.
-
-**Perché**: gli indicatori grafici delle barre (fascia di ritardo, tratteggi, barra
-fantasma, bordo del percorso critico, striscia di avanzamento) esistevano da diverse
-versioni ma non erano nominati da nessuna parte nell'interfaccia: l'unico modo per
-capirli era indovinare. La spiegazione viene ora ricavata dagli stessi dati che decidono
-il disegno della barra, quindi non può divergere da ciò che si sta guardando.
-
-**Note**: verificato dal vivo sull'organizzazione Azure DevOps reale usata per lo sviluppo
-(4.636 elementi, livello "Fino a Task"): spiegazione del ritardo al passaggio del mouse
-sulla fascia rossa, sezione esplicativa nel tooltip di una barra, guida ridisegnata con
-indice, ricerca e legenda, spostamento orizzontale sia con Ctrl+trascinamento sia con il
-tasto destro, e assenza del menu contestuale nativo in entrambi i casi.
-
-## v1.17.35 (Luglio 2026)
-**FEATURE + BUG FIX - Backlog TODO 50: User Story annidate dentro altre User Story, Task
-visibili come righe nella timeline**
-
-**Segnalato/richiesto dall'utente**: "1) quando sposto una user story dentro un'altra user
-story vedo che la cosa non accade — il flusso corretto sarebbe verificare se sto spostando
-l'item dentro un altro, controllare se ha già un parent, rimuoverlo, e associare il nuovo
-parent. 2) vorrei vedere anche i task contenuti nella user story, espandendola come per le
-altre gerarchie, con possibilità di nasconderli dal menu Livello."
-
-**Causa del bug (1)**: trascinare una User Story sopra un'altra User Story calcolava il nuovo
-parent come "lo stesso parent della User Story bersaglio" (diventa un fratello) invece di "la
-User Story bersaglio stessa" (diventa un figlio) — quando le due User Story condividevano già
-lo stesso parent (il caso più comune), il calcolo risultava identico al parent attuale e il
-drop veniva scartato silenziosamente come no-op. La scrittura verso Azure DevOps
-(`setParent`) gestiva già correttamente rimozione del vecchio parent + aggiunta del nuovo,
-quindi non serviva alcuna modifica lì.
-
-**Fix (1)**: trascinare un elemento sopra QUALSIASI riga (Epic, Feature o User Story) ora lo
-rende figlio di quella riga, in modo uniforme — esattamente l'algoritmo descritto.
-
-**Feature (2)**: nuova opzione "Fino a Task" nel menu Livello. I Task vengono mostrati come
-righe annidate sotto la loro User Story (o Epic/Feature) genitore, con barra trascinabile
-come qualsiasi altro elemento foglia — ma NON contribuiscono al calcolo delle date/effort
-aggregate del genitore (che continua a usare le proprie date dirette), per non alterare il
-comportamento esistente quando i Task vengono semplicemente mostrati o nascosti. Le azioni
-multiple (selezione + spostamento in blocco) restano intenzionalmente limitate alle User
-Story, come oggi.
-
-**Verificato solo tramite ispezione del codice e dei dati**, non con interazione dal vivo su
-questa release specifica — su richiesta esplicita dell'utente, che effettuerà lui stesso il
-test manuale. Confermato che il dataset reale contiene 7.205 Task con `parentId` validi verso
-le rispettive User Story, e che l'app carica senza errori con la nuova opzione di Livello
-selezionata (4200+ righe visibili, nessun crash). Il flusso di trascinamento/riparent non è
-stato esercitato dal vivo in questa release.
-
-## v1.17.34 (Luglio 2026)
-**CRITICAL FIX - Backlog TODO 49: Azure DevOps non caricava più nulla su organizzazioni grandi
-— causa reale trovata e risolta**
-
-**Segnalato dall'utente**, con un log reale dalla propria macchina Windows: "continuo a vedere
-che le nuove versioni tirano giù i dati di Azure, ma non vedo nulla nel Gantt" — il log
-mostrava caricamenti che finivano sempre in timeout dopo 180 secondi, sia per Azure DevOps che
-per Jira.
-
-**Causa reale trovata dal vivo** (non la stessa ipotizzata nelle due release precedenti):
-l'endpoint di fetch a blocchi di Azure DevOps (`workitemsbatch`) **non accetta `fields` e
-`$expand` nella stessa richiesta** — Azure Devops risponde con un errore
-"ConflictingParametersException". La chiamata introdotta con TODO 44 per leggere le
-dipendenze (`$expand: 'relations'`) veniva però inviata SEMPRE insieme a `fields`, quindi
-OGNI SINGOLO blocco di item falliva con questo errore — non per problemi di accesso o
-permessi. Il meccanismo di recupero esistente (bisezione ricorsiva del blocco) interpretava
-questo come "alcuni id non sono accessibili" e si spezzava in due, poi ancora in due, fino a
-richiedere gli item UNO PER UNO — per un'organizzazione con 12.500+ item, questo significa
-migliaia di richieste HTTP individuali invece di poche decine di blocchi, superando
-ampiamente i 180 secondi di timeout ad ogni tentativo. Il messaggio "12500 work items not
-found or inaccessible" nei log era quindi fuorviante: non erano davvero inaccessibili, era la
-richiesta stessa a essere strutturalmente malformata.
-
-**Fix**: separate le due richieste per blocco (una per i campi, una per le relazioni/
-dipendenze), unite lato client per id — nessun'altra modifica al comportamento, solo una
-richiesta in più per blocco invece di una richiesta rotta. Corretto anche un bug correlato:
-il refresh mirato di un singolo item dopo una scrittura (introdotto in v1.17.33) non
-richiedeva le relazioni, quindi cancellava silenziosamente le dipendenze di un item ogni
-volta che veniva aggiornato — incluso subito dopo aver aggiunto la dipendenza stessa.
-Migliorata anche la velocità del calendario sprint di Jira (i "board" di un progetto vengono
-ora recuperati in parallelo invece che uno alla volta).
-
-**Verificato dal vivo in modo rigoroso** contro l'organizzazione Azure DevOps reale
-dell'utente (la stessa che appare nel log allegato): prima del fix, ogni tentativo di
-caricamento falliva dopo 180 secondi con centinaia di bisezioni. Dopo il fix: **0
-bisezioni**, **12.528/12.528 item recuperati con successo** (nessuno davvero inaccessibile),
-caricamento completo in **10,5 secondi** invece di fallire dopo 3 minuti. Il Gantt ora mostra
-correttamente 5 progetti, 102 Epic e migliaia di User Story reali — dati che prima non erano
-mai arrivati a comparire.
-
-## v1.17.33 (Luglio 2026)
-**BUG FIX - Backlog TODO 48: refresh mirato mancante dopo alcune modifiche (bisogna aspettare
-il refresh automatico ogni 2 minuti per vederle riflesse)**
-
-**Segnalato dall'utente**: "quando sposto una data, o muovo una barra o faccio qualsiasi tipo
-di modifica che impattano un item, per quell'item voglio che riesegui una lettura dello stato
-dal provider ed aggiorni la situazione grafica nell'app. Questo perché non è possibile dover
-aspettare un refresh dopo 2 minuti per vedere concretizzata una modifica ad un item."
-
-**Causa**: esiste già dal TODO 10.3 un meccanismo di refresh mirato (`refreshNodeFromAdo`) che
-rilegge lo stato autoritativo di UN item dal provider subito dopo una scrittura, senza
-aspettare il prossimo poll in background — ma era cablato solo su alcuni percorsi di
-scrittura (trascinamento di una barra, rinomina inline, riassegnazione del parent, creazione
-rapida), tutti introdotti prima del TODO 44. I percorsi di scrittura aggiunti con TODO 44 —
-spostamento date in blocco (azioni multiple) e aggiunta/rimozione di una dipendenza — non lo
-richiamavano affatto. Peggio ancora, nemmeno l'annulla/ripristina (undo/redo) di un
-trascinamento data o di una rinomina lo richiamava, anche se quei percorsi ESISTEVANO da
-prima del TODO 44: solo la modifica "in avanti" veniva seguita da un refresh mirato, il suo
-annullamento no.
-
-**Fix**: aggiunta la chiamata al refresh mirato in tutti i punti mancanti — annulla/ripristina
-di uno spostamento data, annulla/ripristina di una rinomina, applicazione E annulla/ripristina
-dello spostamento date in blocco (per ogni elemento coinvolto), aggiunta/rimozione di una
-dipendenza (e il loro annulla/ripristina, che condividono la stessa funzione). Ogni modifica
-che scrive su un provider ora aggiorna la vista con lo stato autoritativo subito dopo, non più
-solo un sottoinsieme dei casi.
-
-**Verificato dal vivo** con un vero elemento Trello: applicato uno spostamento date in blocco
-e confermato nel log ("targeted refresh OK for #...") che il refresh mirato scatta subito
-dopo la scrittura; annullata la stessa modifica e confermato che il refresh mirato scatta
-anche dopo l'annullamento — prima di questo fix non accadeva in nessuno dei due casi.
-
-## v1.17.32 (Luglio 2026)
-**BUG FIX - Backlog TODO 47: dati che spariscono dal Gantt dopo un refresh fallito, ESC che
-scarta tutto invece di mostrare quanto già caricato**
-
-**Segnalato dall'utente**: "1) Sto provando a caricare ancora azuredevops, il PAT tira giù dei
-dati ma poi nel Gantt non vedo nulla. 2) Quando sta caricando qualcosa di molto grande (Jira)
-e interrompo premendo ESC, mi dice che i dati sono stati mantenuti ma in realtà non carica
-nulla — mi aspetterei che caricasse almeno le storie/feature/epic già caricate fino a quel
-momento."
-
-**Causa 1 (dati che spariscono)**: `loadFromADO()` sostituiva SEMPRE l'intero `ALL_NODES` con
-i soli nodi arrivati in QUESTO tentativo — se un provider falliva (anche solo per un errore di
-rete transitorio, o il refresh automatico ogni 2 minuti in background), i suoi nodi
-precedentemente caricati con successo venivano cancellati dalla vista, senza alcun avviso
-visibile (i refresh in background non mostrano toast di errore). Un log reale ha mostrato
-esattamente questa sequenza: un caricamento riuscito ("loaded 31 nodes from Azure DevOps +
-Trello") seguito, pochi minuti dopo, da un fallimento silenzioso di Azure DevOps che ha
-azzerato tutti quei dati dalla vista.
-
-**Fix 1**: se un provider fallisce in un dato tentativo, i suoi nodi già caricati in
-precedenza vengono ora mantenuti nella vista invece di sparire — un errore transitorio non
-cancella più dati validi.
-
-**Causa 2 (ESC scarta tutto)**: il meccanismo di annullamento (TODO 43) confrontava la
-"generazione" del caricamento con un contatore globale che si incrementa a OGNI nuovo
-tentativo — non solo quando qualcosa di più recente aveva effettivamente sostituito i
-risultati. Il caricamento abbandonato dopo ESC continua comunque a scaricare i dati in
-background (non esiste un vero abort di rete); quando finiva, i suoi risultati venivano
-scartati SEMPRE, anche se nel frattempo non era arrivato nulla di più aggiornato — quindi
-l'utente non vedeva mai comparire i dati che il caricamento era comunque riuscito a
-recuperare.
-
-**Fix 2**: il confronto ora distingue "annullato ma niente di più recente è ancora arrivato"
-(i risultati vengono comunque applicati, silenziosamente, appena pronti) da "davvero superato
-da un caricamento più recente già applicato" (in quel caso, e solo in quel caso, i risultati
-vengono scartati). Il messaggio dopo ESC è stato aggiornato per riflettere il comportamento
-reale ("...il caricamento continua in background e si aggiornerà da solo al termine") invece
-di lasciar intendere che nulla sarebbe più successo.
-
-**Verificato dal vivo**: confermato che l'app continua a caricare/avviarsi correttamente dopo
-le modifiche, e che un fallimento di Azure DevOps (riprodotto dal vivo con il PAT reale
-dell'utente, attualmente con accesso ridotto sull'org) viene gestito correttamente mostrando
-comunque il resto dei dati senza errori. **Non riprodotta dal vivo end-to-end** la sequenza
-esatta "ESC durante un caricamento lungo → i dati arrivano comunque dopo" — in questo
-ambiente Azure DevOps fallisce rapidamente (non c'è più un caricamento abbastanza lungo da
-annullare a metà) e non è configurato alcun account Jira reale; la correttezza della logica è
-stata verificata leggendo con attenzione il codice e il suo flusso, non osservando l'esatto
-scenario riportato dall'utente. Consigliato un nuovo test da parte dell'utente stesso, che ha
-condizioni reali (un caricamento Jira effettivamente lungo) per confermare pienamente il fix 2.
-
-## v1.17.31 (Luglio 2026)
-**UX IMPROVEMENT - Backlog TODO 46: rendere visibili ovunque le feature di baseline e TODO 44**
-
-**Nuova regola di processo**: da questa release in poi, ogni feature utente-visibile deve
-includere anche guida in linea, sito e (quando pertinente) tour guidato nella STESSA release
-del codice — non come lavoro successivo (vedi Fase 0bis in `docs/RELEASE_PROCESS.md`). Questa
-release applica la regola retroattivamente alle 9 feature già rilasciate senza questo passo:
-baseline (v1.17.29), percorso critico, dipendenze, capacità, milestone, viste salvate, azioni
-multiple, undo/redo, colorazione configurabile (v1.17.30).
-
-**Guida in linea**: 9 nuove sezioni nella guida (bottone "?" in toolbar), una per ciascuna
-feature, tradotte in tutte le 8 lingue.
-
-**Tour guidato**: aggiunto un solo step riepilogativo che menziona collettivamente i nuovi
-strumenti avanzati e rimanda alla guida per i dettagli — scelta deliberata per non allungare
-un tour pensato per restare breve (6→7 step, non 6→15).
-
-**Sito** (`gantt-ai.fly.dev`): 9 nuove card nella sezione "Features", e 5 nuove clip animate
-nella galleria — registrazioni VERE (mai sintetiche) ottenute pilotando l'app reale con un
-dataset interamente fittizio (4 provider fake — Azure DevOps, Jira, Trello, GitLab — con nomi
-di progetto ed elementi inventati, mai dati reali di clienti). Le clip mostrano: più provider
-sulla stessa timeline con percorso critico e linee di dipendenza, la vista Capacità, il
-salvataggio di una vista, le azioni multiple con annulla/ripristina reali, e la colorazione
-configurabile delle barre.
-
-## v1.17.30 (Luglio 2026)
-**BUG FIX + FEATURE - Backlog TODO 43 e TODO 44: fix sync Jira/ESC, percorso critico, dipendenze,
-capacità, milestone, viste salvate, azioni multiple, undo/redo, colorazione configurabile**
-
-**BUG FIX (TODO 43) — l'overlay di caricamento ricompariva dopo aver annullato con ESC**:
-causa reale, il callback di progresso di `loadFromADO` non teneva conto della cancellazione —
-anche dopo che ESC incrementava il "generation counter" e nascondeva l'overlay, la promise del
-provider ormai abbandonata continuava a girare in background e il suo callback di progresso
-richiamava comunque `setLoading(true, ...)`, facendo ricomparire l'overlay. Fix: il callback
-ora cattura la generation al momento della chiamata e si disattiva se non corrisponde più a
-quella corrente. Risolto anche il secondo sintomo segnalato ("sync Jira bloccata sul recupero
-sprint"): il fetch del calendario sprint per progetto ora ha un timeout complessivo di 60s
-(prima i timeout erano solo per singola richiesta, insufficienti quando tante richieste veloci
-si accumulano su un progetto con molte iterazioni).
-
-**FEATURE — tutte le 8 funzioni rimaste del TODO 44** (lista di feature proposte in una sessione
-precedente, sviluppate per intero su richiesta esplicita dell'utente):
-
-- **Percorso critico**: bottone in toolbar che evidenzia con un bordo colorato la catena più
-  lunga di elementi collegati da dipendenze (algoritmo CPM semplificato — DFS memoizzata sulla
-  durata, con guardia anti-ciclo). Richiede che esistano dipendenze impostate tra i task.
-- **Dipendenze tra attività**: predecessori/successori impostabili direttamente da Gantt AI, con
-  scrittura verso il provider — implementato per Azure DevOps (relazione nativa
-  `System.LinkTypes.Dependency-Reverse`) e Jira (issue link di tipo "Blocks"); sugli altri
-  provider la UI segnala esplicitamente che le dipendenze non sono supportate invece di fallire
-  silenziosamente. Le catene di dipendenza abilitano anche il calcolo del percorso critico e
-  disegnano linee di collegamento tra le barre nel Gantt.
-- **Vista Capacità**: bottone "Capacità" apre una tabella settimanale del carico di lavoro
-  stimato per assegnatario (ore ripartite sulla durata di ciascun elemento assegnato), con
-  soglia configurabile e celle colorate in base al superamento.
-- **Milestone**: un elemento foglia con data di inizio e fine coincidenti viene ora disegnato
-  come rombo (diamante) con etichetta compatta, invece che come barra piatta.
-- **Viste salvate**: menu "Viste" per salvare la combinazione corrente di filtri (progetti,
-  epic, stato, livello, sprint) con un nome, e riapplicarla in un click.
-- **Azioni multiple (bulk)**: click su una riga User Story la seleziona, Ctrl/Cmd-click aggiunge
-  alla selezione, Shift-click seleziona un intervallo; una barra flottante permette di spostare
-  le date di tutti gli elementi selezionati con un'unica scrittura per elemento.
-- **Annulla/ripristina (undo/redo)**: bottoni dedicati (e Ctrl+Z / Ctrl+Shift+Z) per annullare e
-  ripetere trascinamento date, rinomina inline, spostamento date bulk e aggiunta/rimozione
-  dipendenze — ogni annullamento ripete la scrittura reale verso il provider, non è solo uno
-  stato locale.
-- **Colorazione configurabile**: nelle impostazioni generali, le barre possono ora essere
-  colorate per elemento (comportamento di sempre), per assegnatario, per tag o per un campo
-  custom a scelta.
-
-**Verificato dal vivo** con dati reali (workspace Trello autenticato): aperta l'app in modalità
-sviluppo, cliccati direttamente tutti i nuovi bottoni di toolbar. Confermati funzionanti con
-interazione reale: toggle Percorso critico (stato "on"/"off" senza errori), modale Capacità
-(incluso lo stato vuoto quando non ci sono elementi con date/effort validi), Viste salvate
-(salvataggio, toast di conferma, ricomparsa nel menu, cancellazione), Azioni multiple + Undo/Redo
-insieme — selezionato un elemento reale, applicato uno spostamento date che ha scritto
-davvero su Trello, poi Annulla e Ripristina hanno rieseguito la scrittura inversa/diretta reale
-con toast di conferma corretti ("Annullato: spostamento date di 1 elementi" /
-"Ripristinato: ..."). Verificata anche l'apertura del menu a tendina "Colora barre per" con le 4
-opzioni attese. Non verificate con interazione diretta in questa sessione (solo revisione del
-codice): il pannello dipendenze (richiede hover sul tooltip di una barra) e l'effetto visivo del
-cambio di colorazione sulle barre reali — nessun errore riscontrato nei punti toccati, ma senza
-osservazione diretta di questi due sotto-casi specifici. Le scritture di dipendenze verso Jira
-restano nella categoria "provider non verificato dal vivo" di questo progetto (nessun'istanza
-Jira reale disponibile in questo ambiente), a differenza di Azure DevOps e Trello.
-
-## v1.17.29 (Luglio 2026)
-**FEATURE - Backlog TODO 44: baseline / confronto del piano**
-
-**Nuova funzione**: un bottone "Baseline" in toolbar permette di salvare uno scatto del piano
-attuale (le date di ogni elemento) in qualsiasi momento. Attivando il confronto, ogni barra
-del Gantt mostra anche una "barra fantasma" tratteggiata grigia nella posizione della
-baseline salvata — se le date non sono cambiate, il fantasma resta completamente coperto
-dalla barra reale; se il piano è slittato o anticipato, il fantasma sbuca da uno dei due lati
-mostrando visivamente lo scostamento, senza bisogno di spazio aggiuntivo nella riga.
-
-La baseline è indipendente dai ricaricamenti live: una volta salvata resta ferma finché non
-la sostituisci tu con un nuovo salvataggio o la cancelli esplicitamente. Puoi
-mostrare/nascondere il confronto in qualsiasi momento senza perdere la baseline salvata.
-
-**Verificato dal vivo** con dati reali: creato uno scarto di test tra le date reali di un
-elemento e una baseline simulata, confermato che la barra fantasma appare esattamente nella
-posizione attesa, visivamente distinta dalla barra reale.
-
-## v1.17.28 (Luglio 2026)
-**FEATURE + BUG FIX - Backlog TODO 42: redesign barre Gantt, ID reale, annulla sync con ESC, correzione nitidezza**
-
-**Redesign barre**: le barre ora mostrano l'identificativo come "tag" con solo il bordo
-disegnato (sfondo trasparente, si vede il colore della barra sotto), angoli leggermente
-arrotondati, su una riga propria in alto — il titolo va sulla riga sotto. Mostrato l'ID reale
-del provider quando disponibile (es. la chiave Jira "PROJ-1234", quella nell'URL) invece
-del solo numero interno — vale sia per le barre che per la sidebar e il tooltip. Il testo
-ora resta sempre leggibile anche con zoom molto ridotto: prima, quando non c'era spazio
-nemmeno per i puntini di sospensione, il testo spariva del tutto — ora si vede sempre almeno
-un carattere.
-
-**Correzione nitidezza**: trovata la causa reale dei bordi "sfumati come in CGI" — il disegno
-del Gantt non teneva conto della risoluzione effettiva dello schermo (specialmente su
-schermi ad alta densità come i Mac Retina), costringendo il browser a ingrandire un'immagine
-a bassa risoluzione. Corretto: ora tutto il disegno è nitido, non solo il titolo.
-
-**Barra segnaposto per date mancanti**: gli elementi con solo data di inizio (nessuna fine né
-data target) prima sparivano completamente dal Gantt. Ora mostrano comunque una barra di
-almeno 7 giorni, con uno stile a sfumatura/tratteggio distinto per far capire chiaramente che
-la durata è indicativa, non reale.
-
-**Annulla sincronizzazione con ESC**: se una sincronizzazione (es. da Jira) resta bloccata o
-è solo più lenta del previsto, premendo ESC ora si esce subito dalla schermata di
-caricamento, mantenendo i dati precedenti — senza dover chiudere e riaprire l'app.
-
-**Verificato dal vivo** con dati reali (screenshot ravvicinati del nuovo disegno delle barre,
-inclusa la barra segnaposto, effettivamente osservata su un elemento reale del tuo backlog) —
-non solo letto come codice.
-
-## v1.17.27 (Luglio 2026)
-**BUG FIX - Backlog TODO 42: gerarchia Epic→Story mancante su progetti Jira "classic"**
-
-**Segnalato dall'utente**: sincronizzando un progetto Jira, le Epic venivano scaricate ma
-apparivano vuote — nessuna User Story/Task/Bug annidata sotto, nonostante esistessero
-davvero lato Jira.
-
-**Causa**: Jira ha due modi diversi di collegare una Epic ai suoi figli, a seconda del tipo
-di progetto. Nei progetti "team-managed" (i più recenti) si usa un campo `parent` standard,
-già gestito. Nei progetti "classic" (probabilmente il caso di questo progetto) si usa invece
-un campo personalizzato chiamato "Epic Link", il cui identificativo tecnico varia da
-un'installazione Jira all'altra — non era mai stato gestito.
-
-**Fix**: il campo "Epic Link" viene ora individuato automaticamente (non con un id fisso, che
-varierebbe da installazione a installazione, ma cercando il tipo di campo standard di Jira
-per questo scopo, stabile su qualunque istanza) e usato come alternativa quando il campo
-`parent` standard non è presente — la gerarchia Epic→Story→Task ora si ricostruisce
-correttamente anche sui progetti "classic".
-
-**Trasparenza**: corretto e verificato con test mirati sulla logica (simulando dati realistici
-di un progetto classic), ma non è stato possibile verificarlo dal vivo contro un'istanza Jira
-reale in questo ambiente — resta da confermare con la tua prossima sincronizzazione.
-
-## v1.17.26 (Luglio 2026)
-**UX IMPROVEMENT - Backlog TODO 41: velocità zoom orizzontale invertita**
-
-**Richiesto dall'utente**: lo zoom orizzontale (Ctrl+scroll) era veloce di default e più
-rapido ancora tenendo premuto Shift (TODO 11). L'esperienza migliore è il contrario: veloce
-di default, più preciso/lento con Shift premuto.
-
-**Fix**: invertita la combinazione — Ctrl+scroll da solo ora è la modalità veloce, Ctrl+Shift+
-scroll quella precisa. Aggiornato anche il testo della guida in-app in tutte le 8 lingue.
-
-## v1.17.25 (Luglio 2026)
-**BUG FIX - Backlog TODO 40: sync Jira poteva bloccarsi, chiusura finestra Windows ancora lenta**
-
-**Segnalato dall'utente**: 1) sincronizzando un progetto Jira, il caricamento si è bloccato
-sulla dicitura "calendario sprint" senza andare più avanti, costringendo a chiudere e
-riaprire l'app; 2) su Windows la finestra rimane visibile per almeno 5 secondi dopo aver
-cliccato sulla X, nonostante il fix precedente (TODO 29).
-
-**Causa 1 (sync Jira)**: il calendario sprint di ogni progetto veniva scaricato uno alla
-volta, in sequenza — un singolo progetto lento o con una board irraggiungibile bloccava tutti
-quelli successivi, e il messaggio di caricamento veniva aggiornato solo una volta all'inizio
-del ciclo, quindi un caricamento semplicemente lento sembrava identico a uno bloccato per
-sempre. In più, le chiamate di rete verso Jira Cloud (a differenza di quelle verso Server/
-Data Center, già protette da un timeout nel processo `curl` sottostante) non avevano alcun
-limite di tempo.
-
-**Fix 1**: il calendario sprint di tutti i progetti ora si scarica in parallelo, non in
-sequenza, con un messaggio di progresso aggiornato per ogni progetto completato; ogni
-chiamata verso Jira ha ora un timeout esplicito di 30 secondi; il fallimento di un singolo
-progetto non blocca più gli altri. Aggiunto anche un limite di sicurezza generale, a livello
-di applicazione: se il caricamento di un provider qualsiasi non si conclude entro 3 minuti,
-viene trattato come fallito invece di lasciare l'utente bloccato indefinitamente sulla
-schermata di caricamento.
-
-**Causa 2 (chiusura Windows)**: il timer di sicurezza esistente (pensato per forzare la
-chiusura entro 5 secondi in caso di problemi) scattava sistematicamente proprio a 5 secondi
-— segno che la chiusura "normale" dell'applicativo si bloccava sempre su Windows, mentre il
-nascondimento immediato della finestra (già presente) funzionava correttamente.
-
-**Fix 2**: su Windows, la chiusura ora salta direttamente al meccanismo di terminazione
-forzata (comunque sicuro, dopo il salvataggio dei dati) invece di attendere quello
-"normale" che si bloccava — e il timer di sicurezza generale è stato comunque abbassato da 5
-a 2 secondi come ulteriore margine. macOS e Linux, dove il problema non si presentava, restano
-invariati.
-
-**Trasparenza**: entrambi i fix sono stati verificati con test mirati dove possibile (logica
-isolata per Jira, avvio reale dell'app), ma non è stato possibile riprodurre né la sincronizzazione
-Jira reale né la chiusura della finestra su una macchina Windows in questo ambiente — resta da
-confermare con un test reale.
-
-## v1.17.24 (Luglio 2026)
-**BUG FIX - Strumenti di sviluppo si aprivano da soli su Windows**
-
-**Segnalato dall'utente**: su Windows, la finestra degli strumenti di sviluppo (l'equivalente
-della console di un browser) si apriva automaticamente ogni volta all'avvio dell'app.
-
-**Causa**: un'impostazione (`enableInspector`) rimasta attiva dalla fase di sviluppo, mai
-disattivata per la versione distribuita agli utenti. Su Windows, con questa impostazione
-attiva, il motore usato per la finestra dell'app (WebView2) apre automaticamente gli
-strumenti di sviluppo all'avvio invece di renderli solo disponibili su richiesta.
-
-**Fix**: disattivata. Gli strumenti di sviluppo non fanno parte dell'esperienza pensata per
-chi usa l'app, quindi la correzione corretta è disattivarli del tutto, non solo evitare
-l'apertura automatica.
-
-## v1.17.23 (Luglio 2026)
-**CRITICAL FIX - Live-update su Windows: rilevamento cartella d'installazione poteva puntare a C:\Windows\System32**
-
-**Segnalato dall'utente**: nel tentativo di aggiornamento successivo alla conferma del TODO
-34, l'`updater.log` ha mostrato `installDir=C:\Windows\System32` — l'aggiornamento ha
-tentato di estrarre i file dell'app dentro la cartella di sistema di Windows, fallendo solo
-perché Windows nega la scrittura lì senza permessi di amministratore.
-
-**Causa**: la stessa correzione che ha risolto il TODO 34 (riavviare l'app tramite Esplora
-file/`explorer.exe` invece di avviarla direttamente) ha introdotto questo problema come
-effetto collaterale — avviare un programma tramite `explorer.exe <percorso>` non imposta la
-cartella di lavoro del nuovo processo sulla cartella dell'app stessa, e può impostarla per
-default su `C:\Windows\System32`. Il rilevamento della cartella d'installazione si basava
-proprio su questa cartella di lavoro (tramite il comando `cd`), quindi al ciclo di
-aggiornamento SUCCESSIVO al primo riavvio via Esplora file, il rilevamento è risultato
-sbagliato.
-
-**Fix**: il rilevamento della cartella d'installazione su Windows non usa più la cartella di
-lavoro del processo — ora legge direttamente dal sistema operativo il percorso reale
-dell'eseguibile in esecuzione (tramite `Win32_Process.ExecutablePath`), un dato che Windows
-riporta sempre correttamente indipendentemente da come il programma è stato avviato.
-Aggiunto anche un controllo di sicurezza esplicito: se la cartella rilevata risultasse
-comunque dentro `C:\Windows`, l'aggiornamento si ferma subito con un errore invece di
-procedere, come rete di sicurezza aggiuntiva.
-
-**Trasparenza**: nessun danno reale si è verificato — Windows ha bloccato la scrittura per
-mancanza di permessi — ma è stato un campanello d'allarme reale che meritava una correzione
-immediata, non solo il prossimo bugfix in coda.
-
-## v1.17.22 (Luglio 2026)
-**FEATURE - Backlog TODO 36: TODO 34 confermato, ricerca anche per tag**
-
-**Conferma TODO 34**: il quarto `updater.log` reale è arrivato finalmente fino in fondo
-("relaunch process started (via explorer.exe)" + "update complete") — il live-update su
-Windows funziona end-to-end. Chiuso dopo 5 fix consecutivi, ognuno guidato da un log reale
-diverso.
-
-**Ricerca per tag**: la casella di ricerca nella sidebar (che già cercava per titolo,
-assegnatario e ID) ora cerca anche nei tag/etichette dell'attività — stessa casella, nessun
-filtro nuovo da imparare. Implementato per Azure DevOps (verificato dal vivo sui tuoi dati
-reali: 12.613 elementi ricaricati correttamente con il nuovo campo). Esteso anche agli altri
-8 provider non ancora verificati dal vivo, sullo stesso concetto nativo di ciascuno (labels
-per Jira/GitLab/GitHub/Shortcut, etichette colorate per Trello, tag nativi per YouTrack,
-etichette per Linear/ClickUp) — stessa cautela già usata per questi provider in tutta la
-sessione: solidi sulla carta, da confermare quando ci sarà modo di provarli con credenziali
-reali.
-
-## v1.17.21 (Luglio 2026)
-**BUG FIX - Backlog TODO 34: terzo log reale, "Accesso negato" persistente su tutti e 3 i tentativi**
-
-**Segnalato dall'utente**: terzo `updater.log` reale, con lo stesso identico errore su tutti e
-3 i tentativi automatici appena introdotti (con pause di qualche secondo tra uno e l'altro):
-`Impossibile eseguire il comando a causa dell'errore seguente: Accesso negato.`
-
-**Causa**: il fatto che l'errore sia identico e persistente su ogni tentativo esclude che si
-trattasse di un blocco temporaneo (es. una scansione antivirus in corso, che di solito si
-risolve da sola dopo qualche secondo). La spiegazione più solida: Windows tratta in modo
-diverso l'avvio di un programma quando avviene tramite un vero doppio click dell'utente
-rispetto a quando avviene da uno script in background — anche se è esattamente lo stesso file
-che l'utente può aprire normalmente a mano. Alcuni controlli di sicurezza di Windows
-permettono la conferma "esegui comunque" solo quando l'avvio avviene tramite Esplora file, e
-negano semplicemente l'accesso in tutti gli altri casi.
-
-**Fix**: il comando di riavvio ora passa attraverso `explorer.exe` (lo stesso programma che
-gestisce i doppi click) invece di avviare l'eseguibile direttamente dallo script — questo
-dovrebbe far sì che Windows tratti il riavvio come un lancio "normale", con lo stesso livello
-di fiducia di un doppio click reale.
-
-**Trasparenza**: ogni tentativo precedente in questa serie ha fatto avanzare il punto esatto
-del blocco grazie ai log reali forniti — questo è un buon segnale, ma la vera conferma arriva
-solo dal prossimo tentativo.
-
-## v1.17.20 (Luglio 2026)
-**BUG FIX - Backlog TODO 34: secondo log reale, "Accesso negato" al riavvio finale**
-
-**Segnalato dall'utente**: secondo `updater.log` reale. Questa volta lo script è arrivato
-oltre il punto in cui si bloccava prima (grazie al fix precedente) e ha effettivamente
-intercettato un errore vero invece di morire in silenzio: `FATAL: Impossibile eseguire il
-comando a causa dell'errore seguente: Accesso negato.`, proprio nel tentativo di riavviare
-l'app dopo l'estrazione.
-
-**Causa**: i file appena estratti da uno zip scaricato da internet portano con sé
-un'indicazione nascosta di Windows ("Mark of the Web") che li segna come provenienti da
-internet. Normalmente, all'avvio di un file così segnato, Windows mostrerebbe un avviso di
-sicurezza (SmartScreen) chiedendo conferma — ma lo script che applica l'aggiornamento gira
-completamente in background, senza nessuna finestra visibile a cui mostrare quell'avviso,
-quindi Windows si limita a negare l'accesso invece di chiedere conferma.
-
-**Fix**: subito dopo l'estrazione, lo script ora rimuove esplicitamente quell'indicazione da
-tutti i file appena scritti, prima di provare a riavviare l'app. Aggiunto anche un piccolo
-margine di sicurezza: se il riavvio fallisse comunque (ad esempio per una scansione antivirus
-in corso proprio in quell'istante), lo script ora riprova automaticamente fino a 3 volte con
-una breve pausa, invece di arrendersi al primo tentativo.
-
-**Trasparenza**: il fatto che questa volta lo script abbia raggiunto un punto più avanzato e
-abbia registrato un errore preciso (invece di fermarsi nel nulla) è un buon segnale che i fix
-precedenti stavano funzionando come previsto — ma, come sempre, la conferma reale arriva solo
-dal prossimo tentativo.
-
-## v1.17.19 (Luglio 2026)
-**BUG FIX - Backlog TODO 34: primo log reale ottenuto, causa trovata nel riavvio finale**
-
-**Segnalato dall'utente**: primo `updater.log` reale mai raccolto. Mostra chiaramente che il
-download, la chiusura dell'app e l'estrazione dei file funzionano tutti correttamente (i file
-vengono davvero sostituiti — confermato riavviando manualmente l'app, che risultava già
-aggiornata). Il log però si ferma di colpo subito dopo il messaggio "extraction complete,
-relaunching", senza errori e senza il messaggio finale di completamento: l'app non si
-riapriva da sola.
-
-**Causa**: lo script di aggiornamento su Windows viene lanciato in modalità completamente
-invisibile (nessuna finestra/console). Al suo interno, per riavviare l'app, veniva usata la
-stessa modalità "invisibile" anche per il comando di riavvio finale — questa combinazione
-specifica (uno script già senza finestra propria che ne lancia un altro impostandolo anch'esso
-come invisibile) è un caso noto in cui PowerShell può bloccarsi o fallire in un modo che il
-nostro stesso meccanismo di sicurezza (pensato per intercettare qualunque errore e scriverlo
-nel log) non riesce a intercettare — spiegando perché il log si interrompe di netto proprio lì,
-senza né un errore né un completamento.
-
-**Fix**: rimossa la modalità invisibile dal comando di riavvio finale — tra l'altro non aveva
-neanche senso nasconderlo, dato che è proprio la finestra dell'app che l'utente si aspetta di
-rivedere aperta dopo l'aggiornamento. Aggiunto anche un nuovo checkpoint di log subito dopo il
-comando di riavvio, per avere ancora più dettaglio in caso di un problema diverso al prossimo
-tentativo.
-
-**Trasparenza**: questa volta la causa individuata è supportata da un log reale (non solo
-un'ipotesi come nel tentativo precedente), quindi la fiducia è più alta — ma resta comunque da
-confermare con un ultimo tentativo reale prima di considerare il problema definitivamente
-chiuso.
-
-## v1.17.18 (Luglio 2026)
-**BUG FIX - Backlog TODO 34: live-update su Windows, ulteriore bug trovato nel riavvio finale**
-
-**Contesto**: prima di rilasciare questa versione solo per permettere un nuovo test dal vivo
-del fix precedente (v1.17.17), è stata fatta una revisione mirata dell'intero percorso
-Windows del live-update, per non far ripetere all'utente l'ennesimo tentativo su un bug
-banale già individuabile da codice.
-
-**Trovato**: un bug concreto nell'ultimo passo dello script di aggiornamento Windows, quello
-che riavvia l'app dopo aver sostituito i file. Il comando passava per `cmd.exe`, e passandogli
-gli argomenti come lista separata (invece che come stringa unica) PowerShell non aggiunge le
-virgolette automaticamente attorno al percorso — che contiene sempre uno spazio, perché sia la
-cartella di installazione che l'eseguibile si chiamano "Gantt AI". Il risultato sarebbe stato
-un comando spezzato a metà nome, con il riavvio che fallisce silenziosamente (visibile solo
-nel log dell'updater).
-
-**Fix**: rimossa l'indirection tramite `cmd.exe` (non necessaria su Windows, a differenza di
-macOS/Linux dove serve a interpretare la sintassi `open "..."`), sostituita con un avvio
-diretto dell'eseguibile che gestisce da solo il quoting del percorso.
-
-**Trasparenza**: come per la v1.17.17, anche questo fix non è ancora confermato con un log
-reale — resta da vedere con il prossimo aggiornamento se questo, il fix del distacco processo
-di v1.17.17, o entrambi insieme risolvono il problema. Se il live-update dovesse ancora non
-funzionare, il contenuto di `updater.log` sarà comunque più utile che mai per individuare il
-prossimo punto esatto di blocco.
-
-## v1.17.17 (Luglio 2026)
-**IN CORSO - Backlog TODO 34: live-update su Windows, ulteriore tentativo**
-
-**Segnalato dall'utente**: dopo il fix precedente, l'aggiornamento continuava a non
-sostituire i file né a riavviare l'app.
-
-**Trovato**: un secondo problema, indipendente dal precedente — il processo che applica
-l'aggiornamento su Windows non veniva avviato con un meccanismo esplicito per renderlo
-indipendente dall'app principale (macOS e Linux lo fanno già). È possibile che la chiusura
-dell'app terminasse anche il processo di aggiornamento appena avviato, prima che potesse
-fare qualsiasi cosa.
-
-**Fix**: applicato il meccanismo standard di Windows per avviare processi realmente
-indipendenti, e nascosta la finestra che sarebbe apparsa brevemente durante l'operazione.
-
-**Trasparenza**: non è ancora confermato che questa fosse la causa reale — non essendo
-disponibile un aggiornamento da scaricare al momento della segnalazione, non è stato
-possibile raccogliere il log che lo confermerebbe. Il prossimo tentativo con questa
-versione lo dirà.
-
-## v1.17.16 (Luglio 2026)
-**BUG FIX - Backlog TODO 32: live-update, l'app non si sostituiva dopo la chiusura**
-
-**Segnalato dall'utente**: dopo i fix precedenti, il download e la chiusura funzionavano,
-ma l'app non ripartiva da sola e riavviandola manualmente la versione era rimasta quella
-vecchia — nessuna sostituzione dei file.
-
-**Causa**: un errore di formattazione nel comando usato per riavviare l'app dopo
-l'aggiornamento su Windows, che probabilmente impediva allo script di aggiornamento di
-partire del tutto (non solo il riavvio finale, ma anche la sostituzione dei file stessi).
-
-**Fix**: corretta la formattazione del comando. Aggiunta anche più tracciabilità nello
-script di aggiornamento per diagnosticare più rapidamente eventuali problemi futuri.
-Poiché lo script di aggiornamento viene scaricato automaticamente ad ogni controllo
-aggiornamenti (indipendentemente dalla versione dell'app), anche le installazioni che
-hanno già la versione precedente riceveranno la correzione automaticamente.
-
-## v1.17.15 (Luglio 2026)
-**BUG FIX - Backlog TODO 31: Jira Server/Data Center usava l'API sbagliata**
-
-**Segnalato dall'utente**: durante un nuovo test dal vivo, il caricamento dati da Jira
-falliva con un errore di parsing ("Unexpected token '<'... is not valid JSON").
-
-**Causa**: l'app chiamava sempre la versione 3 delle API REST di Jira, che è disponibile
-solo su Jira Cloud — Jira Server/Data Center supporta al massimo la versione 2. Contattare
-un endpoint inesistente probabilmente causava un reindirizzamento verso una pagina di
-errore HTML invece di una risposta JSON pulita, da cui l'errore di parsing.
-
-**Fix**: la versione delle API usata ora dipende dalla modalità di autenticazione scelta
-(Cloud → v3 invariata, Server/Data Center → v2). Corretta anche la creazione di nuovi
-elementi con descrizione, che usava un formato valido solo su Cloud.
-
-**Anche in questa release**: completata l'anteprima degli allegati Jira per Server/Data
-Center (stesso meccanismo del fix CORS già applicato al caricamento dati principale).
-
-## v1.17.14 (Luglio 2026)
-**BUG FIX - Backlog TODO 30: live-update bloccato su Windows subito dopo il download**
-
-**Segnalato dall'utente**: sul secondo test reale, il download dell'aggiornamento
-completava correttamente (confermato dal log) ma subito dopo l'app restava ferma senza
-errori né progressi.
-
-**Causa**: due funzioni interne, chiamate subito dopo il download, usavano comandi validi
-solo su macOS/Linux (`pwd` e una variabile di shell POSIX) — su Windows quei comandi non
-esistono nella stessa forma, e la chiamata restava bloccata indefinitamente senza mai
-restituire un errore.
-
-**Fix**: sostituiti con i rispettivi comandi Windows. Per l'identificazione del processo
-(un dato usato per sapere quando è sicuro sostituire i file dell'app) è stato necessario un
-approccio più robusto, dato che Windows non ha un equivalente diretto — risale
-automaticamente l'albero dei processi finché non trova quello giusto, indipendentemente da
-come Windows organizza i processi intermedi. Aggiunto anche un controllo di sicurezza: se
-questi valori non vengono rilevati correttamente, l'aggiornamento si ferma con un errore
-esplicito invece di procedere comunque.
-
-## v1.17.13 (Luglio 2026)
-**BUG FIX - Backlog TODO 29: chiusura lenta su Windows, Jira Server bloccato da CORS**
-
-**Chiusura lenta su Windows**: la finestra si chiudeva rapidamente su macOS ma restava
-lenta su Windows nonostante il fix già applicato in precedenza. Causa: mancava
-un'impostazione (`exitProcessOnClose`) che lascia il controllo completo della chiusura al
-nostro codice invece di farla gestire anche da Neutralino in parallelo — la stessa
-impostazione già usata con successo nell'app gemella DevOps Time. Corretto.
-
-**Jira Server/Data Center bloccato da CORS**: confermato con un log reale — non un bug
-dell'app, ma una restrizione del browser: un server Jira Server/Data Center (a differenza
-di Jira Cloud) di solito non invia gli header necessari perché il browser autorizzi
-chiamate dirette. Aggiunto un meccanismo di richiesta alternativo che passa attraverso un
-processo di sistema reale (`curl`) invece del browser della webview, usato solo per Jira
-Server/Data Center — Jira Cloud resta invariato. Richiede `curl` disponibile sul sistema
-(presente di default su macOS, Linux e Windows 10/11 recenti). Non ancora verificato dal
-vivo su Windows in questo ambiente di sviluppo — da confermare con un nuovo tentativo.
-
-## v1.17.12 (Luglio 2026)
-**FEATURE - Backlog TODO 24: statistiche anonime più dettagliate**
-
-Le statistiche di utilizzo anonime (Umami self-hosted, nessun dato di terze parti) ora
-distinguono eventi diversi invece di un unico conteggio generico:
-- **Avvio app** e **aggiornamento completato** sono due eventi separati — l'evento di
-  aggiornamento viene registrato solo al riavvio successivo, quando è confermato che la
-  nuova versione è realmente partita (non al semplice click su "Aggiorna ora").
-- **Provider configurato**: viene registrato solo il tipo di provider (es. "Jira", "Azure
-  DevOps") quando lo colleghi — mai nomi di organizzazioni, progetti o istanze personalizzate.
-- **Tema cambiato**: famiglia e variante (scuro/chiaro) scelte, ad ogni cambio esplicito.
-
-Nessun dato personale o identificativo in nessuno di questi eventi, come già per il ping
-di avvio esistente.
-
-## v1.17.11 (Luglio 2026)
-**BUG FIX - Backlog TODO 28: live-update bloccato senza errore**
-
-**Segnalato dall'utente**: durante il primo vero test del live-update su Windows, il
-pulsante "Aggiorna ora" restava bloccato con lo spinner per diversi minuti, senza nessun
-errore visibile.
-
-**Causa probabile**: nessuna delle chiamate di rete del live-update (download del
-pacchetto, controllo manifest, note di rilascio, script di aggiornamento) aveva un
-timeout. Se una connessione si blocca dopo aver accettato la richiesta (scenario comune
-dietro certi proxy/firewall aziendali), la chiamata non va né a buon fine né in errore:
-resta in attesa per sempre, e il codice non mostrava mai un messaggio d'errore né
-riabilitava il pulsante.
-
-**Fix**: aggiunto un timeout (90 secondi per il download del pacchetto, 20 per il resto)
-su tutte queste chiamate — un blocco ora diventa un errore visibile invece di uno spinner
-muto. Aggiunti anche dei log dettagliati (Debug Mode) prima e dopo ogni fase del download,
-per individuare subito il punto esatto in caso ricapiti — prima l'intero processo non
-lasciava nessuna traccia nei log fino al suo completamento.
-
-**Verificato in questa release**: nessun limite di 100 elementi nella tendina Epics (era
-un conteggio reale, non un bug — confermato dal log dal vivo). Nessuna causa nel codice
-per l'apertura automatica di una finestra Azure DevOps su Windows — indagine ancora
-aperta, in attesa di ulteriori dettagli.
-
-## v1.17.10 (Luglio 2026)
-**FEATURE - Backlog TODO 27: Jira Server/Data Center con solo PAT**
-
-**Segnalato dall'utente**: nel suo caso reale lato cliente, l'accesso a Jira avviene con un
-Personal Access Token di un'utenza tecnica, senza email — la configurazione attuale
-richiedeva sempre email + token (autenticazione valida solo per Jira Cloud).
-
-**Causa**: Jira Cloud e Jira Server/Data Center usano due schemi di autenticazione diversi,
-non una semplice variante — Cloud usa Basic auth (email:token), Server/Data Center usa
-Bearer auth (solo il token). Il codice supportava solo il primo.
-
-**Fix**: aggiunta una tendina "Modalità di autenticazione" nella configurazione del
-provider Jira (Cloud / Server-Data Center). In modalità Server il campo email si nasconde
-automaticamente (non serve) e la richiesta usa l'header Bearer corretto. Nessun impatto
-per chi usa già Jira Cloud (comportamento identico a prima, resta l'opzione di default).
-
-**Indagine (nessun bug trovato)**: verificato anche un sospetto limite di 100 elementi
-nella tendina Epics — controllata l'intera pipeline (query, fetch a batch, rendering):
-nessun limite hardcoded presente nel codice.
-
-## v1.17.9 (Luglio 2026)
-**PULIZIA - Rimossi tutti i riferimenti al progetto/cliente originale dal codice e dalla documentazione**
-
-Gantt AI è nato come strumento interno per un progetto specifico. Con una verifica completa
-di tutto il codice, delle note di rilascio storiche e dei metadati dell'applicazione,
-abbiamo rimosso ogni riferimento residuo a quel contesto originale — inclusi un valore di
-default nascosto nel codice (mai mostrato in interfaccia, ma comunque presente) e alcune
-note di rilascio storiche che, spiegando bug ormai risolti, citavano nomi reali. Cambiati
-anche l'identificativo interno dell'applicazione e le informazioni di copyright nei
-pacchetti di build. Nessun impatto sull'uso quotidiano dell'app: chi ha già configurato
-Organizzazione/Progetto Azure DevOps nelle Impostazioni non nota alcuna differenza.
-
-## v1.17.8 (Luglio 2026)
-**FEATURE + BUG FIX - Backlog TODO 19/20/21/22: query Jira configurabili, copia-incolla, multi-tema**
-
-**Copia-incolla nei campi di configurazione (TODO 19)**: Cmd/Ctrl+C/X/V non funzionavano nei
-campi di testo (in particolare PAT/Token). Causa: Neutralino non crea un vero menu "Modifica"
-nativo su macOS, e senza quel menu le scorciatoie di sistema per copia/taglia/incolla non
-arrivano alla finestra. Corretto gestendole direttamente via l'API clipboard di Neutralino su
-tutti i campi di testo dell'app, non solo PAT/Token.
-
-**Query/progetto configurabile per Jira (TODO 19)**: senza limiti, un provider Jira scarica
-sempre TUTTE le issue del sito. Aggiunto un campo opzionale "Progetto o query JQL" nella
-configurazione del provider, con un "+" per aggiungerne più di uno — una chiave progetto
-(es. `PROJ`) o JQL libero, uniti in OR. Lasciato vuoto, il comportamento resta invariato
-(scarica tutto).
-
-**Multi-tema (TODO 20/22)**: introdotti temi ispirati a design system reali (Linear, Vercel,
-Stripe, Figma, Claude, Notion, Supabase, Apple, Helios, Bento Grid e altri 15 — Swiss
-Minimalism, Aurora UI, Grunge 90s, Art Nouveau, Flat Corporate, Steampunk, De Stijl,
-Cyber-Tribal, Rococò, Swiss Grafico, Retro-Futurism, Neubrutalism, Liquid Glass, Neumorphism,
-Bossa Nova), colori presi dai design system reali pubblicati su designmd.co. In Impostazioni,
-due tendine separate — "Tema" (25 design system + il Predefinito) e "Variante" (Scuro/Chiaro)
-— così ogni tema ha sia la versione scura che quella chiara, invece di un'unica lista con
-tutte le combinazioni. Le installazioni esistenti mantengono automaticamente il tema già
-scelto al primo avvio dopo l'aggiornamento.
-
-**Hover delle barre del Gantt (TODO 20/21)**: il bagliore esterno che appariva passando il
-mouse sopra una barra è stato sostituito da un bordo che si illumina — stesso colore della
-barra, opacità alzata invece di uno sfumato esterno, così resta leggibile invece di dare
-un'impressione datata.
-
-## v1.17.7 (Luglio 2026)
-**BUG FIX - Backlog TODO 18: "Controlla ora" diceva "sei aggiornato" subito dopo una release reale**
-
-**Segnalato dall'utente**: dopo aver visto confermare che il sito era già alla v1.17.6,
-cliccando "Controlla ora" nell'app (ferma alla v1.17.5) il risultato era "sei già aggiornato"
-— chiaramente sbagliato.
-
-**Causa**: il file delle informazioni sugli aggiornamenti (e i pacchetti stessi) non avevano
-nessuna indicazione esplicita di "non salvare in cache", quindi venivano cacheati e serviti
-di nuovo tali e quali anche dopo una release reale. Corretto sia lato server (il sito non
-cachea più in nessun caso questi file) sia lato app (ogni controllo forza sempre una copia
-fresca, mai quella eventualmente salvata in precedenza).
-
-**Bug introdotto e corretto nello stesso intervento**: il primo tentativo di fix ha
-accidentalmente disattivato l'autorizzazione cross-origin necessaria proprio al controllo
-aggiornamenti per gli stessi file — trovato e corretto subito, verificato dal vivo prima di
-considerarlo chiuso.
-
-## v1.17.6 (Luglio 2026)
-**BUG FIX - Backlog TODO 17: work item creati su provider non-ADO senza progetto**
-
-**Segnalato dall'utente**: creando un work item su Trello, la barra non appariva sulla riga
-dell'attività nonostante start/end date impostate, e appariva invece una barra scura/sbagliata
-sulla voce padre.
-
-**Causa trovata dal vivo, sui tuoi dati Trello reali**: la creazione di un nuovo work item non
-passava il progetto del genitore all'adapter — Azure DevOps non ne risente (lo ricava dai
-propri dati), ma Trello (e potenzialmente altri provider non-ADO) ne avevano bisogno per
-funzionare correttamente. Il nuovo work item finiva senza progetto assegnato, il che lo
-escludeva dai filtri e mandava in crash il menu dei progetti al primo utilizzo successivo.
-
-**Fix**: il nuovo work item eredita ora correttamente il progetto del suo genitore, come già
-avviene per la gerarchia. Corretta anche una fragilità di fondo perché un problema simile con
-un provider futuro non possa più bloccare l'intera app. Ripristinato senza perdite il work
-item già creato con questo bug sui tuoi dati reali.
-
-## v1.17.5 (Luglio 2026)
-**BUG FIX - Backlog TODO 16: gestione multi-provider nella creazione work item + crash con dati Trello reali**
-
-**Segnalato dall'utente**: cliccando "+" su una riga di un provider diverso da Azure DevOps,
-la modale di creazione mostrava comunque "Crea su Azure DevOps" — equivoco comprensibile,
-anche se la scrittura andava già correttamente al provider giusto. Corretto: l'etichetta
-del pulsante (e i messaggi di conferma dopo creazione, rinomina, modifica data) ora nominano
-sempre il provider realmente interessato. Corretta anche la schermata di caricamento
-iniziale, che nominava sempre Azure DevOps a prescindere dai provider configurati.
-
-**Trovato durante la verifica, con i tuoi dati Trello reali**: l'app andava in crash
-all'avvio non appena venivano caricati work item con id non numerici (gli id di Trello sono
-stringhe alfanumeriche, non numeri come Azure DevOps/Jira) — la logica di assegnazione
-colore delle barre presumeva id numerici. Corretto: ora funziona con qualunque formato di
-id, senza cambiare il colore già assegnato ai work item Azure DevOps esistenti.
-
-## v1.17.4 (Luglio 2026)
-**FEATURE - Backlog TODO 15: guida approfondita + evidenziazione colore per provider**
-
-Guida in-app e sito arricchiti con spiegazioni prima mancanti: il Gantt si genera **in
-automatico** (anzi, automagicamente) dalla gerarchia e dalle date già presenti nel tuo
-backlog — nessuna barra da creare a mano. Con più provider collegati insieme, i loro backlog
-compaiono uniti nella stessa timeline, oppure puoi filtrare per vederne uno solo.
-
-Nuovo: quando più provider sono attivi insieme, ogni riga del Gantt riceve una sfumatura di
-colore molto tenue nello sfondo, diversa per provider — giusto per distinguerli a colpo
-d'occhio, senza appesantire la vista. Nessuna configurazione richiesta.
-
-## v1.17.3 (Luglio 2026)
-**FEATURE - Backlog TODO 15: statistiche di utilizzo, self-hosted e anonime**
-
-Gantt AI ora invia un piccolo conteggio anonimo ad ogni avvio (solo versione e sistema
-operativo — nessun dato personale, nessun identificativo) verso un'analytics **self-hosted**
-gestita direttamente da questo progetto (Umami, open source), non un servizio di terze parti.
-Lo stesso strumento traccia anche le visite al sito e i download, senza cookie.
-
-Nessuna azione richiesta: attivo di default, dichiarato sia nel sito che in Impostazioni >
-Generale.
-
-## v1.17.2 (Luglio 2026)
-**BUG FIX - Backlog TODO 13.3: 3 correzioni + sito e aggiornamenti automatici ora online**
-
-**Tendina "Esporta" sempre aperta all'avvio.** Causa: una regola CSS del pannello export
-sovrascriveva involontariamente lo stato nascosto condiviso da tutte le tendine della
-toolbar. Corretto — ora resta chiusa finché non ci si clicca sopra, come le altre.
-
-**Export PNG/JPG/Excel limitato al solo intervallo di date visibile a schermo.** L'export
-usava lo zoom/scroll correnti invece di coprire tutto il calendario del filtro attivo.
-Corretto: ora l'export calcola dal vivo la data più antica e più recente tra le barre
-visibili con i filtri correnti e genera un'immagine/foglio che copre l'intero intervallo,
-dalla prima attività all'ultima.
-
-**`settings.json` non veniva creato su un'installazione pulita.** Il file si scriveva solo
-al primo cambio di un'impostazione (filtro, zoom, tema) — su un'app appena installata e mai
-toccata, non esisteva ancora. Corretto: ora viene creato subito al primo avvio.
-
-**Sito vetrina e aggiornamenti automatici ora pubblicati** su `https://gantt-ai.fly.dev` —
-il controllo aggiornamenti in Impostazioni è ora attivo di default (restava disattivato
-finché non c'era un indirizzo reale da usare).
-
-## v1.17.1 (Luglio 2026)
-**BUG FIX - Backlog TODO 13.1: nessun feedback sull'export PNG/JPG/Excel**
-
-**Issue:** l'export in PNG, JPG ed Excel non dava alcun riscontro: nessun file visibile,
-nessun errore. Causa trovata dal vivo: `Neutralino.os.showSaveDialog()` non apre mai una vera
-finestra in questo ambiente — la promise si risolve dopo circa 1,5 secondi con un percorso
-vuoto, senza che compaia nulla sullo schermo, e il codice trattava un percorso vuoto come
-"utente ha annullato", uscendo silenziosamente.
-
-**Fix:** rimossa la dipendenza dal dialog nativo. L'export ora salva automaticamente in
-`~/Downloads/Gantt AI Exports/` (nome file con data e orario al secondo, per non sovrascrivere
-export multipli nello stesso giorno) e mostra una modale di conferma con il percorso completo
-e due pulsanti, "Apri file" e "Apri cartella" — verificato dal vivo che "Apri file" apra
-davvero il file appena esportato con l'applicazione predefinita.
-
-## v1.17.0 (Luglio 2026)
-**FEATURE - Backlog TODO 11.8: sistema di aggiornamento automatico**
-
-Gantt AI può ora controllare da solo se è disponibile una versione più recente e installarla
-senza passare da un app store. Il controllo avviene all'avvio (in background, senza rallentare
-l'apertura dell'app) e su richiesta da Impostazioni > Generale > "Controlla ora".
-
-L'indirizzo da cui controllare gli aggiornamenti è impostabile liberamente in Impostazioni —
-per ora è vuoto (funzione disattivata) perché non è ancora stato deciso dove ospitare gli
-aggiornamenti; quando sarà pronto basterà inserire l'indirizzo, nessun'altra modifica
-necessaria.
-
-Quando è disponibile una nuova versione, compare una finestra con le note di rilascio (nella
-lingua dell'app) e un bottone "Aggiorna ora": il download e l'installazione avvengono tramite
-un piccolo programma di supporto separato, così l'app può chiudersi in sicurezza e riaprirsi
-già aggiornata senza perdere impostazioni, cache o token salvati.
-
-## v1.16.0 (Luglio 2026)
-**FEATURE - Backlog TODO 13: esportazione del Gantt in immagine e in Excel**
-
-Nuovo bottone "Esporta" in toolbar con tre opzioni:
-
-**Immagine (PNG/JPG)**
-
-Esporta lo snapshot del Gantt così com'è — barra laterale con id/titoli/gerarchia inclusa,
-non solo le barre — pronto da incollare in una presentazione o in un'overview. Vengono
-esportate tutte le righe attualmente filtrate (anche quelle fuori dallo scroll verticale
-corrente), sull'intervallo di date attualmente visibile a schermo.
+*Italian version: [docs/it/RELEASE_NOTES.md](it/RELEASE_NOTES.md). Each version is also available in 8 languages in [docs/release-notes/](release-notes/).*
+
+---
+
+## v1.17.45 (July 2026)
+**UX IMPROVEMENT - A bigger, more readable info box, and two icons redone**
+
+**What changed**:
+
+*A bar's info box grows with what it holds.* It was sized when it showed half of today's
+information: 440 pixels wide, 12-pixel text. Since then it gained an editable state, sprint
+and assignee, the explanations of the bar's marks, and attachments. It is now up to 560 pixels
+wide, the base text moves to 13, the title to 16.5, and the field table has more room. The
+editable fields — the assignee, sprint and state search boxes, their lists and the confirm
+button — are taller and set in larger type, so they read easily and are easy to hit with the
+mouse.
+
+*Text is no longer cut off.* With a lot of information the content could exceed the window's
+height, and the part at the bottom — precisely the recently added explanations — stayed
+outside with no way to reach it. The box now never exceeds the usable screen height and
+scrolls inside itself, and its position is kept within the window's edges regardless.
+
+*Two icons redone.* The button that expands and collapses the whole hierarchy, and the arrows
+that shrink the side panes, used thin gray glyphs that read like the typographic « » marks
+rather than icons. They are now solid icons in the theme's accent color, in line with the rest
+of the interface. In the same pass that button stopped being the only one with its label
+hardcoded in Italian: it now follows the selected language like everything else.
+
+**Notes**: verified live against the real Azure DevOps organization used for development: the
+info box at its new size with the enlarged editable fields, and both icons in their new shape.
+
+---
+
+## v1.17.44 (July 2026)
+**FEATURE + BUG FIX - Dashed bars become editable: they move, they close, and a double-click
+creates one**
+
+**What changed**:
+
+*Dashed bars can be dragged.* An item with only a start date is drawn as a faded, dashed
+seven-day bar: a duration openly still undecided. Until now that bar was inert — no dragging,
+no grabbable edge — because the drag-region calculation bailed out as soon as the finish date was
+missing. The geometry now uses the same effective finish the bar is drawn with: moving the bar
+changes only the start date (no finish is invented), and its left edge does the same.
+
+*Confirming the finish from the right edge.* Dragging a dashed bar's right edge picks the
+finish date, which from then on is real and the bar turns solid. Releasing without moving is
+not an empty gesture: it confirms as the finish exactly the day the bar already ended on, which
+is the most direct way to close a bar while leaving it where it is.
+
+*Double-clicking a row with no bar.* It now sets only the start date, producing the seven-day
+dashed bar instead of inventing a three-day finish nobody chose. It works on any leaf row, User
+Stories and Tasks alike: since Tasks got rows of their own, limiting the shortcut to User
+Stories left half of them out. Epics and Features stay excluded — their dates are the sum of
+their children. Also, double-clicking a dashed bar now opens the item, like any other bar:
+before, it fell into the creation branch and rewrote its start date.
+
+*Undo for quick-create.* It was the only write with no undo entry: created by mistake on the
+row next to the one you meant, the only remedy was cleaning the field up on the provider. It is
+now undone with Ctrl+Z like everything else. Making that work also required fixing how a date
+is cleared: Azure DevOps rejects a null value ("Value cannot be null") and wants the field's
+remove operation instead.
+
+**Notes**: verified live against the real Azure DevOps organization used for development: the
+double-click on a row with no dates — the log showing only the start date being written, and
+the dashed bar appearing as a result — and the clearing of date fields, used to put the test
+item back exactly as it was. Dragging a dashed bar (moving it and confirming its finish) was
+verified by code inspection only: in this session the app window stopped receiving the keyboard
+events needed to reach the test item, while a control drag on a normal bar confirmed the
+existing behavior is untouched.
+
+---
+
+## v1.17.43 (July 2026)
+**FEATURE - Change the state straight from a bar's tooltip**
+
+**What changed**:
+
+*Editing the state.* After the assignee and the sprint, an item's state can now be changed
+from the tooltip too: a new "State" row opens the list of states, filtered as you type, with a
+button to confirm. The change is written to the provider immediately and can be undone with
+Ctrl+Z like any other.
+
+*The states offered are the ones actually allowed.* They are not inferred from the states seen
+in the already-loaded data, but requested from the provider for that item type in that
+project: on Azure DevOps they depend on the project's process — Agile, Scrum, CMMI or a custom
+inherited process — so two projects in the same organization can legitimately offer different
+sets, and offering a state the process doesn't allow would only produce a rejected write. The
+list arrives with the colors defined by the provider itself, and is requested once per project
+and type. If the request fails, it falls back to the states observed in the data: an imperfect
+list beats no choice at all.
+
+*Immediate update everywhere.* Once confirmed, the tooltip, the bar's color and the state pill
+in the sidebar all update together, and the item is re-read from the provider to confirm its
+real state. If a State filter is on, the row may leave the view, because it no longer matches.
+
+*Other providers.* Like dependencies, the assignee and the sprint, this is an optional
+capability: the row stays read-only where a provider doesn't expose it. It has also been wired
+for Jira, where changing status is not a field write but a workflow transition: the adapter
+asks for the transitions available on that issue and runs the one that lands on the requested
+status, saying so explicitly when none does. With no real Jira account available, that path
+remains unverified.
+
+**Notes**: verified live against the real Azure DevOps organization used for development, on a
+genuine item: the state list fetched from the project's process (New, Active, Ready for test,
+Closed, Removed with Azure DevOps' own colors), moving from "Ready for test" to "Active" with
+the tooltip, bar color and sidebar updating immediately, and back to the original state by
+undoing — both writes recorded in the log.
+
+---
+
+## v1.17.42 (July 2026)
+**FEATURE - Change the sprint straight from a bar's tooltip**
+
+**What changed**:
+
+*Moving an item to another sprint.* The tooltip's "Sprint" row is now editable, just like the
+assignee: it opens the list of iterations belonging to that item's own project, each with its
+dates, filtered as you type, with a checkmark button to confirm. The change is written to the
+provider immediately — on Azure DevOps it sets the work item's Iteration Path — and can be
+undone with Ctrl+Z like any other change.
+
+The list offered is always that item's project calendar, never a global one: the same
+"Sprint 1" exists in different projects with completely different dates, and showing them
+together would be an invitation to get it wrong. The dates next to each entry serve the same
+purpose, and make it obvious when you are moving an item into the past.
+
+*Immediate update.* After confirmation the item is re-read from the provider and the view
+rebuilt: the row shows the new sprint at once. For an item with no dates of its own — which
+was therefore inheriting them from its sprint — the bar moves to the new period by itself. If
+the Sprint filter is on, the row may leave the view, because it no longer matches.
+
+*Other providers.* Writing the sprint is an optional provider capability, like dependencies
+and the assignee before it: the row stays read-only where a provider doesn't expose it, or
+where the project has no iteration calendar to choose from. Beyond Azure DevOps it has also
+been wired for Jira, through the Agile endpoint that moves an issue into a sprint; with no real
+Jira account available, that path remains unverified, like the rest of the Jira adapter.
+
+**Notes**: verified live against the real Azure DevOps organization used for development, on a
+genuine item: moved from Sprint 8 to Sprint 9, re-read with the new sprint shown in the
+tooltip, and put back to Sprint 8 by undoing — both writes recorded in the log.
+
+---
+
+## v1.17.41 (July 2026)
+**UX IMPROVEMENT - Capacity headers in the selected language with the sprint shown, and
+collapsible side panes**
+
+**What changed**:
+
+*Capacity headers.* The table's columns labelled each week with a bare "07-20", a format half
+the world reads the other way round. The week's start date now follows the selected language —
+"Jul 20" in English, "20 lug" in Italian — and changes immediately when you switch language,
+with nothing to reopen. Below the date, the sprint covering that week is shown too, so a column
+tells you at a glance not just when, but which iteration you're in. When a week straddles two
+sprints the one covering most of it wins, and only sprints from the currently selected projects
+are considered.
+
+*Collapsible side panes.* Both the Epic / Feature / User Story list and the pinned-widgets
+column now have a button that shrinks them to a thin strip, handing all the space back to the
+chart, and reopens them at the width they had before. The state is remembered between runs. The
+strip deliberately stays visible and clickable: a pane closed entirely would take the means of
+reopening it along with it, since both the button and the resize handle live inside it.
+
+*Fixes surfaced while verifying.* The Esc key did not close the Capacity and Dependencies
+windows, unlike every other one; now it does.
+
+**Notes**: verified live against the real Azure DevOps organization used for development:
+headers in Italian and English with their respective formats and the sprint under the date,
+updating immediately on a language switch, and closing and reopening both panes with the chart
+resizing accordingly.
+
+---
+
+## v1.17.40 (July 2026)
+**UX IMPROVEMENT - Widths decided by whoever uses the app: resizable widget column and a
+sidebar with no fixed cap**
+
+**What changed**:
+
+*Resizable widget column.* The right-hand column holding pinned widgets can be widened and
+narrowed by dragging its left edge, exactly like the left sidebar. The chosen width is
+remembered between runs, and the Capacity table redraws into the new space, showing more weeks
+as the column grows.
+
+*Sidebar with no fixed cap.* The Epic / Feature / User Story list stopped at 640 pixels — a
+threshold decided during development that stayed cramped with long titles. The limit is now
+relative to the window: it can reach 85% of its width. It is deliberately not unlimited — the
+resize handle lives on the sidebar's right edge, so a full-screen sidebar would take away the
+means of shrinking it again.
+
+**Notes**: verified live against the real Azure DevOps organization used for development: the
+widget column dragged from 340 to 683 pixels with the Capacity table redrawing over the extra
+weeks and the chart shrinking accordingly, the value found again in the saved settings; the
+sidebar taken to 1,022 pixels, well past the old limit.
+
+---
+
+## v1.17.39 (July 2026)
+**FEATURE - Dependency arrows become navigable: animated jump between the two linked items,
+and the link type spelled out**
+
+**What changed**:
+
+*Jumping from one end of a link to the other.* Clicking a dependency arrow moves the view to
+the other linked item with a short bouncing animation, and a message confirms which item you
+landed on; clicking the same arrow again takes you back. You can walk a dependency chain back
+and forth without hunting for where the predecessor ended up — which is usually outside the
+visible slice of the timeline, and is exactly why an arrow used to run off the edge of the
+screen without leading anywhere in practice. If the linked item isn't among the visible rows
+because a filter excludes it or a collapsed parent hides it, that is said explicitly instead
+of leaving the click with no effect.
+
+*Link type.* The box that appears when hovering an arrow now also states what kind of
+dependency it is — finish-to-start — and which provider the link comes from. It is the only
+type the app creates, and it is the semantics of the native links it builds on (Predecessor/
+Successor on Azure DevOps, "Blocks" on Jira): stating it removes the need to infer it from
+the shape of the arrow. The same box points out that the arrow is clickable, and the cursor
+changes shape over it.
+
+**Notes**: verified live against the real Azure DevOps organization used for development, on
+a genuine dependency between two backlog items: the type and both titles appearing on hover,
+the animated jump to the predecessor with its confirmation message, and the return to the
+successor on the next click.
+
+---
+
+## v1.17.38 (July 2026)
+**BUG FIX + FEATURE - The tooltip missing on one bar in eight, reassigning from the tooltip,
+readable dependencies, pinnable widgets**
+
+**What changed**:
+
+*The missing tooltip.* Hovering some bars showed nothing at all. It affected every item
+without a finish date of its own: those drawn as 7-day placeholders and those ending on a
+Target Date alone — 1,577 items out of 12,246 in the real dataset where it was reproduced,
+roughly one bar in eight. The tooltip was in fact opened, but positioned outside the window:
+its placement used the raw finish date, which those bars don't have, and a missing date does
+not produce an obvious error — it produces 1 January 1970, i.e. a coordinate hundreds of
+thousands of pixels to the left of the screen. Placement now uses the same effective finish
+date the bar itself is drawn with.
+
+*Reassigning from the tooltip.* The tooltip's "Assignee" row is now clickable: it opens a
+search box listing the people already present in the loaded data, filtered as you type, with
+a checkmark button to confirm. The change is written to the provider immediately and can be
+undone with Ctrl+Z like any other. It is an optional provider capability: Azure DevOps
+implements it today, and where it's missing the row stays informational as before.
+
+*Readable dependencies.* Hovering a connector arrow lights the polyline up in orange with a
+glow, and a message names the two items it links, with their real titles. Where several
+arrows crossed, there was no way to tell which line you were following.
+
+*Pinnable widgets.* The Capacity window now has a "Pin to the right" button that moves the
+table into a permanent side column: the Gantt shrinks rather than being covered, and the
+content refreshes by itself on every filter or assignment change. That column is meant as the
+home for pinned widgets, of which Capacity is the first.
+
+*Recognizable rows.* In the sidebar, User Stories and Tasks now show their own type icon too:
+previously only Epics and Features had one — the two least numerous categories.
+
+*Support button always reachable.* It moved into the header next to the statistics, so it
+stays visible whatever tab is active and even with the ribbon collapsed.
+
+**Notes**: verified live against the real Azure DevOps organization used for development: the
+tooltip appearing on a placeholder bar that previously showed none, reassigning a real item
+and then confirming the undo (both writes recorded in the log), highlighting a real dependency
+arrow, pinning and unpinning the Capacity widget with the canvas resizing accordingly, type
+icons on the rows and the Support button in the header. The pinned widget's automatic refresh
+was observed on a filter change; the immediate recalculation after a reassignment goes through
+the same function but was not observed producing a different number on screen.
+
+---
+
+## v1.17.37 (July 2026)
+**UX IMPROVEMENT - Tabbed ribbon, a critical path that answers back, theme-aware bar
+palettes**
+
+**What changed**:
+
+*Tabbed ribbon.* The top bar held some twenty commands in a single flat row with no grouping,
+already wrapping onto two lines below 1600 pixels. Commands are now organized into four tabs
+— Home (filters, hierarchy, navigation, undo/redo), Analysis (critical path, capacity,
+baseline), Share (export and saved views) and App (theme, settings, guide, support) — as
+large icon-and-label buttons collected into captioned groups. The header stays visible at all
+times with the plan statistics. Double-clicking a tab (or the chevron on the right) collapses
+the command strip and gives the height back to the Gantt: while collapsed, clicking a tab
+shows it for a moment and it closes itself on the first click outside. The active tab and the
+collapsed state are remembered between runs. The whole ribbon is built on the theme
+variables, so it adapts by itself to all 26 available themes, in both light and dark
+variants.
+
+*Critical path.* The button lit an orange border on a chain of bars that, in practice, was
+almost never inside the visible slice of the timeline: from the user's side, nothing visibly
+happened. Every activation now reports how many items were highlighted and how many days the
+chain spans, and the view jumps to the first item on the path. More importantly, the two
+cases where a critical path genuinely does not exist are now stated outright instead of being
+left to interpretation: no dependencies set between tasks at all, or dependencies that exist
+but form no chain among the loaded items. In both cases the message says what to do next.
+
+*Bar palettes.* Until now the bars always used the same fifteen pastels, identical on every
+theme: a black-and-yellow theme and a warm-gray theme showed exactly the same pale blues.
+General settings now offer a palette choice, with a preview of the actual colors: the classic
+pastels (unchanged default), six themed palettes — vivid, muted, ocean, sunset, forest,
+monochrome — and "Automatic", which derives the colors from the active theme's own hues, so
+switching theme changes the Gantt too.
+
+**Notes**: verified live against the real Azure DevOps organization used for development
+(4,636 items): navigating the four tabs, collapsing and expanding the command strip including
+the temporary peek, opening the filter dropdowns, the critical-path messages, and switching
+palette with the bars updating immediately. The verification also surfaced and fixed a defect
+introduced by this same release: the command strip was clipping the filter dropdowns at its
+own bottom edge.
+
+---
+
+## v1.17.36 (July 2026)
+**UX IMPROVEMENT - A Gantt that explains itself: annotated indicators, redesigned in-app
+guide, horizontal panning on macOS**
+
+**What changed**:
+
+*Horizontal panning on macOS.* On a Mac, Ctrl+click is the system secondary click, so the
+documented gesture for moving through time popped up the webview's native context menu
+instead — a single "Reload" entry which, on top of that, would have reloaded the app and
+thrown away the whole backlog already downloaded. That menu no longer appears over the app
+(it stays where it genuinely helps: text fields, for copy/paste, and debug mode, for the
+inspector). Two Mac-friendly alternatives now do the same job: Cmd-drag and right-button
+drag.
+
+*Every mark on a bar is explained.* A bar's tooltip has a new "What you are seeing on this
+bar" section listing, in plain language, only the situations that actually apply to that
+item: overdue, unknown duration, finish taken from the target, aggregated from children,
+task row, milestone, target date, baseline drift, critical path, progress. The marks drawn
+outside the bar — the dashed red band with the warning triangle running to today, the dashed
+target range, the baseline ghost bar — could not be reached from the tooltip at all, since
+they sit beyond the bar's edges: they now have a dedicated explanation on hover, with the
+concrete numbers for the case at hand (planned finish date, days overdue, item state).
+
+*Redesigned in-app guide.* From a narrow column of small text to a wide two-column window:
+a side index listing every section and highlighting the one being read, a live search that
+filters sections as you type, and a larger body text with more line spacing. A new "Bar
+legend" section carries the full visual legend of every mark on the Gantt.
+
+**Why**: those graphical indicators (the overdue band, the dashed styles, the ghost bar, the
+critical-path border, the progress strip) had existed for several versions but were named
+nowhere in the interface — the only way to learn one was to guess. The explanation is now
+derived from the very same data that decides how the bar is drawn, so it cannot drift from
+what you are looking at.
+
+**Notes**: verified live against the real Azure DevOps organization used for development
+(4,636 items, "Up to Task" level): the overdue explanation on hovering the red band, the
+explanatory section in a bar's tooltip, the redesigned guide with index, search and legend,
+horizontal panning with both Ctrl-drag and right-drag, and no native context menu in either
+case.
+
+---
+
+## v1.17.35 (July 2026)
+**FEATURE + BUG FIX - Backlog TODO 50: User Stories nestable inside other User Stories, Tasks
+visible as rows in the timeline**
+
+**Reported/requested by the user**: "1) When I drag a User Story into another User Story,
+nothing happens — the correct flow would be to check whether I'm dropping the item inside
+another one, check if it already has a parent, remove it, and attach the new parent. 2) I'd
+like to also see the tasks contained in a User Story, expanding it like the other hierarchy
+levels, with the option to hide them from the Level menu."
+
+**Cause of bug (1)**: dragging a User Story onto another User Story computed the new parent
+as "the same parent as the target User Story" (becoming a sibling) instead of "the target
+User Story itself" (becoming a child) — when the two User Stories already shared the same
+parent (the common case), this computed the same value as the current parent and the drop was
+silently discarded as a no-op. The write to Azure DevOps (`setParent`) already correctly
+handled removing the old parent and adding the new one, so no change was needed there.
+
+**Fix (1)**: dropping an item onto ANY row (Epic, Feature, or User Story) now makes it a child
+of that row, uniformly — exactly the algorithm described.
+
+**Feature (2)**: new "Up to Task" option in the Level menu. Tasks are shown as rows nested
+under their parent User Story (or Epic/Feature), with a draggable bar like any other leaf
+item — but they do NOT feed into the parent's aggregated date/effort rollup (which keeps
+using its own direct dates), so showing or hiding Tasks never changes existing behavior. Bulk
+actions (multi-select + bulk date shift) remain intentionally scoped to User Stories, as
+today.
+
+**Verified only through code and data inspection**, not through live interaction in this
+specific release — at the user's explicit request, since they will do the manual testing
+themselves. Confirmed the real dataset contains 7,205 Tasks with valid `parentId` links to
+their User Stories, and that the app loads without errors with the new Level option selected
+(4,200+ visible rows, no crash). The drag/reparent flow itself was not exercised live in this
+release.
+
+---
+
+## v1.17.34 (July 2026)
+**CRITICAL FIX - Backlog TODO 49: Azure DevOps stopped loading anything on large
+organizations — real cause found and fixed**
+
+**Reported by the user**, with a real log from their own Windows machine: "I keep seeing the
+new versions pull down Azure data, but I don't see anything in the Gantt" — the log showed
+loads consistently timing out after 180 seconds, for both Azure DevOps and Jira.
+
+**Real cause found live** (not the same one assumed in the previous two releases): Azure
+DevOps's batch-fetch endpoint (`workitemsbatch`) **does not accept `fields` and `$expand`
+together in the same request** — Azure DevOps responds with a "ConflictingParametersException"
+error. The call added by TODO 44 to read dependencies (`$expand: 'relations'`) was always sent
+together with `fields`, so EVERY SINGLE batch of items failed with this error — not because of
+access or permission issues. The existing recovery mechanism (recursive batch bisection)
+interpreted this as "some ids aren't accessible" and kept splitting the batch in half, then in
+half again, all the way down to fetching items ONE BY ONE — for an organization with 12,500+
+items, that means thousands of individual HTTP requests instead of a few dozen batches, blowing
+well past the 180-second timeout on every single attempt. The "12500 work items not found or
+inaccessible" log message was therefore misleading: they weren't actually inaccessible, the
+request itself was structurally malformed.
+
+**Fix**: split into two requests per batch (one for fields, one for relations/dependencies),
+merged client-side by id — no other behavior change, just one extra request per batch instead
+of one broken request. Also fixed a related bug: the targeted single-item refresh after a
+write (introduced in v1.17.33) never requested relations, so it silently wiped an item's
+dependencies every time it ran — including right after adding that very dependency. Also
+sped up Jira's sprint calendar (a project's boards are now fetched in parallel instead of one
+at a time).
+
+**Rigorously live-verified** against the user's real Azure DevOps organization (the same one
+from the attached log): before the fix, every load attempt failed after 180 seconds with
+hundreds of bisections. After the fix: **0 bisections**, **12,528/12,528 items fetched
+successfully** (none actually inaccessible), full load completed in **10.5 seconds** instead
+of failing after 3 minutes. The Gantt now correctly shows 5 projects, 102 Epics, and thousands
+of real User Stories — data that had never made it onto the screen before.
+
+---
+
+## v1.17.33 (July 2026)
+**BUG FIX - Backlog TODO 48: some edits were missing the targeted post-write refresh (had to
+wait for the 2-minute auto-refresh to see them reflected)**
+
+**Reported by the user**: "when I move a date, drag a bar, or make any kind of change that
+affects an item, I want that item's state re-read from the provider and the graphical view
+updated right away for it. Having to wait up to 2 minutes for a refresh to actually see a
+change to an item just isn't workable."
+
+**Cause**: a targeted refresh mechanism (`refreshNodeFromAdo`, since TODO 10.3) already
+existed to re-read ONE item's authoritative state from the provider right after a write,
+without waiting for the next background poll — but it was only wired into a handful of write
+paths (bar drag, inline rename, reparenting, quick-create), all predating TODO 44. The write
+paths added by TODO 44 — bulk date shift and adding/removing a dependency — never called it at
+all. Worse, even undo/redo of a date drag or a rename didn't call it, despite those paths
+existing since before TODO 44 too: only the "forward" edit got a targeted refresh, undoing it
+did not.
+
+**Fix**: added the targeted refresh call everywhere it was missing — undo/redo of a date drag,
+undo/redo of a rename, both applying AND undoing/redoing a bulk date shift (for every affected
+item), and adding/removing a dependency (plus their shared undo/redo). Every write to a
+provider now refreshes the view with the authoritative state right after, not just a subset of
+cases.
+
+**Live-verified** against a real Trello item: applied a bulk date shift and confirmed in the
+log ("targeted refresh OK for #...") that the targeted refresh fires right after the write;
+undid the same change and confirmed the targeted refresh fires after the undo too — before
+this fix, neither case triggered it.
+
+---
+
+## v1.17.32 (July 2026)
+**BUG FIX - Backlog TODO 47: data disappearing from the Gantt after a failed refresh, ESC
+discarding everything instead of showing what had already loaded**
+
+**Reported by the user**: "1) I'm trying to load Azure DevOps again, the PAT pulls down some
+data but then I see nothing in the Gantt. 2) When loading something very large (Jira) and I
+interrupt it by pressing ESC, it tells me the data was kept but actually nothing loads — I'd
+expect it to at least load the stories/features/epics it had already loaded by that point."
+
+**Cause 1 (data disappearing)**: `loadFromADO()` always replaced the ENTIRE `ALL_NODES` with
+only the nodes that arrived in THIS attempt — if a provider failed (even from a transient
+network error, or the 2-minute background auto-refresh), its previously successfully loaded
+nodes got wiped from the view, with no visible warning (background refreshes show no error
+toast). A real log showed exactly this sequence: a successful load ("loaded 31 nodes from
+Azure DevOps + Trello") followed, a few minutes later, by a silent Azure DevOps failure that
+zeroed out all that data from the view.
+
+**Fix 1**: if a provider fails on a given attempt, its previously loaded nodes are now kept
+in the view instead of disappearing — a transient error no longer wipes out valid data.
+
+**Cause 2 (ESC discards everything)**: the cancellation mechanism (TODO 43) compared the
+load's "generation" against a global counter that increments on EVERY new attempt — not only
+when something more recent had actually replaced the results. The load abandoned after ESC
+keeps fetching in the background regardless (there's no real network abort); when it finished,
+its results were ALWAYS discarded, even if nothing more up to date had landed in the
+meantime — so the user never saw the data the load had actually managed to fetch.
+
+**Fix 2**: the comparison now distinguishes "cancelled, but nothing more recent has landed
+yet" (results are still applied, quietly, once ready) from "genuinely superseded by a more
+recent load that already applied" (only then are results discarded). The message shown after
+ESC was updated to reflect the real behavior ("...loading continues in the background and
+will update on its own once done") instead of implying nothing more would happen.
+
+**Live-verified**: confirmed the app still loads/boots correctly after these changes, and that
+an Azure DevOps failure (reproduced live with the user's real PAT, currently with reduced org
+access) is handled correctly, still showing the rest of the data with no errors. **Not
+live-reproduced end-to-end**: the exact "ESC during a long load → data still arrives
+afterward" sequence — in this environment Azure DevOps now fails quickly (there's no longer a
+load long enough to cancel mid-way) and no real Jira account is configured here; the logic's
+correctness was verified by carefully reading the code and its flow, not by observing the
+exact scenario the user reported. Recommend the user re-test this themselves, since they have
+real conditions (an actually long Jira load) to fully confirm fix 2.
+
+---
+
+## v1.17.31 (July 2026)
+**UX IMPROVEMENT - Backlog TODO 46: make baseline and TODO 44 features visible everywhere**
+
+**New process rule**: from this release on, every user-visible feature must also ship with
+in-app help, website coverage, and (when it warrants one) a guided-tour step in the SAME
+release as the code — not as follow-up work (see Fase 0bis in `docs/RELEASE_PROCESS.md`). This
+release applies the rule retroactively to the 9 features that had shipped without it: baseline
+(v1.17.29), critical path, dependencies, capacity, milestones, saved views, bulk actions,
+undo/redo, configurable coloring (v1.17.30).
+
+**In-app help**: 9 new sections in the help guide ("?" toolbar button), one per feature,
+translated into all 8 languages.
+
+**Guided tour**: added a single summary step mentioning the new advanced tools collectively
+and pointing to the help guide for details — a deliberate choice to keep a tour designed to
+stay short from growing from 6 to 15 steps (it's now 7).
+
+**Website** (`gantt-ai.fly.dev`): 9 new cards in the "Features" section, and 5 new animated
+clips in the gallery — REAL recordings (never synthetic) captured by driving the actual app
+against an entirely fabricated dataset (4 fake providers — Azure DevOps, Jira, Trello, GitLab
+— with made-up project and item names, never real customer data). The clips show: several
+providers on one timeline with critical path and dependency connector lines, the Capacity
+view, saving a view, bulk actions with real undo/redo, and configurable bar coloring.
+
+---
+
+## v1.17.30 (July 2026)
+**BUG FIX + FEATURE - Backlog TODO 43 and TODO 44: Jira sync/ESC fix, critical path, dependencies,
+capacity, milestones, saved views, bulk actions, undo/redo, configurable coloring**
+
+**BUG FIX (TODO 43) — the loading overlay reappeared after cancelling with ESC**: the real
+cause was that `loadFromADO`'s progress callback wasn't cancellation-aware — even after ESC
+incremented the "generation counter" and hid the overlay, the now-abandoned provider promise
+kept running in the background and its progress callback still called `setLoading(true, ...)`,
+popping the overlay back up. Fix: the callback now captures the generation at call time and
+becomes a no-op if it no longer matches the current one. Also fixed the second reported symptom
+("Jira sync stuck fetching sprints"): the per-project sprint calendar fetch now has a hard 60s
+overall timeout (previously only per-request timeouts existed, which weren't enough when many
+fast requests pile up on a project with many iterations).
+
+**FEATURE — all 8 remaining TODO 44 items** (a feature list proposed in an earlier session,
+built in full at the user's explicit request):
+
+- **Critical path**: a toolbar button that highlights, with a colored border, the longest chain
+  of dependency-linked items (a simplified CPM algorithm — memoized DFS over duration, with a
+  cycle guard). Requires dependencies to already be set between tasks.
+- **Task dependencies**: predecessors/successors settable directly from Gantt AI, with
+  write-back to the provider — implemented for Azure DevOps (native
+  `System.LinkTypes.Dependency-Reverse` relation) and Jira ("Blocks" issue links); on other
+  providers the UI explicitly states dependencies aren't supported instead of failing silently.
+  Dependency chains also power the critical path calculation and draw connector lines between
+  bars on the Gantt.
+- **Capacity view**: a "Capacity" button opens a weekly table of estimated workload per
+  assignee (hours spread across each assigned item's own duration), with a configurable
+  threshold and cells colored by overload.
+- **Milestones**: a leaf item whose start and finish dates coincide is now drawn as a diamond
+  marker with a compact label, instead of a flat bar.
+- **Saved views**: a "Views" menu to save the current filter combination (projects, epics,
+  state, level, sprint) under a name, and reapply it in one click.
+- **Bulk actions**: clicking a User Story row selects it, Ctrl/Cmd-click adds to the selection,
+  Shift-click selects a range; a floating bar lets you shift the dates of all selected items
+  with one write per item.
+- **Undo/redo**: dedicated buttons (and Ctrl+Z / Ctrl+Shift+Z) to undo and redo date drags,
+  inline renames, bulk date shifts, and dependency add/remove — every undo replays a real write
+  back to the provider, not just local state.
+- **Configurable coloring**: in general settings, bars can now be colored by item (the previous
+  default behavior), by assignee, by tag, or by a chosen custom field.
+
+**Live-verified** with real data (an authenticated Trello workspace): opened the app in
+development mode and directly clicked every new toolbar button. Confirmed working through real
+interaction: Critical path toggle (on/off state, no errors), Capacity modal (including the
+empty state when no items have valid dates/effort), Saved views (save, confirmation toast,
+reappears in the menu, delete), Bulk actions + Undo/Redo together — selected a real item,
+applied a date shift that actually wrote to Trello, then Undo and Redo replayed the real
+inverse/forward write with correct confirmation toasts ("Undone: date shift of 1 items" /
+"Redone: ..."). Also verified the "Color bars by" dropdown opens with the 4 expected options.
+Not verified through direct interaction in this session (code review only): the dependencies
+panel (requires hovering a bar's tooltip) and the visual effect of switching coloring mode on
+real bars — no errors were found in the areas touched, but these two specific sub-cases weren't
+directly observed. Dependency write-back to Jira remains in this project's "provider not
+live-verified" category (no real Jira instance was available in this environment), unlike Azure
+DevOps and Trello.
+
+---
+
+## v1.17.29 (July 2026)
+**NEW - Baseline / plan comparison**
+
+New "Baseline" toolbar button: save a snapshot of the plan's current dates at any time, then
+turn on the comparison to see a dashed gray "ghost bar" under each real bar, at the saved
+baseline's position — visible only where the plan has actually slipped or moved up since you
+saved it. The baseline stays put even after a live reload, until you update or clear it
+yourself.
+
+---
+
+## v1.17.28 (July 2026)
+**NEW - Gantt bar redesign, real provider ID, cancel sync with ESC, sharpness fix**
+
+Gantt bars now use a two-line design: the ID as an outlined "tag" on its own line up top,
+the title below. Shows the provider's own real ID when available (e.g. Jira key
+"PROJ-1234") instead of just the internal number, both on bars and in the sidebar. Also
+fixed the real cause of "soft/blurry" edges: rendering wasn't accounting for the screen's
+actual resolution — everything is crisp now. Text stays readable even at very low zoom.
+Added a placeholder bar (dashed, at least 7 days wide) for items with only a start date,
+which used to vanish from the Gantt entirely. Pressing ESC during a slow or stuck sync now
+immediately returns to the previous data without needing to restart the app.
+
+---
+
+## v1.17.27 (July 2026)
+**BUG FIX - Missing Epic→Story hierarchy on "classic" Jira projects**
+
+Fixed: on "classic" Jira projects (unlike "team-managed" ones), Epics were downloaded but
+showed up empty, with no User Stories/Tasks/Bugs nested inside — these projects link children
+to Epics through a different field ("Epic Link"), never handled until now. It's now detected
+automatically and used to rebuild the hierarchy correctly.
+
+Verified with targeted logic tests, not yet live against a real Jira instance.
+
+---
+
+## v1.17.26 (July 2026)
+**IMPROVEMENT - Horizontal zoom speed reversed**
+
+Horizontal zoom (Ctrl+scroll) is now fast by default — hold Shift too for a finer, slower
+zoom, the opposite of before.
+
+---
+
+## v1.17.25 (July 2026)
+**BUG FIX - Jira sync could get stuck, Windows window close still slow**
+
+Two fixes: 1) loading the sprint calendar during a Jira sync now happens in parallel across
+all projects instead of one at a time, with a time limit on every request and visible
+progress — a slow or unreachable project no longer blocks the whole load, and no load can get
+stuck forever anymore. 2) window close on Windows is faster — the "normal" close path was
+consistently stalling, now skipped in favor of the direct one (still safe, after data is
+saved).
+
+Neither a real Jira sync nor a Windows window close could be verified live in this
+environment — still to be confirmed with a real test.
+
+---
+
+## v1.17.24 (July 2026)
+**BUG FIX - Developer tools opened on their own on Windows**
+
+Fixed: on Windows, the developer tools window (a technical console, not meant for end
+users) opened automatically on every launch. It was a setting left on by mistake from
+development — now disabled.
+
+---
+
+## v1.17.23 (July 2026)
+**CRITICAL FIX - Live update on Windows, install-folder detection**
+
+A real `updater.log` showed that, in some cases, the update process could mistakenly
+identify `C:\Windows\System32` as the app's install folder — the write attempt was blocked
+only by Windows' own permissions, with no actual harm done. Cause: the same Explorer-based
+relaunch mechanism that fixed the earlier "live update doesn't work" issue had a side effect
+on folder detection. Fixed by reading the running executable's actual path directly from the
+operating system, independent of how the app was launched, plus an extra safety check that
+aborts the update if the detected folder is still inside `C:\Windows`.
+
+---
+
+## v1.17.22 (July 2026)
+**FEATURE - Windows live update confirmed, search now includes tags**
+
+The Windows live update is now confirmed working end to end, after 5 consecutive fixes each
+guided by a different real log.
+
+Also: the sidebar search box now also searches tags/labels, in addition to title, assignee,
+and ID — same search box as always, nothing new to learn. Verified live against real Azure
+DevOps data.
+
+---
+
+## v1.17.21 (July 2026)
+**BUG FIX - Live update on Windows, persistent "Access denied" across every attempt**
+
+The third real `updater.log` showed the exact same error on all 3 automatic retries (with
+pauses in between) — ruling out a transient block like an antivirus scan. Most likely
+explanation: Windows treats launching a program via a real user double-click differently
+from launching it via a background script, even for the exact same file. Fixed by routing
+the relaunch through File Explorer (`explorer.exe`), the same mechanism behind a real
+double-click, instead of starting the executable directly from the script.
+
+As always, final confirmation still needs one more real attempt.
+
+---
+
+## v1.17.20 (July 2026)
+**BUG FIX - Live update on Windows, "Access denied" on the final relaunch**
+
+The second real `updater.log` showed progress: this time the script got further and caught
+a precise error instead of dying silently — "Access denied" while trying to relaunch the
+just-updated app. Likely cause: files freshly extracted from a zip downloaded over the
+internet carry a hidden Windows marker that would normally trigger a security warning, but
+the script runs with no visible window to show it on, so Windows just denies access instead.
+Fixed by stripping that marker right after extraction, plus a few automatic retries in case
+of a transient lock (e.g. an antivirus scan in progress).
+
+As always, this still needs confirmation from one more real attempt.
+
+---
+
+## v1.17.19 (July 2026)
+**BUG FIX - Live update on Windows, cause found thanks to the first real log**
+
+Thanks to the first real `updater.log` ever collected, found the most likely cause of why
+the app wasn't reopening on its own after updating (download, closing, and replacing files
+were already working correctly): the final relaunch command was launched fully hidden,
+inside a script that was itself already hidden — a combination that can make PowerShell
+fail in a way that even our own error logging couldn't catch. Fixed by making the relaunch
+visible again (which is what you'd want anyway: the app reopening).
+
+This time the cause is backed by a real log, not just a hypothesis — but final confirmation
+still needs one more real attempt.
+
+---
+
+## v1.17.18 (July 2026)
+**BUG FIX - Live update on Windows, another bug found in the final relaunch step**
+
+Before this release (shipped to allow another real test of the previous fix), a targeted
+review of the entire Windows live-update path found another real bug in the last step —
+relaunching the app after the update could fail silently because of a space in the
+executable path ("Gantt AI.exe") not handled correctly. Fixed.
+
+As with the previous version, it's not yet confirmed live whether this fully resolves the
+issue — the next real attempt will tell.
+
+---
+
+## v1.17.17 (July 2026)
+**IN PROGRESS - Live update on Windows, another attempt**
+
+Found a second issue (independent of the previous one) in the process that applies the
+update on Windows: it lacked a mechanism to make it truly independent from the main app.
+Fixed, but not yet confirmed as the definitive cause — another real attempt is needed to
+know for sure.
+
+---
+
+## v1.17.16 (July 2026)
+**BUG FIX - Live update: the app wasn't replaced after closing on Windows**
+
+Fixed a formatting error in the app's Windows relaunch command that prevented the update
+script from ever completing the file replacement. Added more logging to diagnose any
+future issues faster.
+
+---
+
+## v1.17.15 (July 2026)
+**BUG FIX - Jira Server/Data Center was using the wrong API**
+
+Fixed a data-loading error on Jira Server/Data Center: the app always used the API version
+that's only available on Jira Cloud. The correct version is now picked based on the
+authentication mode. Also completed attachment previews for Server/Data Center.
+
+---
+
+## v1.17.14 (July 2026)
+**BUG FIX - Live update stuck on Windows right after download**
+
+Fixed a hang that occurred on Windows right after the update download completed: two
+internal functions used commands that only work on macOS/Linux. Replaced with their
+Windows equivalents, plus an added safety check that stops the update with a clear error
+if something isn't detected correctly, instead of proceeding anyway.
+
+---
+
+## v1.17.13 (July 2026)
+**BUG FIX - Slow close on Windows, Jira Server blocked by CORS**
+
+Fixed slow window closing on Windows (a setting was missing that leaves shutdown fully to
+our own code). Added an alternate request path for Jira Server/Data Center that goes
+through a system process instead of the browser, fixing a browser-side CORS block — Jira
+Cloud is unchanged.
+
+---
+
+## v1.17.12 (July 2026)
+**NEW - More detailed anonymous usage stats**
+
+Anonymous usage stats now distinguish app launches, completed updates, configured
+providers (type only, e.g. "Jira") and theme changes — instead of one generic count. No
+personal or identifying data, same as before.
+
+---
+
+## v1.17.11 (July 2026)
+**BUG FIX - Live update stuck with no error**
+
+Live-update network calls had no timeout: a stalled connection left the "Update now"
+spinner running forever with no visible error. Added a timeout to every call and detailed
+logging to diagnose any future issues faster.
+
+---
+
+## v1.17.10 (July 2026)
+**NEW - Jira Server/Data Center with PAT-only auth**
+
+Added an authentication mode for Jira Server/Data Center (Bearer auth with just a
+Personal Access Token, no email) alongside the existing Jira Cloud mode (email + API
+token) — pick it from a new dropdown in the provider settings. No impact for existing
+Jira Cloud users.
+
+---
+
+## v1.17.9 (July 2026)
+**CLEANUP - Removed references to the original project**
+
+A full audit of the code and documentation to remove any remaining reference to the
+context Gantt AI originally grew out of, including a hidden default value in the code
+and some historical release notes. No impact on day-to-day use of the app.
+
+---
+
+## v1.17.8 (July 2026)
+**NEW - Configurable Jira queries, copy-paste, multi-theme**
+
+**Copy-paste**: Cmd/Ctrl+C/X/V now work in every text field in the app (including
+PAT/Token fields) — previously they never reached the window due to a macOS platform
+limitation.
+
+**Jira, scoped**: a new optional field in the Jira provider configuration lets you limit
+fetched data to one or more specific projects/queries (with a "+" to add more), instead of
+always downloading the entire site. Left empty, it behaves exactly as before.
+
+**Multi-theme**: 25 new themes inspired by real design systems (Linear, Vercel, Stripe,
+Figma, Claude, Notion, Supabase, Apple, and many more), each available in both a dark and
+a light variant — two separate dropdowns in Settings to pick theme and variant.
+
+**Gantt bars**: the hover effect now lights up the bar's border instead of an outer
+blurred glow.
+
+---
+
+## v1.17.7 (July 2026)
+**BUG FIX - Backlog TODO 18: "Check now" said "up to date" right after a real release**
+
+**User-reported**: right after confirming the website was already on v1.17.6, clicking
+"Check now" in the app (still on v1.17.5) reported "you're up to date" — clearly wrong.
+
+**Cause**: the update-information file (and the update packages themselves) had no explicit
+"don't cache this" instruction, so they got cached and served again unchanged even after a
+real release. Fixed on both the server side (the site never caches these files anymore) and
+the app side (every check now always forces a fresh copy, never a previously saved one).
+
+**A bug introduced and fixed within the same fix**: the first attempt accidentally disabled
+the cross-origin permission the update check itself needs for these same files — found and
+fixed right away, verified live before considering this closed.
+
+---
+
+## v1.17.6 (July 2026)
+**BUG FIX - Backlog TODO 17: work items created on non-ADO providers with no project**
+
+**User-reported**: creating a work item on Trello, the bar didn't show up on the item's own
+row despite having start/end dates set, and a dark/wrong-looking bar showed up on the parent
+instead.
+
+**Cause found live, on your real Trello data**: creating a new work item didn't pass the
+parent's project through to the adapter — Azure DevOps isn't affected (it derives it from
+its own data), but Trello (and potentially other non-ADO providers) needed it to work
+correctly. The new work item ended up with no project assigned, which excluded it from the
+filters and crashed the project menu the next time it rendered.
+
+**Fix**: a new work item now correctly inherits its parent's project, same as it already
+does for the hierarchy. Also hardened a related weak spot so a similar gap in a future
+provider can no longer take down the whole app. The work item already created with this bug
+in your real data was repaired in place, no data lost.
+
+---
+
+## v1.17.5 (July 2026)
+**BUG FIX - Backlog TODO 16: multi-provider handling in work item creation + crash with real Trello data**
+
+**User-reported**: clicking "+" on a row from a provider other than Azure DevOps, the
+create modal still showed "Create on Azure DevOps" — an understandable source of
+confusion, even though the write already correctly went to the right provider. Fixed: the
+button label (and the confirmation messages after creating, renaming, or changing dates)
+now always names the actual provider involved. Also fixed the initial loading screen,
+which always named Azure DevOps regardless of which providers were configured.
+
+**Found while verifying this, with your real Trello data**: the app crashed on launch as
+soon as it loaded work items with non-numeric ids (Trello ids are alphanumeric strings, not
+numbers like Azure DevOps/Jira) — the bar coloring logic assumed numeric ids. Fixed: it now
+works with any id format, without changing the color already assigned to existing Azure
+DevOps work items.
+
+---
+
+## v1.17.4 (July 2026)
+**FEATURE - Backlog TODO 15: deeper guide + per-provider color highlighting**
+
+The in-app guide and website now explain what was missing before: the Gantt is generated
+**automatically** — automagically, even — from the hierarchy and dates already in your
+backlog, no bar to create by hand. With several providers connected together, their
+backlogs show up merged into the same timeline, or you can filter to see just one.
+
+New: when several providers are active together, every Gantt row gets a very faint
+background tint, different per provider — just enough to tell them apart at a glance,
+without cluttering the view. No configuration needed.
+
+---
+
+## v1.17.3 (July 2026)
+**FEATURE - Backlog TODO 15: usage statistics, self-hosted and anonymous**
+
+Gantt AI now sends a small anonymous count on every launch (just the version and OS — no
+personal data, no identifiers) to a **self-hosted** analytics instance run directly by this
+project (Umami, open source), not a third-party service. The same tool also tracks website
+visits and downloads, cookie-free.
+
+No action needed: on by default, disclosed both on the website and in Settings > General.
+
+---
+
+## v1.17.2 (July 2026)
+**BUG FIX - Backlog TODO 13.3: 3 fixes + website and auto-updates now live**
+
+**"Export" dropdown always open on launch.** Cause: a CSS rule on the export panel was
+unintentionally overriding the hidden-by-default state shared by all toolbar dropdowns.
+Fixed — it now stays closed until clicked, like the others.
+
+**PNG/JPG/Excel export limited to the on-screen date range only.** The export used the
+current zoom/scroll instead of covering the full calendar of the active filter. Fixed: the
+export now computes the earliest and latest date among the bars visible with the current
+filters live, and produces an image/sheet covering the entire range, from the first activity
+to the last.
+
+**`settings.json` wasn't created on a fresh install.** The file was only written the first
+time a setting changed (filter, zoom, theme) — on a freshly installed, never-touched app it
+simply didn't exist yet. Fixed: it's now created right at first launch.
+
+**Website and auto-updates are now published** at `https://gantt-ai.fly.dev` — the update
+check in Settings is now on by default (it stayed off until there was a real address to
+point it at).
+
+---
+
+## v1.17.1 (July 2026)
+**BUG FIX - Backlog TODO 13.1: no feedback on PNG/JPG/Excel export**
+
+**Issue:** exporting to PNG, JPG or Excel gave no feedback at all: no visible file, no error.
+Root cause found live: `Neutralino.os.showSaveDialog()` never actually opens a window in this
+environment — the promise resolves after about 1.5 seconds with an empty path, with nothing
+appearing on screen, and the code treated an empty path as "the user cancelled," silently
+returning.
+
+**Fix:** removed the dependency on the native picker entirely. Exports now save automatically
+to `~/Downloads/Gantt AI Exports/` (filename timestamped to the second, so repeated same-day
+exports never silently overwrite each other) and show a confirmation modal with the full
+saved path plus two buttons, "Open file" and "Open folder" — verified live that "Open file"
+actually launches the exported file with its default application.
+
+---
+
+## v1.17.0 (July 2026)
+**FEATURE - Backlog TODO 11.8: automatic update system**
+
+Gantt AI can now check on its own whether a newer version is available and install it
+without going through an app store. The check happens at startup (in the background,
+without slowing down the app's launch) and on demand from Settings > General > "Check now".
+
+The address to check for updates against can be freely set in Settings — for now it is
+empty (feature disabled) because it hasn't been decided yet where to host updates; once
+it's ready, just entering the address will be enough, no other change needed.
+
+When a new version is available, a window appears with the release notes (in the app's
+language) and an "Update now" button: download and installation happen through a small,
+separate support program, so the app can close safely and reopen already updated without
+losing settings, cache, or saved tokens.
+
+---
+
+## v1.16.0 (July 2026)
+**FEATURE - Backlog TODO 13: Gantt export to image and Excel**
+
+New "Export" button in the toolbar with three options:
+
+**Image (PNG/JPG)**
+
+Exports a snapshot of the Gantt exactly as it is — sidebar with id/titles/hierarchy
+included, not just the bars — ready to paste into a presentation or an overview. All
+currently filtered rows are exported (even those outside the current vertical scroll),
+over the date range currently visible on screen.
 
 **Excel**
 
-Genera un file .xls apribile direttamente in Excel (Mac, Windows, 365) con il calendario in
-alto e, sotto, una riga per ogni attività visibile con le celle colorate secondo lo stesso
-colore mostrato nel Gantt — stesso intervallo di date visibile, weekend e oggi evidenziati.
-Il file è completamente modificabile in Excel, pensato per essere rifinito rapidamente prima
-di una presentazione con il PM.
+Generates an .xls file that opens directly in Excel (Mac, Windows, 365) with the calendar
+at the top and, below it, one row per visible work item with cells colored the same as
+in the Gantt chart — same visible date range, weekends and today highlighted. The file
+is fully editable in Excel, meant to be quickly polished before a presentation with the PM.
 
-## v1.15.0 (Luglio 2026)
-**FEATURE - Backlog TODO 11 (parte 1, completamento): donazioni PayPal, screenshot reali nella guida**
+---
 
-**Donazioni**
+## v1.15.0 (July 2026)
+**FEATURE - Backlog TODO 11 (part 1, completion): PayPal donations, real screenshots in the guide**
 
-Nuovo bottone a forma di cuore in toolbar: apre una modale con importi preselezionati
-(1/2/5/10/20/50€) che aprono il tuo link PayPal.Me con l'importo già impostato, più
-un'opzione per un importo libero. La modale compare automaticamente una sola volta, al
-secondo avvio dell'applicazione, e resta comunque raggiungibile in qualsiasi momento dal
-bottone in toolbar. Nessuna chiave API, nessun SDK: solo un link diretto a PayPal.
+**Donations**
 
-**Guida in-app con screenshot reali**
+New heart-shaped button in the toolbar: opens a modal with preset amounts (€1/2/5/10/20/50)
+that open your PayPal.Me link with the amount already set, plus an option for a free
+amount. The modal appears automatically once, on the second launch of the application,
+and remains reachable at any time from the toolbar button. No API key, no SDK: just a
+direct link to PayPal.
 
-La guida (bottone "?") ora mostra schermate reali dell'applicazione — toolbar, barra
-laterale, diagramma di Gantt, statistiche, impostazioni, modale di creazione — al posto
-delle sole icone illustrative della versione precedente. Le schermate sono state catturate
-dall'app reale con i dati reali dell'organizzazione, non sono mockup.
+**In-app guide with real screenshots**
 
-## v1.14.0 (Luglio 2026)
-**FIX + FEATURE - Backlog TODO 11 (parte 1) e TODO 12: 4 bugfix, guida in-app, tour guidato, ADO generalizzato, multi-istanza provider**
+The guide (the "?" button) now shows real screenshots of the application — toolbar,
+sidebar, Gantt chart, statistics, settings, creation modal — instead of just the
+illustrative icons from the previous version. The screenshots were captured from the
+real app with the organization's real data, they are not mockups.
 
-**Bugfix**
+---
 
-- I campi custom selezionati nelle impostazioni ora appaiono anche nella modale di
-  creazione di un nuovo work item, valorizzabili già in fase di creazione (prima erano
-  configurati solo per la visualizzazione nel tooltip).
-- Il titolo della finestra non menziona più solo Azure DevOps (era rimasto da prima del
-  supporto multi-provider) — ora è semplicemente "Gantt AI", su tutte le piattaforme.
-- Corretto un bug per cui, cambiando progetto, restavano visibili sullo sfondo del Gantt
-  gli sprint del progetto precedente se il nuovo progetto non aveva iterazioni proprie con
-  date sovrapposte per coincidenza.
-- Lo zoom orizzontale (Ctrl+scroll) è ora più veloce se si tiene premuto anche Shift,
-  utile per coprire rapidamente un intervallo di date ampio senza perdere la precisione
-  della velocità base.
+## v1.14.0 (July 2026)
+**FIX + FEATURE - Backlog TODO 11 (part 1) and TODO 12: 4 bugfixes, in-app guide, guided tour, generalized ADO, multi-instance providers**
 
-**Guida in-app**
+**Bugfixes**
 
-Nuovo bottone "?" in toolbar che apre una guida completa con 12 sezioni (filtri, barra
-laterale, diagramma di Gantt, tooltip, creazione work item, statistiche, impostazioni,
-provider supportati, multilingua, aggiornamento dati, scorciatoie da tastiera), disponibile
-in tutte e 8 le lingue. Nota: la guida usa icone illustrative anziché screenshot reali
-dell'applicazione — in questo ambiente non è disponibile alcuna funzione di cattura schermo
-per generarli.
+- Custom fields selected in settings now also appear in the modal for creating a new
+  work item, fillable already at creation time (previously they were only configured
+  for display in the tooltip).
+- The window title no longer mentions only Azure DevOps (a leftover from before
+  multi-provider support) — it is now simply "Gantt AI", on all platforms.
+- Fixed a bug where, when switching project, the previous project's sprints remained
+  visible in the Gantt background if the new project didn't have its own iterations
+  with dates that happened to overlap.
+- Horizontal zoom (Ctrl+scroll) is now faster if Shift is also held down, useful for
+  quickly covering a wide date range without losing the precision of the base speed.
 
-**Tour guidato al primo avvio**
+**In-app guide**
 
-Al primo avvio (dopo il wizard PAT, se mostrato), un tour in 6 passi evidenzia le aree
-principali dell'interfaccia con un effetto "spotlight". Compare una sola volta (lo stato
-è salvato in `settings.json`, sopravvive ai riavvii) ed è saltabile in qualsiasi momento.
-Costruito in JavaScript puro, senza librerie di terze parti, coerente con la scelta
-architetturale di non introdurre framework/pacchetti nel frontend.
+New "?" button in the toolbar that opens a full guide with 12 sections (filters,
+sidebar, Gantt chart, tooltip, work item creation, statistics, settings, supported
+providers, multi-language, data refresh, keyboard shortcuts), available in all 8
+languages. Note: the guide uses illustrative icons rather than real screenshots of the
+application — no screen capture capability is available in this environment to generate them.
 
-**Azure DevOps: organizzazione e progetto non più hardcoded (backlog TODO 12.1)**
+**Guided tour on first launch**
 
-L'organizzazione Azure DevOps (e il progetto di fallback) erano finora una costante fissa
-nel codice — impossibile da usare per un cliente esterno con una propria organizzazione.
-Ora sono due campi in più nelle impostazioni (e nel wizard di primo avvio, che prima
-mostrava semplicemente "contoso" come se fosse un valore fisso). Retrocompatibile: chi
-ha già un PAT configurato senza aver mai impostato l'organizzazione continua a funzionare
-esattamente come prima, senza dover fare nulla.
+On first launch (after the PAT wizard, if shown), a 6-step tour highlights the main
+areas of the interface with a "spotlight" effect. It appears only once (the state is
+saved in `settings.json`, survives restarts) and can be skipped at any time. Built in
+plain JavaScript, with no third-party libraries, consistent with the architectural
+choice of not introducing frameworks/packages into the frontend.
 
-**Preferenze — chiarimento (backlog TODO 12.2)**
+**Azure DevOps: organization and project no longer hardcoded (backlog TODO 12.1)**
 
-Le preferenze sono già salvate su file JSON reali (`settings.json`/`cache.json`/
-`secret.json`, nella cartella dati dell'app) fin dalla primissima versione — non serviva
-nessuna modifica, era già così. Verificato di nuovo leggendo i file reali sul disco per
-essere sicuri che non ci fosse un percorso alternativo dimenticato: non c'è, tutto passa
-da lì.
+The Azure DevOps organization (and the fallback project) used to be a fixed constant in
+the code — impossible to use for an external customer with their own organization. Now
+they are two additional fields in Settings (and in the first-launch wizard, which
+previously simply showed "contoso" as if it were a fixed value). Backward compatible:
+anyone who already has a PAT configured without ever having set the organization
+continues to work exactly as before, without having to do anything.
 
-**Provider: più istanze dello stesso tipo (backlog TODO 12.3)**
+**Preferences — clarification (backlog TODO 12.2)**
 
-Ogni provider (tranne Azure DevOps, che ha una UI dedicata pensata per una singola
-organizzazione) può ora essere configurato più volte — ad esempio un Jira aziendale e un
-Jira di un cliente, come server completamente separati con il proprio URL e il proprio
-token. Un bottone "+" accanto al nome del provider nelle impostazioni apre una richiesta
-del nome dell'istanza (es. "Cliente ACME") e crea una nuova card di configurazione
-indipendente. Le istanze aggiuntive sopravvivono al riavvio dell'applicazione (il loro
-stato viene ricostruito automaticamente all'avvio a partire da quanto salvato). Verificato
-dal vivo l'intero ciclo — creazione, instradamento delle scritture all'istanza corretta,
-sopravvivenza a un riavvio simulato, rimozione completa — senza mai toccare la
-configurazione ADO reale.
+Preferences have already been saved as real JSON files (`settings.json`/`cache.json`/
+`secret.json`, in the app's data folder) since the very first version — no change was
+needed, it was already like this. Double-checked by reading the real files on disk to be
+sure there wasn't a forgotten alternate path: there isn't, everything goes through there.
 
-## v1.13.0 (Luglio 2026)
-**FEATURE - Backlog TODO 7 fase 2: otto provider reali (Jira, Trello, GitLab + Linear, GitHub Issues, YouTrack, ClickUp, Shortcut)**
+**Providers: multiple instances of the same type (backlog TODO 12.3)**
 
-⚠️ **Nota importante**: a differenza di ogni altra funzionalità di questa app (sempre
-verificata dal vivo contro l'org ADO reale), questi otto provider sono stati implementati
-seguendo fedelmente le rispettive API pubbliche documentate **senza un account reale con
-cui testarli**. Sono un solido punto di partenza da rifinire non appena avrai le
-credenziali di uno di questi servizi — non darli per garantiti come il resto dell'app.
+Every provider (except Azure DevOps, which has a dedicated UI designed for a single
+organization) can now be configured multiple times — for example a company Jira and a
+customer's Jira, as completely separate servers each with its own URL and its own token.
+A "+" button next to the provider name in Settings opens a prompt for the instance name
+(e.g. "Client ACME") and creates a new, independent configuration card. Additional
+instances survive an application restart (their state is automatically rebuilt at
+startup from what was saved). The entire cycle was verified live — creation, routing
+writes to the correct instance, surviving a simulated restart, complete removal —
+without ever touching the real ADO configuration.
 
-**Cosa è stato aggiunto**
+---
 
-- Otto nuovi adapter (`resources/js/{jira,trello,gitlab,linear,github,youtrack,clickup,
-  shortcut}.js`), ciascuno registrato nel provider registry introdotto nella fase
-  architetturale precedente. Ogni file ha in testa un commento che spiega le scelte di
-  mappatura specifiche e le aree più a rischio — da leggere prima di modificare o
-  debuggare un provider.
-- Storage esteso: oltre al token, ogni provider può ora salvare una configurazione
-  extra non segreta (URL istanza, email, API key) — necessaria perché quasi nessuno di
-  questi servizi usa un singolo bearer token come ADO (Jira vuole email+token, Trello
-  vuole key+token, gli altri hanno header di autenticazione diversi tra loro).
-- Impostazioni: la tab "Provider & PAT" ora mostra una card ripiegabile per ognuno di
-  questi provider, generata automaticamente dai campi che l'adapter dichiara di
-  richiedere — nessun codice UI scritto a mano per provider, un nono provider futuro
-  richiederà solo il suo file adapter.
-- Caricamento reso resiliente: se uno di questi provider (non ancora verificato) fallisce
-  il caricamento, gli altri — inclusa la tua connessione ADO reale — continuano a
-  funzionare normalmente; l'errore viene mostrato con un toast che indica quale provider
-  ha fallito, senza bloccare gli altri. Verificato dal vivo con un provider fittizio che
-  fallisce sempre: i 12.446 nodi ADO reali sono rimasti intatti.
-- Ogni provider mappa a modo suo la gerarchia Epic/Feature/User Story/Task
-  dell'applicazione (nessuno di questi servizi ha la stessa tassonomia di ADO) — i
-  dettagli sono nei singoli file e riassunti in `.github/agents/gantt-ai-expert.agent.md`
-  §36. In breve: Jira/GitLab/GitHub usano un container a 2 livelli (senza "Feature"),
-  Trello/Shortcut riusano il meccanismo esistente dei Task per i checklist-item interni
-  alle card/story, Linear/GitHub sfruttano le sotto-issue native.
-- Calendario sprint: nativo e affidabile per Shortcut (Iterations) e Jira/YouTrack
-  (Agile board); basato su Milestone per GitLab/GitHub (GitHub non ha una data di inizio
-  nativa, viene approssimata); non implementato per Trello/ClickUp (nessuna euristica
-  azzardata, il calendario resta vuoto per quei due).
+## v1.13.0 (July 2026)
+**FEATURE - Backlog TODO 7 phase 2: eight real providers (Jira, Trello, GitLab + Linear, GitHub Issues, YouTrack, ClickUp, Shortcut)**
 
-**Verificato dal vivo (solo la parte generica, non i singoli provider)**: sintassi di
-tutti i file, registrazione degli 8 adapter al boot, rendering corretto delle relative
-card nelle impostazioni con i campi di configurazione giusti, e soprattutto — nessuna
-regressione sui dati ADO reali (12.446 nodi, boot pulito, nessun errore in log).
+⚠️ **Important note**: unlike every other feature in this app (always verified live
+against the real ADO org), these eight providers were implemented faithfully following
+their respective documented public APIs **without a real account to test them against**.
+They are a solid starting point to refine as soon as you have credentials for one of
+these services — don't take them for granted like the rest of the app.
 
-## v1.12.0 (Luglio 2026)
-**ARCHITETTURA - Backlog TODO 7: registry multi-provider (solo architettura, adapter ADO)**
+**What was added**
 
-Come concordato, questa fase implementa **solo l'architettura**, non un secondo provider
-funzionante: costruire un adapter Jira/Trello/GitLab realmente funzionante avrebbe
-richiesto credenziali reali per verificarlo dal vivo con lo stesso standard di rigore
-usato finora per ADO (mai codice mai testato contro un servizio vero) — fuori scope per
-questa fase.
+- Eight new adapters (`resources/js/{jira,trello,gitlab,linear,github,youtrack,clickup,
+  shortcut}.js`), each registered in the provider registry introduced in the previous
+  architectural phase. Each file has a comment at the top explaining the specific mapping
+  choices and the riskiest areas — worth reading before modifying or debugging a provider.
+- Extended storage: besides the token, each provider can now save extra non-secret
+  configuration (instance URL, email, API key) — necessary because almost none of these
+  services use a single bearer token like ADO (Jira wants email+token, Trello wants
+  key+token, the others each have their own different auth headers).
+- Settings: the "Providers & PAT" tab now shows a collapsible card for each of these
+  providers, automatically generated from the fields the adapter declares it requires —
+  no UI code hand-written per provider, a future ninth provider will only need its
+  adapter file.
+- Loading made resilient: if one of these providers (not yet verified) fails to load,
+  the others — including your real ADO connection — keep working normally; the error is
+  shown with a toast indicating which provider failed, without blocking the others.
+  Verified live with a dummy provider that always fails: the 12,446 real ADO nodes
+  remained intact.
+- Each provider maps the application's Epic/Feature/User Story/Task hierarchy in its own
+  way (none of these services share ADO's taxonomy) — details are in the individual files
+  and summarized in `.github/agents/gantt-ai-expert.agent.md` §36. In short: Jira/GitLab/
+  GitHub use a 2-level container (no "Feature"), Trello/Shortcut reuse the existing Task
+  mechanism for the internal checklist items of cards/stories, Linear/GitHub leverage
+  native sub-issues.
+- Sprint calendar: native and reliable for Shortcut (Iterations) and Jira/YouTrack
+  (Agile board); based on Milestones for GitLab/GitHub (GitHub has no native start date,
+  it is approximated); not implemented for Trello/ClickUp (no risky heuristics, the
+  calendar stays empty for those two).
 
-**Cosa cambia**
+**Verified live (generic part only, not the individual providers)**: syntax of all
+files, registration of the 8 adapters at boot, correct rendering of the respective cards
+in Settings with the right configuration fields, and above all — no regression on real
+ADO data (12,446 nodes, clean boot, no errors in the log).
 
-- Nuovo `js/providers.js`: un registro di provider (`register`, `get`, `list`,
-  `configured`, `forNode`, `forUrl`) con il contratto completo che un adapter deve
-  rispettare documentato come commento in testa al file. `ado.js` diventa la prima
-  implementazione di riferimento di questo contratto: guadagna `id:'ado'`,
-  `displayName:'Azure DevOps'`, marca ogni nodo che produce con `provider:'ado'`, e si
-  auto-registra al proprio caricamento.
-- Ogni chiamata di scrittura/lettura in `app.js` che prima chiamava `ado.XXX(...)`
-  direttamente ed aveva un nodo a disposizione ora passa da `providers.forNode(node).XXX
-  (...)` — trascinamento barre, rinomina, riassegnazione genitore, creazione rapida
-  barra, apertura su browser, refresh mirato per-item, creazione work item. Le due
-  chiamate senza un nodo a disposizione (caricamento immagini/allegati, che vedono solo
-  un URL) passano da `providers.forUrl(url)`, che chiede a ogni provider registrato se
-  l'URL gli appartiene.
-- Il caricamento dati (`loadFromADO`, nome invariato per minimizzare le modifiche) ora
-  itera su tutti i provider **configurati** (quelli con un PAT salvato, non solo quelli
-  registrati) e unisce i risultati — con un solo provider attivo oggi il comportamento è
-  identico byte-per-byte a prima, verificato dal vivo.
-- `storage.js` era già pronto per PAT multi-provider da v1.10.0 (TODO 9) — nessuna
-  modifica necessaria qui.
-- Compatibilità con la cache reale esistente: i ~12.450 work item già in `cache.json`
-  (scritti prima di questa versione, senza il campo `provider`) continuano a funzionare
-  — `providers.forNode()` ricade su `'ado'` quando il campo manca. Verificato dal vivo sia
-  sul caso legacy (nodo sintetico senza `provider`) sia su un caricamento fresco reale
-  (100% dei nodi marcati correttamente `provider:'ado'`).
+---
 
-**Provider suggeriti per il futuro** (oltre a Jira, Trello, GitLab già richiesti): Linear,
-GitHub Issues/Projects, YouTrack (JetBrains), ClickUp, Asana, Monday.com — la lista
-completa con note su calendario sprint/API è nella risposta in chat.
+## v1.12.0 (July 2026)
+**ARCHITECTURE - Backlog TODO 7: multi-provider registry (architecture only, ADO adapter)**
 
-**Cosa NON è cambiato in questa fase** (deliberatamente): nessun secondo provider
-funzionante, nessuna UI impostazioni multi-provider (il tab "Provider & PAT" resta
-ADO-centrico), nessun cambiamento al wizard di primo avvio o alla gestione dei campi
-custom — tutti esplicitamente rimandati a quando un secondo provider verrà davvero
-implementato.
+As agreed, this phase implements **only the architecture**, not a second working
+provider: building a truly functional Jira/Trello/GitLab adapter would have required
+real credentials to verify it live with the same rigor used so far for ADO (never code
+untested against a real service) — out of scope for this phase.
 
-## v1.11.0 (Luglio 2026)
-**FIX - Backlog TODO 10: chiusura finestra istantanea, nomi campi custom invisibili, refresh mirato dopo ogni scrittura**
+**What changes**
 
-**1. Chiusura finestra lenta (soprattutto su Windows)**
+- New `js/providers.js`: a provider registry (`register`, `get`, `list`, `configured`,
+  `forNode`, `forUrl`) with the full contract an adapter must follow documented as a
+  comment at the top of the file. `ado.js` becomes the first reference implementation
+  of this contract: it gains `id:'ado'`, `displayName:'Azure DevOps'`, tags every node it
+  produces with `provider:'ado'`, and self-registers when it loads.
+- Every write/read call in `app.js` that previously called `ado.XXX(...)` directly and
+  had a node available now goes through `providers.forNode(node).XXX(...)` — bar
+  dragging, renaming, parent reassignment, quick bar creation, opening in browser,
+  targeted per-item refresh. The two calls without a node available (image/attachment
+  loading, which only see a URL) go through `providers.forUrl(url)`, which asks every
+  registered provider whether the URL belongs to it.
+- Data loading (`loadFromADO`, name unchanged to minimize changes) now iterates over all
+  **configured** providers (those with a saved PAT, not just those registered) and merges
+  the results — with only one provider active today the behavior is byte-for-byte
+  identical to before, verified live.
+- `storage.js` was already ready for multi-provider PATs since v1.10.0 (TODO 9) — no
+  change needed here.
+- Compatibility with the existing real cache: the ~12,450 work items already in
+  `cache.json` (written before this version, without the `provider` field) continue to
+  work — `providers.forNode()` falls back to `'ado'` when the field is missing. Verified
+  live both on the legacy case (synthetic node without `provider`) and on a fresh real
+  load (100% of nodes correctly tagged `provider:'ado'`).
 
-Prima di questa versione, alla chiusura l'app aspettava il salvataggio delle preferenze e
-`Neutralino.app.exit()` PRIMA di far sparire la finestra — su Windows in particolare la
-finestra restava visibile (con l'impressione di essere bloccata) per diversi secondi.
-Portato lo stesso pattern già in uso in DevOps Time: al click sulla X la finestra si
-nasconde **immediatamente** (`Neutralino.window.hide()`, fire-and-forget), poi in
-background viene salvato lo stato e l'app termina davvero — con un timer di sicurezza che
-forza la chiusura del processo se anche questo dovesse incastrarsi.
+**Providers suggested for the future** (besides Jira, Trello, GitLab already requested):
+Linear, GitHub Issues/Projects, YouTrack (JetBrains), ClickUp, Asana, Monday.com — the
+full list with notes on sprint calendar/API is in the chat response.
 
-**2. Campi custom: checkbox visibili ma senza il nome del campo — causa trovata**
+**What did NOT change in this phase** (deliberately): no second working provider, no
+multi-provider settings UI (the "Providers & PAT" tab remains ADO-centric), no changes
+to the first-launch wizard or custom field handling — all explicitly deferred until a
+second provider is actually implemented.
 
-Indagine mirata (nessuna ipotesi, verifica diretta sullo stile calcolato degli elementi
-con dati reali dell'organizzazione): la regola CSS generica `.modal input{width:100%}`,
-pensata per i campi di testo del modale (PAT, creazione work item), si applicava per
-errore **anche alle checkbox** della lista campi custom — essendo l'unica lista di
-checkbox dell'app effettivamente annidata dentro un `.modal` (quelle di Progetti/Epic/
-Stato vivono in un pannello a parte). Il risultato: ogni checkbox veniva forzata a
-occupare il 100% della riga flessibile, schiacciando l'etichetta con il nome del campo a
-**larghezza zero** — il testo era presente nel DOM, colorato correttamente, ma di fatto
-invisibile. Corretto escludendo le checkbox dalla regola. Verificato dal vivo: la
-larghezza calcolata dell'etichetta passa da 0 a un valore reale con i 276 campi custom
-reali dell'organizzazione.
+---
 
-**3. Refresh mirato dopo ogni scrittura, polling di sicurezza ridotto a 2 minuti**
+## v1.11.0 (July 2026)
+**FIX - Backlog TODO 10: instant window close, invisible custom field names, targeted refresh after every write**
 
-Dopo ogni operazione fatta dall'utente nell'app (trascinamento di una barra, rinomina,
-riassegnazione del genitore, creazione rapida di una barra), l'app ora ri-legge subito da
-ADO **solo quel singolo work item** (non l'intero dataset) per avere lo stato autorevole
-post-scrittura — utile se ADO applica regole/campi calcolati lato server dopo la scrittura,
-senza dover aspettare il prossimo ciclo di polling. Il polling di sfondo resta attivo come
-rete di sicurezza per i cambi fatti da altri direttamente su ADO (non intercettabili con un
-refresh mirato), con l'intervallo ridotto da 5 a **2 minuti** dato che non deve più fare da
-unico segnale per le proprie modifiche. Niente websocket/webhook: Azure DevOps supporta
-Service Hooks in uscita, ma richiederebbero un endpoint pubblico raggiungibile da ADO —
-infrastruttura sproporzionata per un'app desktop mono-utente.
+**1. Slow window close (especially on Windows)**
 
-## v1.10.0 (Luglio 2026)
-**FEATURE - Backlog TODO 9: multilingua (8 lingue), wizard primo avvio, impostazioni a tab, storage multi-PAT**
+Before this version, on close the app waited for preferences to be saved and for
+`Neutralino.app.exit()` to run BEFORE the window disappeared — on Windows in particular
+the window remained visible (giving the impression of being stuck) for several seconds.
+Ported the same pattern already used in DevOps Time: on clicking the X the window hides
+**immediately** (`Neutralino.window.hide()`, fire-and-forget), then in the background the
+state is saved and the app actually terminates — with a safety timer that forces the
+process to close if that too were to get stuck.
 
-Le tre richieste del backlog TODO 9, tutte verificate dal vivo (build reale, boot con e
-senza PAT configurato, switch di lingua a runtime incluso arabo RTL, round-trip storage).
+**2. Custom fields: checkboxes visible but without the field name — cause found**
 
-**1. Multilingua per l'intera applicazione — Italiano, English, Français, Español, 中文,
-日本語, Русский, العربية**
+Targeted investigation (no guesswork, direct verification of the computed style of the
+elements with real organization data): the generic CSS rule `.modal input{width:100%}`,
+meant for the modal's text fields (PAT, work item creation), was mistakenly also applying
+**to the checkboxes** in the custom fields list — being the only checkbox list in the app
+actually nested inside a `.modal` (the Project/Epic/State ones live in a separate panel).
+The result: every checkbox was forced to take up 100% of the flex row, squeezing the
+label with the field name to **zero width** — the text was present in the DOM, correctly
+colored, but effectively invisible. Fixed by excluding checkboxes from the rule. Verified
+live: the label's computed width goes from 0 to a real value with the organization's 276
+real custom fields.
 
-Nuovo modulo `js/i18n.js`: dizionario chiave→stringa per le 8 lingue, applicato al DOM
-tramite attributi `data-i18n` / `data-i18n-title` / `data-i18n-placeholder` (per testo,
-`title` e `placeholder`), più `i18n.t(key, vars)` per le stringhe costruite a runtime in
-`app.js` (tutti i toast, le etichette del tooltip Start/Finish/Target/Sprint/Assegnatario/
-Effort, i contatori dei campi custom, i testi del wizard e del modale di creazione). La
-lingua persiste in `settings.json` (`lang`), con rilevamento automatico dalla lingua del
-sistema al primo avvio (`navigator.language`) se non ancora impostata. Cambiare lingua
-dalla tab **Generale** delle impostazioni si applica **immediatamente**, senza riavvio:
-sia il markup statico (`i18n.apply()`) sia le parti costruite dinamicamente (tooltip,
-lista campi custom, badge PAT, dropdown sprint) vengono ri-renderizzate sul posto.
-Per l'arabo, l'interfaccia (toolbar, sidebar, modali) si specchia con `dir="rtl"`, ma la
-timeline del Gantt (canvas), la sidebar delle righe e la statusbar restano **sempre**
-left-to-right — il tempo deve scorrere in una direzione coerente indipendentemente dalla
-lingua, mai specchiato. Verificato dal vivo con un self-test temporaneo: switch a
-arabo/giapponese e ritorno a italiano, con controllo di `dir`, classe `lang-rtl` e testo
-tradotto letto direttamente dal DOM.
+**3. Targeted refresh after every write, safety polling reduced to 2 minutes**
 
-**2. Wizard di primo avvio quando non c'è nessun PAT configurato**
+After every operation the user performs in the app (dragging a bar, renaming, parent
+reassignment, quick bar creation), the app now immediately re-reads from ADO **only that
+single work item** (not the whole dataset) to get the authoritative post-write state —
+useful if ADO applies server-side rules/computed fields after the write, without having
+to wait for the next polling cycle. Background polling remains active as a safety net for
+changes made by others directly on ADO (not catchable with a targeted refresh), with the
+interval reduced from 5 to **2 minutes** since it no longer has to be the sole signal for
+one's own changes. No websockets/webhooks: Azure DevOps supports outgoing Service Hooks,
+but they would require a public endpoint reachable from ADO — disproportionate
+infrastructure for a single-user desktop app.
 
-Se l'app parte senza nessun PAT salvato, al posto della vista Gantt (vuota e poco
-esplicativa per un utente alle prime armi) appare un overlay a schermo intero che spiega
-in 3 passi cos'è un PAT, come crearlo (bottone che apre direttamente la pagina dei token
-di Azure DevOps nel browser di sistema, con il nome dell'organizzazione già mostrato) e
-dove incollarlo. "Salta per ora" lascia il comportamento precedente (Gantt vuoto,
-configurabile in un secondo momento dalle impostazioni); "Salva e continua" salva il PAT e
-avvia subito il primo caricamento dati, esattamente come il flusso già esistente dal
-modale impostazioni. Verificato dal vivo: backup temporaneo del PAT reale, boot a vuoto
-(wizard mostrato, nessun errore in log), ripristino del PAT reale, riavvio pulito.
+---
 
-**3. Impostazioni riprogettate a tab: Generale / Provider & PAT / Campi Custom**
+## v1.10.0 (July 2026)
+**FEATURE - Backlog TODO 9: multi-language (8 languages), first-launch wizard, tabbed settings, multi-PAT storage**
 
-Il singolo modale impostazioni, che stava diventando affollato, è ora diviso in tre tab:
-- **Generale** (prima tab mostrata di default): lingua e tema chiaro/scuro, sincronizzati
-  in tempo reale con il bottone tema della toolbar.
-- **Provider & PAT**: il flusso PAT di Azure DevOps esistente, invariato nella sostanza.
-- **Campi Custom**: la lista campi custom esistente, spostata qui senza cambiamenti di
-  comportamento.
+The three backlog TODO 9 requests, all verified live (real build, boot with and without
+a configured PAT, runtime language switching including RTL Arabic, storage round-trip).
 
-Lo storage del PAT (`secret.json`) è stato generalizzato da singolo token a **mappa per
-provider** (`{providers:{ado:{pat,savedAt}, ...}}`), con migrazione automatica e
-trasparente del vecchio formato al primo avvio — nessuna azione richiesta, il PAT esistente
-resta valido. Solo il provider `ado` è funzionalmente collegato oggi (nessun'altra chiamata
-di rete usa altri provider), ma lo storage è pronto per un futuro PAT Jira/Trello/GitLab
-(TODO 7) senza un altro cambio di schema. Verificato dal vivo con un self-test temporaneo
-su un provider `jira` fittizio: salvataggio, lettura, elenco provider, rimozione — senza
-mai toccare il PAT ADO reale già in uso.
+**1. Multi-language for the entire application — Italiano, English, Français, Español,
+中文, 日本語, Русский, العربية**
 
-## v1.9.0 (Luglio 2026)
-**FEATURE - Backlog TODO 8: auto-refresh in background, zoom smooth, tooltip più intelligente, statistiche spiegate**
+New `js/i18n.js` module: a key→string dictionary for the 8 languages, applied to the DOM
+via `data-i18n` / `data-i18n-title` / `data-i18n-placeholder` attributes (for text,
+`title` and `placeholder`), plus `i18n.t(key, vars)` for strings built at runtime in
+`app.js` (all toasts, the Start/Finish/Target/Sprint/Assignee/Effort tooltip labels, the
+custom field counters, the wizard texts and the creation modal). The language persists in
+`settings.json` (`lang`), with automatic detection from the system language on first
+launch (`navigator.language`) if not yet set. Changing language from the **General** tab
+in Settings applies **immediately**, without a restart: both the static markup
+(`i18n.apply()`) and the dynamically built parts (tooltip, custom field list, PAT badge,
+sprint dropdown) are re-rendered in place. For Arabic, the interface (toolbar, sidebar,
+modals) mirrors with `dir="rtl"`, but the Gantt timeline (canvas), the row sidebar and the
+status bar always stay left-to-right — time must flow in a consistent direction
+regardless of language, never mirrored. Verified live with a temporary self-test: switch
+to Arabic/Japanese and back to Italian, checking `dir`, the `lang-rtl` class and
+translated text read directly from the DOM.
 
-Cinque richieste dal backlog TODO 8, tutte verificate dal vivo con dati reali
-dell'organizzazione (non solo a tavolino).
+**2. First-launch wizard when no PAT is configured**
 
-**1. Campi custom "non mostrati" nelle impostazioni — indagine completa**
+If the app starts with no saved PAT, instead of the Gantt view (empty and not very
+explanatory for a first-time user) a full-screen overlay appears explaining in 3 steps
+what a PAT is, how to create one (button that opens the Azure DevOps tokens page directly
+in the system browser, with the organization name already shown) and where to paste it.
+"Skip for now" leaves the previous behavior (empty Gantt, configurable later from
+Settings); "Save and continue" saves the PAT and immediately starts the first data load,
+exactly like the existing flow from the settings modal. Verified live: temporary backup
+of the real PAT, empty boot (wizard shown, no errors in the log), restoring the real PAT,
+clean restart.
 
-Investigato a fondo: la pipeline dati (fetch ADO → filtro `Custom.` → rendering) risulta
-**corretta e funzionante** — verificato dal vivo pilotando il flusso reale (click sul
-bottone impostazioni) con i dati dell'organizzazione: 276 campi custom recuperati e
-renderizzati correttamente in DOM. Non essendo riuscito a riprodurre un guasto nella
-logica, la causa più probabile è che un fallimento di rete passasse **silenzioso**: il
-log di un errore era gated da `debugMode` (quindi invisibile a meno di averlo già attivato
-PRIMA del problema) e in caso di fallimento la lista veniva silenziosamente ripristinata
-allo stato precedente, senza alcun messaggio. Corretto comunque:
-- Log **sempre attivo** (non più gated) per successo e fallimento del caricamento campi
-  custom, sia automatico all'apertura del modale sia manuale dal bottone.
-- **Messaggio di errore esplicito** nella lista in caso di fallimento (prima: si tornava
-  silenziosamente allo stato precedente, spesso vuoto la prima volta).
-- **Contatore visibile** ("N campi disponibili · M selezionati") sopra la lista, così è
-  immediato capire se il fetch è andato a buon fine anche solo scorrendo con lo sguardo.
-- Riquadro della lista ingrandito (160px → 320px) con bordo proprio, per renderlo più
-  riconoscibile come area scrollabile indipendente.
+**3. Settings redesigned with tabs: General / Providers & PAT / Custom Fields**
 
-**2. Aggiornamento automatico in background**
+The single settings modal, which was getting crowded, is now split into three tabs:
+- **General** (first tab shown by default): language and light/dark theme, synced in
+  real time with the toolbar's theme button.
+- **Providers & PAT**: the existing Azure DevOps PAT flow, unchanged in substance.
+- **Custom Fields**: the existing custom field list, moved here with no change in
+  behavior.
 
-Confermato: il meccanismo del vecchio prototipo (`startGanttV3.sh` + web server python)
-serviva **solo** a bypassare i problemi CORS/localStorage di `file://`, mai stato un
-meccanismo di aggiornamento automatico — l'unico modo per vedere dati aggiornati era
-sempre stato il click manuale su **🔄 Live**. Aggiunto un vero **polling in background**:
-ogni 5 minuti l'app ricarica silenziosamente i dati da ADO (nessun overlay bloccante,
-solo una piccola rotazione sull'icona del bottone Live), salta il ciclo se è in corso un
-drag o un altro caricamento, e riprova al ciclo successivo in caso di errore (loggato,
-non mostrato con un toast per non essere invadente ogni 5 minuti). Verificato dal vivo
-con un intervallo ridotto per il test: un ciclo completo ha aggiornato correttamente i
-dati (12414 → 12438 nodi, nuovi item reali arrivati nel frattempo).
+PAT storage (`secret.json`) has been generalized from a single token to a **per-provider
+map** (`{providers:{ado:{pat,savedAt}, ...}}`), with automatic and transparent migration
+of the old format on first launch — no action required, the existing PAT stays valid.
+Only the `ado` provider is functionally wired up today (no other network call uses other
+providers), but the storage is ready for a future Jira/Trello/GitLab PAT (TODO 7) without
+another schema change. Verified live with a temporary self-test on a dummy `jira`
+provider: save, read, list providers, remove — without ever touching the real ADO PAT
+already in use.
 
-**3. Zoom orizzontale e verticale più smooth**
+---
 
-Causa del comportamento "impreciso": il fattore di zoom era **fisso per ogni evento
-wheel**, non proporzionale a quanto si è effettivamente scrollato. Su trackpad, un
-singolo gesto genera molti eventi piccoli — ognuno applicava comunque il fattore
-completo, che si moltiplicava rapidamente in un salto enorme rispetto al gesto percepito
-("troppo avanti o troppo indietro"). Corretto rendendo il fattore proporzionale
-all'ampiezza reale di ogni evento (`deltaY`), con un tetto massimo per evento per evitare
-salti bruschi durante scroll "a inerzia" veloci. Un singolo click della rotella del mouse
-si comporta come prima; lo scroll fine del trackpad ora è proporzionalmente fine.
+## v1.9.0 (July 2026)
+**FEATURE - Backlog TODO 8: background auto-refresh, smooth zoom, smarter tooltip, explained statistics**
 
-**4. Il tooltip ora si chiude durante scroll/pan/zoom**
+Five requests from backlog TODO 8, all verified live with the organization's real data
+(not just on paper).
 
-Prima restava aperto e "appiccicato" a coordinate schermo fisse anche quando la barra a
-cui si riferiva si spostava sotto di lui (scroll verticale delle righe, pan orizzontale,
-zoom). Ora si chiude immediatamente su qualunque scroll/pan/zoom, sia da canvas sia da
-sidebar — verificato dal vivo: aperto un tooltip, simulato un evento di scroll, il
-tooltip sparisce come atteso.
+**1. Custom fields "not showing" in Settings — full investigation**
 
-**5. Statistiche in toolbar spiegate al passaggio del mouse**
+Thoroughly investigated: the data pipeline (fetch ADO → filter `Custom.` → render) turns
+out to be **correct and working** — verified live by driving the real flow (clicking the
+settings button) with the organization's data: 276 custom fields retrieved and correctly
+rendered in the DOM. Having been unable to reproduce a fault in the logic, the most
+likely cause is that a network failure was passing **silently**: an error log was gated
+behind `debugMode` (so invisible unless already enabled BEFORE the problem) and on
+failure the list was silently restored to its previous state, with no message. Fixed
+anyway:
+- **Always-on logging** (no longer gated) for success and failure of custom field
+  loading, both automatic on modal open and manual from the button.
+- **Explicit error message** in the list on failure (previously: silently reverted to
+  the previous state, often empty the first time).
+- **Visible counter** ("N fields available · M selected") above the list, so it's
+  immediately obvious whether the fetch succeeded just by glancing at it.
+- Enlarged list box (160px → 320px) with its own border, to make it more recognizable
+  as an independently scrollable area.
 
-Ogni chip del pannello statistiche (US, Stimato, Consuntivo, % avanzamento) ha ora un
-tooltip nativo che spiega esattamente cosa viene calcolato e con quali campi ADO — inclusa
-la formula della percentuale (Consuntivo ÷ Stimato × 100) e le soglie colore
-(verde/arancio/rosso).
+**2. Automatic background refresh**
+
+Confirmed: the old prototype's mechanism (`startGanttV3.sh` + python web server) only
+ever served to bypass `file://`'s CORS/localStorage issues, never an automatic refresh
+mechanism — the only way to see updated data had always been the manual click on
+**🔄 Live**. Added real **background polling**: every 5 minutes the app silently reloads
+data from ADO (no blocking overlay, just a small spin on the Live button icon), skips the
+cycle if a drag or another load is in progress, and retries on the next cycle in case of
+error (logged, not shown with a toast so as not to be intrusive every 5 minutes).
+Verified live with a shortened interval for testing: a full cycle correctly updated the
+data (12414 → 12438 nodes, real new items that had arrived in the meantime).
+
+**3. Smoother horizontal and vertical zoom**
+
+Cause of the "imprecise" behavior: the zoom factor was **fixed per wheel event**, not
+proportional to how much was actually scrolled. On a trackpad, a single gesture generates
+many small events — each one still applied the full factor, which quickly multiplied into
+a huge jump relative to the perceived gesture ("too far forward or too far back"). Fixed
+by making the factor proportional to the actual magnitude of each event (`deltaY`), with a
+per-event cap to avoid abrupt jumps during fast "inertia" scrolling. A single mouse wheel
+click behaves as before; fine trackpad scrolling is now proportionally fine.
+
+**4. The tooltip now closes during scroll/pan/zoom**
+
+Previously it stayed open, "stuck" to fixed screen coordinates even when the bar it
+referred to moved underneath it (vertical row scroll, horizontal pan, zoom). Now it
+closes immediately on any scroll/pan/zoom, whether from the canvas or the sidebar —
+verified live: opened a tooltip, simulated a scroll event, the tooltip disappears as
+expected.
+
+**5. Toolbar statistics explained on hover**
+
+Every chip in the statistics panel (US, Planned, Completed, % progress) now has a native
+tooltip that explains exactly what is calculated and with which ADO fields — including the
+percentage formula (Completed ÷ Planned × 100) and the color thresholds (green/orange/red).
 
 **Technical Changes:**
 - `resources/js/app.js` — `loadFromADO(silent)`, `scheduleAutoRefresh()`,
-  `AUTO_REFRESH_INTERVAL_MS`; fattore zoom orizzontale/verticale proporzionale a
-  `Math.pow(base, -deltaY)` con clamp; `hideTooltip()` in `scrollTracksBy()`, nel wheel
-  handler e all'avvio del pan Ctrl+drag; log sempre attivo + messaggio d'errore esplicito
-  + contatore nel flusso campi custom
-- `resources/index.html` — `#customFieldsCount`, `title` esplicativi sui 4 `.stat-chip`,
-  tooltip aggiornato sul bottone Live
-- `resources/styles/main.css` — `.custom-fields-list` ingrandita con bordo,
+  `AUTO_REFRESH_INTERVAL_MS`; horizontal/vertical zoom factor proportional to
+  `Math.pow(base, -deltaY)` with clamp; `hideTooltip()` in `scrollTracksBy()`, in the
+  wheel handler and at the start of Ctrl+drag pan; always-on logging + explicit error
+  message + counter in the custom fields flow
+- `resources/index.html` — `#customFieldsCount`, explanatory `title`s on the 4
+  `.stat-chip`s, updated tooltip on the Live button
+- `resources/styles/main.css` — `.custom-fields-list` enlarged with border,
   `.custom-fields-count`
 
-**Benefits:** 🔍 campi custom finalmente diagnosticabili se qualcosa va storto; 🔄 dati
-sempre freschi senza dover ricordarsi di premere Live; 🎯 zoom preciso e prevedibile;
-🧹 tooltip che non resta mai "orfano" sullo schermo; 📖 statistiche trasparenti, formula
-sempre a un hover di distanza.
+**Benefits:** 🔍 custom fields finally diagnosable if something goes wrong; 🔄 data
+always fresh without having to remember to press Live; 🎯 precise and predictable zoom;
+🧹 tooltip that never stays "orphaned" on screen; 📖 transparent statistics, formula
+always a hover away.
 
-**Testing:** aprire le impostazioni → 276 campi custom visibili con contatore; lasciare
-l'app aperta 5+ minuti → dati si aggiornano da soli (icona Live ruota brevemente);
-Ctrl+scroll con trackpad → zoom fine e prevedibile; aprire un tooltip e scrollare →
-sparisce; hover su una chip statistiche → spiegazione della formula.
-
----
-
-## v1.8.2 (Luglio 2026)
-**BUG FIX - Click singolo su una barra apriva Azure DevOps anche durante un drag**
-
-**Issue:** trascinando una barra per spostarla, al rilascio del mouse si apriva anche la
-pagina del work item su Azure DevOps — il click di fine-drag veniva interpretato come un
-click di navigazione.
-
-**Implementation:**
-- Rimosso il listener `click` singolo sul canvas che apriva ADO.
-- Il **doppio click** su una barra esistente ora apre la scheda su Azure DevOps —
-  coerente con la sidebar, dove il doppio click ha sempre avuto questo comportamento.
-  Riutilizza lo stesso gestore `dblclick` già usato per creare barre su righe vuote
-  (TODO 3): se il doppio click cade su una barra esistente si apre ADO, se cade su una
-  riga User Story senza barra se ne crea una minima, altrimenti non fa nulla.
-- Rimossa la variabile `justDragged`, non più necessaria: esisteva solo per distinguere
-  un click di navigazione da un click di fine-drag, distinzione che non serve più dato
-  che il doppio click non può mai essere il risultato accidentale di un drag.
-
-**Verificato dal vivo**: simulato un click singolo su una barra → nessuna navigazione;
-simulato un doppio click sulla stessa barra → aperta immediatamente la pagina ADO (log
-`opened externally via os.open`).
-
-**Technical Changes:**
-- `resources/js/app.js` — rimosso il listener `click` su `uiC`; `setupTimelineQuickCreate()`
-  ora gestisce anche l'apertura ADO su doppio click di una barra esistente; rimossa la
-  variabile `justDragged`
-
-**Benefits:** 🖱️ trascinare una barra non apre più accidentalmente il browser; comportamento
-coerente tra sidebar e canvas (doppio click ovunque per navigare).
-
-**Testing:** trascinare una barra per spostare le date → nessuna apertura del browser al
-rilascio; doppio click su una barra → si apre la scheda ADO.
+**Testing:** open Settings → 276 custom fields visible with counter; leave the app open
+5+ minutes → data updates on its own (Live icon briefly spins); Ctrl+scroll with
+trackpad → fine, predictable zoom; open a tooltip and scroll → it disappears; hover a
+stats chip → formula explanation.
 
 ---
 
-## v1.8.1 (Luglio 2026)
-**UX IMPROVEMENT - Barre pastello, badge accentati, posizione/zoom orizzontale persistiti**
+## v1.8.2 (July 2026)
+**BUG FIX - Single click on a bar opened Azure DevOps even during a drag**
 
-**1. Le barre erano diventate troppo accese**
+**Issue:** when dragging a bar to move it, releasing the mouse also opened the work
+item's page on Azure DevOps — the drag-end click was being interpreted as a navigation
+click.
 
-Il fix v1.8.0 per il contrasto in tema chiaro applicava la palette accentata OVUNQUE,
-incluso il riempimento delle barre nel Gantt — che invece deve restare morbido/pastello,
-non "gridato". Corretto separando due funzioni:
-- `usColor(id)` — sempre la palette pastello originale, per i **riempimenti** (corpo
-  barra, overlay target, riempimento tratteggiato dei container). Non più theme-aware.
-- `usAccentColor(id)` — la variante accentata/leggibile, riservata ai **testi piccoli**
-  (badge #id in sidebar, chip #id nel tooltip) dove serve davvero contrasto.
+**Implementation:**
+- Removed the single `click` listener on the canvas that opened ADO.
+- **Double-click** on an existing bar now opens the item on Azure DevOps — consistent
+  with the sidebar, where double-click has always had this behavior. Reuses the same
+  `dblclick` handler already used to create bars on empty rows (TODO 3): if the double
+  click lands on an existing bar it opens ADO, if it lands on a User Story row with no
+  bar it creates a minimal one, otherwise it does nothing.
+- Removed the `justDragged` variable, no longer needed: it only existed to distinguish a
+  navigation click from a drag-end click, a distinction that's no longer needed since a
+  double-click can never be the accidental result of a drag.
 
-Risultato: le barre nel Gantt tornano pastello come prima in entrambi i temi, mentre gli
-id restano leggibili in tema chiaro come richiesto nel fix precedente.
-
-**2. Zoom orizzontale e posizione temporale ora persistiti**
-
-Prima, zoom orizzontale e posizione sulla timeline si azzeravano ad ogni riavvio
-(tornando sempre a "oggi", zoom 1.0x) — solo lo zoom verticale delle righe era già
-salvato. Ora entrambi vengono ricordati e l'app riapre esattamente dove l'hai lasciata.
-
-**Nota tecnica**: non è stato salvato l'offset in pixel così com'è, ma la **data
-di calendario** al bordo sinistro della vista. Il motivo: `TIMELINE_START` (l'origine da
-cui si misurano gli offset) non è più una costante fissa dalla v1.6.0 — viene ricalcolata
-ad ogni caricamento dai dati ADO/sprint reali, quindi può cambiare leggermente da una
-sessione all'altra. Un offset in pixel salvato punterebbe a un giorno diverso se
-`TIMELINE_START` si sposta; una data di calendario no, viene sempre riproiettata
-correttamente sulla timeline corrente al riavvio.
-
-**Verificato con un riavvio reale del processo** (non solo in memoria): impostata una
-posizione (zoom 2.3x, 23 luglio 2025), salvata, terminato il processo, riavviato — il log
-conferma `viewport restored: zoom=2.3 savedDate=2025-07-23`, esattamente il valore
-lasciato.
+**Verified live**: simulated a single click on a bar → no navigation; simulated a double
+click on the same bar → the ADO page opened immediately (log `opened externally via
+os.open`).
 
 **Technical Changes:**
-- `resources/js/app.js` — `usColor()`/`usAccentColor()` separate (era un'unica funzione
-  theme-aware); `saveViewportPosition()`/`restoreViewportPosition()`, agganciate a ogni
-  interazione che cambia zoom/posizione orizzontale (drag Ctrl, rotellina Ctrl/Shift,
-  slider zoom, bottone Oggi); richiamate sia al boot sia dopo un caricamento live
-  automatico (nel caso `TIMELINE_START` cambi con l'arrivo di dati reali)
+- `resources/js/app.js` — removed the `click` listener on `uiC`; `setupTimelineQuickCreate()`
+  now also handles opening ADO on double-click of an existing bar; removed the
+  `justDragged` variable
 
-**Benefits:** 🎨 barre di nuovo morbide, id sempre leggibili; 🧭 riprendi il lavoro
-esattamente da dove l'avevi lasciato, senza dover ritrovare zoom e posizione ogni volta.
+**Benefits:** 🖱️ dragging a bar no longer accidentally opens the browser; consistent
+behavior between sidebar and canvas (double-click everywhere to navigate).
 
-**Testing:** trascinare/zoomare la timeline, chiudere e riaprire l'app → si riapre nella
-stessa posizione e zoom; verificare che le barre in tema chiaro siano di nuovo pastello e
-gli id ben leggibili in entrambi i temi.
+**Testing:** drag a bar to change its dates → no browser opens on release; double-click
+a bar → the ADO page opens.
 
 ---
 
-## v1.8.0 (Luglio 2026)
-**FEATURE - Bundle .app macOS con nome corretto ovunque + colori più leggibili in tema chiaro**
+## v1.8.1 (July 2026)
+**UX IMPROVEMENT - Pastel bars, accented badges, persisted horizontal position/zoom**
 
-**1. L'app si chiamava "neutralino-mac_x64" invece di "Gantt AI"**
+**1. Bars had become too vivid**
 
-**Root Cause:** Neutralino distribuisce solo un binario nudo, non un vero pacchetto
-`.app` macOS. Un binario rinominato mostra comunque il proprio **nome file** come identità
-dell'applicazione ovunque in macOS (barra dei menu, Dock, Cmd+Tab, Activity Monitor) —
-il titolo della finestra ("Gantt AI v1.8.0 — ...") non c'entra, è un'informazione diversa
-da quella che il sistema operativo mostra come "nome applicazione". In modalità sviluppo
-(`neu run`) questo è strutturale e non risolvibile senza abbandonare il workflow di
-sviluppo con live-reload — ma per il pacchetto di **distribuzione** (quello che l'utente
-finale esegue davvero) andava sistemato.
+The v1.8.0 fix for contrast in the light theme applied the accented palette EVERYWHERE,
+including bar fills in the Gantt chart — which instead needs to stay soft/pastel, not
+"neon". Fixed by separating two functions:
+- `usColor(id)` — always the original pastel palette, for **fills** (bar body, target
+  overlay, container hatch fill). No longer theme-aware.
+- `usAccentColor(id)` — the accented/readable variant, reserved for **small text**
+  (sidebar #id badges, tooltip #id chips) where contrast is actually needed.
 
-**Implementation:**
-1. ✅ **Bundle `.app` vero e proprio**, costruito da `build-package.sh` a partire dal
-   binario universale (x64+arm64) già prodotto da Neutralino: struttura
-   `Gantt AI.app/Contents/{MacOS,Resources}/` con un `Info.plist` che dichiara
-   `CFBundleName`/`CFBundleDisplayName` = "Gantt AI", `CFBundleIdentifier` =
-   `com.ganttai.app`, icona, versione.
-2. ✅ **Icona `.icns` generata** dallo stesso `appIcon.svg` sorgente (esteso
-   `scripts/render-icons.js` con le taglie 512/1024 richieste da `iconutil`).
-3. ✅ **Eseguibile reale spostato in `Contents/Resources/`**, con un piccolo script
-   wrapper come `CFBundleExecutable` che fa `cd` nella cartella corretta prima di
-   avviarlo — necessario perché la risoluzione di `resources.neu` di Neutralino è stata
-   finora verificata funzionante solo relativa alla cartella di lavoro (pattern già usato
-   dal vecchio `launch-mac.sh`), e Finder lancia un `.app` senza garantire quella cartella.
-4. ✅ **Script "Sblocca e avvia Gantt AI.command"**: essendo l'app non firmata (nessun
-   Apple Developer ID), Gatekeeper la blocca al primo avvio come "sviluppatore non
-   identificato" — questo script rimuove la quarantena una volta sola, poi il doppio
-   click su `Gantt AI.app` funziona normalmente per sempre.
+Result: bars in the Gantt chart go back to being pastel as before in both themes, while
+ids stay readable in the light theme as requested in the previous fix.
 
-**Verificato dal vivo**: bundle compilato ed effettivamente avviato — `lsappinfo` conferma
-`LSDisplayName="Gantt AI"`, `bundleID="com.ganttai.app"`, versione corretta, e persino i
-processi ausiliari WebKit si chiamano "Gantt AI Networking"/"Gantt AI Web Content" (macOS
-li deriva automaticamente dal nome dell'app padre) — non un test a tavolino.
+**2. Horizontal zoom and time position now persisted**
 
-Windows era già corretto (metadati exe via `rcedit`: ProductName/FileDescription = "Gantt
-AI"); Linux era già ragionevole (file `.desktop` con `Name=Gantt AI` + binario rinominato).
+Previously, horizontal zoom and position on the timeline reset on every restart (always
+back to "today", zoom 1.0x) — only vertical row zoom was already saved. Now both are
+remembered and the app reopens exactly where you left it.
 
-**2. Colori troppo chiari in tema light**
+**Technical note**: the pixel offset itself wasn't saved, but the **calendar date** at
+the view's left edge. The reason: `TIMELINE_START` (the origin from which offsets are
+measured) has no longer been a fixed constant since v1.6.0 — it is recomputed on every
+load from real ADO/sprint data, so it can shift slightly from one session to the next. A
+saved pixel offset would point to a different day if `TIMELINE_START` shifted; a calendar
+date won't, it is always correctly re-projected onto the current timeline on restart.
 
-La palette pastello (`PASTELS`) usata per i badge #id in sidebar e per il riempimento
-delle barre nel Gantt è pensata per risaltare su sfondo **scuro**: un colore pastello già
-chiaro, usato come colore testo/bordo su uno sfondo **chiaro**, perde quasi tutto il
-contrasto ("chiaro su chiaro").
-
-**Implementation:**
-- Calcolata una **variante per il tema chiaro** della stessa palette (stesse tonalità,
-  stessa "identità" cromatica) via conversione HSL, con l'aggiunta di un controllo sulla
-  **luminanza relativa WCAG** — la semplice riduzione di luminosità HSL non bastava per
-  tonalità come il giallo/verde lime, che l'occhio percepisce come "chiare" anche a parità
-  di valore L; ora ogni colore viene scurito finché la sua luminanza percepita reale non
-  scende sotto una soglia fissa, non solo il suo numero HSL.
-- `usColor()` è ora **theme-aware**: un unico punto di modifica applica il fix ovunque
-  (badge sidebar, riempimento barre, badge ed etichette nel canvas, badge del tooltip,
-  gradiente del diamante target) senza dover toccare ogni chiamante singolarmente.
-- Verificato dal vivo confrontando `usColor()` in tema scuro vs chiaro per più id: es.
-  `#ffffb5` (giallo pastello, illeggibile su sfondo chiaro) diventa `#8c8c00` (senapato,
-  ben leggibile) in tema chiaro, mantenendo la stessa tonalità.
+**Verified with a real process restart** (not just in memory): set a position (zoom 2.3x,
+July 23, 2025), saved, process terminated, restarted — the log confirms `viewport
+restored: zoom=2.3 savedDate=2025-07-23`, exactly the value left.
 
 **Technical Changes:**
-- `scripts/render-icons.js` — genera anche `appIcon.icns` (macOS-only, via `iconutil`) e
-  le taglie 512/1024 necessarie
-- `build-package.sh` — sezione macOS riscritta: bundle `.app` completo con `Info.plist`,
-  wrapper `Contents/MacOS/Gantt AI`, binario in `Contents/Resources/Gantt AI-bin`, script
-  di sblocco Gatekeeper; rimossi i binari mac sciolti e il vecchio `launch-mac.sh`
+- `resources/js/app.js` — `usColor()`/`usAccentColor()` split apart (previously a single
+  theme-aware function); `saveViewportPosition()`/`restoreViewportPosition()`, hooked
+  into every interaction that changes zoom/horizontal position (Ctrl drag, Ctrl/Shift
+  wheel, zoom slider, Today button); called both at boot and after an automatic live
+  load (in case `TIMELINE_START` changes when real data arrives)
+
+**Benefits:** 🎨 bars soft again, ids always readable; 🧭 pick up work exactly where you
+left it, without having to find zoom and position again every time.
+
+**Testing:** drag/zoom the timeline, close and reopen the app → it reopens at the same
+position and zoom; verify that bars in the light theme are pastel again and ids are
+readable in both themes.
+
+---
+
+## v1.8.0 (July 2026)
+**FEATURE - macOS .app bundle with the correct name everywhere + more readable colors in light theme**
+
+**1. The app was named "neutralino-mac_x64" instead of "Gantt AI"**
+
+**Root Cause:** Neutralino only ships a bare binary, not a real macOS `.app` package. A
+renamed binary still shows its own **file name** as the application's identity
+everywhere in macOS (menu bar, Dock, Cmd+Tab, Activity Monitor) — the window title
+("Gantt AI v1.8.0 — ...") is unrelated, it's different information from what the OS
+shows as the "application name". In development mode (`neu run`) this is structural and
+can't be fixed without abandoning the live-reload development workflow — but for the
+**distribution** package (the one the end user actually runs) it needed fixing.
+
+**Implementation:**
+1. ✅ **A real `.app` bundle**, built by `build-package.sh` from the universal
+   (x64+arm64) binary already produced by Neutralino: `Gantt AI.app/Contents/{MacOS,
+   Resources}/` structure with an `Info.plist` declaring `CFBundleName`/
+   `CFBundleDisplayName` = "Gantt AI", `CFBundleIdentifier` = `com.ganttai.app`, icon,
+   version.
+2. ✅ **`.icns` icon generated** from the same source `appIcon.svg` (extended
+   `scripts/render-icons.js` with the 512/1024 sizes required by `iconutil`).
+3. ✅ **Real executable moved into `Contents/Resources/`**, with a small wrapper script
+   as `CFBundleExecutable` that `cd`s into the right folder before launching it —
+   necessary because Neutralino's `resources.neu` resolution has so far only been
+   verified to work relative to the working directory (a pattern already used by the old
+   `launch-mac.sh`), and Finder launches a `.app` without guaranteeing that folder.
+4. ✅ **"Unlock and launch Gantt AI.command" script**: since the app is unsigned (no
+   Apple Developer ID), Gatekeeper blocks it on first launch as "unidentified developer"
+   — this script removes the quarantine attribute once, then double-clicking
+   `Gantt AI.app` works normally forever after.
+
+**Verified live**: bundle compiled and actually launched — `lsappinfo` confirms
+`LSDisplayName="Gantt AI"`, `bundleID="com.ganttai.app"`, correct version, and even the
+auxiliary WebKit processes are named "Gantt AI Networking"/"Gantt AI Web Content" (macOS
+derives them automatically from the parent app's name) — not a desk check.
+
+Windows was already correct (exe metadata via `rcedit`: ProductName/FileDescription =
+"Gantt AI"); Linux was already reasonable (`.desktop` file with `Name=Gantt AI` + renamed
+binary).
+
+**2. Colors too light in the light theme**
+
+The pastel palette (`PASTELS`) used for sidebar #id badges and for bar fills in the Gantt
+chart is designed to stand out on a **dark** background: an already-light pastel color,
+used as text/border color on a **light** background, loses almost all contrast ("light on
+light").
+
+**Implementation:**
+- Computed a **light-theme variant** of the same palette (same hues, same chromatic
+  "identity") via HSL conversion, adding a check on **WCAG relative luminance** — simple
+  HSL lightness reduction wasn't enough for hues like yellow/lime green, which the eye
+  perceives as "light" even at the same L value; now every color is darkened until its
+  actual perceived luminance drops below a fixed threshold, not just its HSL number.
+- `usColor()` is now **theme-aware**: a single point of change applies the fix
+  everywhere (sidebar badges, bar fills, canvas badges and labels, tooltip badge, target
+  diamond gradient) without having to touch every caller individually.
+- Verified live by comparing `usColor()` in dark vs light theme for several ids: e.g.
+  `#ffffb5` (pastel yellow, unreadable on light background) becomes `#8c8c00` (mustard,
+  well readable) in light theme, keeping the same hue.
+
+**Technical Changes:**
+- `scripts/render-icons.js` — also generates `appIcon.icns` (macOS-only, via
+  `iconutil`) and the 512/1024 sizes needed
+- `build-package.sh` — macOS section rewritten: full `.app` bundle with `Info.plist`,
+  `Contents/MacOS/Gantt AI` wrapper, binary in `Contents/Resources/Gantt AI-bin`,
+  Gatekeeper unlock script; removed the loose mac binaries and the old `launch-mac.sh`
 - `resources/js/app.js` — `hexToHsl()`/`hslToHex()`/`relLuminance()`, `PASTELS_LIGHT`
-  calcolata una sola volta all'avvio, `usColor()` ora legge `data-theme` dal DOM
+  computed once at startup, `usColor()` now reads `data-theme` from the DOM
 
-**Benefits:** 🍎 l'app si chiama "Gantt AI" ovunque in macOS, non solo nel titolo finestra;
-🔓 pronta per l'uso quotidiano senza dover lanciare uno script ogni volta; 👁️ id e barre
-leggibili anche in tema chiaro.
+**Benefits:** 🍎 the app is named "Gantt AI" everywhere in macOS, not just in the window
+title; 🔓 ready for daily use without having to run a script every time; 👁️ ids and bars
+readable in light theme too.
 
-**Testing:** aprire `Gantt AI.app` con doppio click (dopo il primo sblocco) → nome corretto
-in barra menu/Dock/Cmd+Tab; passare a tema chiaro → badge #id e barre ben visibili, non più
-"lavati".
+**Testing:** double-click `Gantt AI.app` (after the first unlock) → correct name in the
+menu bar/Dock/Cmd+Tab; switch to light theme → #id badges and bars clearly visible, no
+longer "washed out".
 
 ---
 
-## v1.7.2 (Luglio 2026)
-**FEATURE - Fix pannello statistiche invisibile, filtro livello gerarchia, tooltip navigabile con immagini e allegati**
+## v1.7.2 (July 2026)
+**FEATURE - Fix invisible stats panel, hierarchy-level filter, tooltip navigable with images and attachments**
 
-**1. Bug reale trovato: il pannello statistiche v1.7.0 era invisibile**
+**1. Real bug found: the v1.7.0 stats panel was invisible**
 
-L'autore segnalava di non vedere lo specchietto effort descritto nelle note di v1.7.0.
-Causa: la toolbar (5 dropdown + selettore zoom + vari bottoni + badge PAT + pannello
-statistiche) non aveva `flex-wrap`, quindi su finestre non larghissime il contenuto
-eccedeva la larghezza disponibile e il pannello statistiche — l'ultimo elemento — veniva
-spinto oltre il bordo destro della finestra, **letteralmente fuori schermo, senza
-scrollbar per raggiungerlo**. Verificato con un test dal vivo: `left=1035 right=1480
-windowW=1500` prima del fix (fuori dai 1500px disponibili in alcuni layout), rientrato
-nei bordi dopo la correzione.
+The author reported not seeing the effort summary described in the v1.7.0 notes. Cause:
+the toolbar (5 dropdowns + zoom selector + various buttons + PAT badge + stats panel) had
+no `flex-wrap`, so on windows that weren't very wide the content exceeded the available
+width and the stats panel — the last element — was pushed past the window's right edge,
+**literally off-screen, with no scrollbar to reach it**. Verified with a live test:
+`left=1035 right=1480 windowW=1500` before the fix (out of the 1500px available in some
+layouts), back within bounds after the correction.
 
-**Fix**: lo slider di zoom orizzontale (richiesto altrove, vedi punto 2) è stato spostato
-dalla toolbar alla statusbar in basso, liberando spazio; inoltre la toolbar ora va in
-**wrap su una seconda riga** invece di spingere contenuto fuori vista se lo spazio non
-basta — non deve poter succedere più, silenziosamente, in futuro.
+**Fix**: the horizontal zoom slider (requested elsewhere, see point 2) was moved from the
+toolbar to the status bar at the bottom, freeing up space; also the toolbar now **wraps
+onto a second row** instead of pushing content out of view if there isn't enough space —
+this must not be able to happen again, silently, in the future.
 
-**2. Zoom orizzontale spostato in basso**
+**2. Horizontal zoom moved to the bottom**
 
-Lo slider "Zoom" ora vive nella statusbar, accanto al valore che già mostrava
-("zoom: 1.0x") — più coerente, ed è lo stesso spostamento che ha risolto il bug del
-pannello statistiche.
+The "Zoom" slider now lives in the status bar, next to the value it already showed
+("zoom: 1.0x") — more consistent, and it's the same move that fixed the stats panel bug.
 
-**3. Filtro "Livello" (Epic / Feature / User Story)**
+**3. "Level" filter (Epic / Feature / User Story)**
 
-Nuovo dropdown in toolbar, subito dopo il filtro Stato: **Solo Epic**, **Fino a
-Feature**, **Fino a User Story** (default). Controlla fino a che profondità della
-gerarchia disegnare righe/barre. Le righe nascoste NON vengono escluse dal rollup: una
-barra Epic in modalità "Solo Epic" mostra comunque le date/effort aggregati di tutti i
-suoi discendenti nascosti (rollup e progress-bar restano invariati, solo le righe di
-dettaglio scompaiono) — e per lo stesso motivo il pannello statistiche in toolbar
-continua a mostrare il totale reale, non azzerato, quando si restringe il livello
-visualizzato (la profondità è un controllo di visualizzazione, non un filtro sui dati,
-esattamente come il collassa/espandi).
+New dropdown in the toolbar, right after the State filter: **Epics only**, **Up to
+Feature**, **Up to User Story** (default). Controls how deep into the hierarchy rows/bars
+are drawn. Hidden rows are NOT excluded from the rollup: an Epic bar in "Epics only" mode
+still shows the aggregated dates/effort of all its hidden descendants (rollup and
+progress bar remain unchanged, only the detail rows disappear) — and for the same reason
+the toolbar stats panel keeps showing the real total, not zeroed out, when the displayed
+level is narrowed (depth is a display control, not a data filter, exactly like
+collapse/expand).
 
-**4. Tooltip navigabile: resta aperto, si chiude quando serve**
+**4. Navigable tooltip: stays open, closes when it should**
 
-Prima, uscendo dalla barra verso il tooltip (per scrollare la descrizione o cliccare un
-link), il tooltip si chiudeva a metà strada — il mouse doveva attraversare uno spazio
-vuoto di canvas tra la barra e il tooltip, e ogni movimento su quello spazio vuoto lo
-richiudeva immediatamente. Ora il tooltip è completamente interattivo
-(`pointer-events:auto`) e gestito con un **timer di grazia** (300ms): si chiude solo se
-il mouse non torna su una barra né entra nel tooltip entro quel tempo. Si chiude anche
-cliccando fuori, oppure passando sopra un'altra barra (che apre subito il nuovo tooltip).
-Corretto anche un effetto collaterale: prima il tooltip veniva ricostruito ad ogni minimo
-movimento del mouse *sulla stessa barra*, causando sfarfallio ora che contiene immagini/
-allegati caricati in modo asincrono — ora si ricostruisce solo quando la barra sotto il
-cursore cambia davvero.
+Previously, moving from the bar toward the tooltip (to scroll the description or click a
+link) closed the tooltip halfway — the mouse had to cross an empty stretch of canvas
+between the bar and the tooltip, and any movement over that empty stretch closed it
+immediately. Now the tooltip is fully interactive (`pointer-events:auto`) and managed
+with a **grace timer** (300ms): it only closes if the mouse doesn't return to a bar or
+enter the tooltip within that time. It also closes on an outside click, or when hovering
+another bar (which immediately opens the new tooltip). Also fixed a side effect: the
+tooltip used to be rebuilt on every tiny mouse movement *over the same bar*, causing
+flicker now that it contains asynchronously loaded images/attachments — now it only
+rebuilds when the bar under the cursor actually changes.
 
-**5. Immagini nella descrizione**
+**5. Images in the description**
 
-Le immagini incorporate nella descrizione (es. screenshot allegati al testo) ora vengono
-mostrate. Nota tecnica non ovvia: le immagini ADO richiedono lo stesso PAT usato per
-tutte le altre chiamate — un normale `<img src="https://dev.azure.com/...">` non porta
-l'header di autenticazione e fallirebbe con 401/403. La soluzione: prima dell'inserimento
-nel DOM, l'URL viene "deviato" (`data-lazy-src` + pixel trasparente placeholder) così il
-browser non tenta mai la richiesta non autenticata; subito dopo, l'immagine viene
-scaricata con lo stesso meccanismo autenticato usato per il resto dell'app e convertita
-in data URL. Risultato cache-ato per URL (niente doppio download se la stessi immagine
-ricompare). Verificato con un work item reale (`#64441`) — immagine caricata
-correttamente end-to-end.
+Images embedded in the description (e.g. screenshots attached to the text) are now
+shown. Non-obvious technical note: ADO images require the same PAT used for all other
+calls — a plain `<img src="https://dev.azure.com/...">` doesn't carry the auth header
+and would fail with 401/403. The solution: before insertion into the DOM, the URL is
+"diverted" (`data-lazy-src` + a transparent pixel placeholder) so the browser never
+attempts the unauthenticated request; right after, the image is downloaded with the same
+authenticated mechanism used for the rest of the app and converted to a data URL. The
+result is cached by URL (no double download if the same image reappears). Verified with
+a real work item (`#64441`) — image loaded correctly end-to-end.
 
-**6. Sezione Allegati + anteprima immagine on-hover**
+**6. Attachments section + on-hover image preview**
 
-Il tooltip mostra ora una sezione **Allegati** (recuperata pigramente per singolo work
-item all'apertura del tooltip, non nel caricamento bulk — evita di appesantire il
-caricamento iniziale per i pochi item che hanno effettivamente allegati). Passando il
-mouse sul nome di un allegato **immagine**, si apre un piccolo popup di anteprima
-posizionato accanto al nome, con lo stesso meccanismo di fetch autenticato/cache delle
-immagini di descrizione.
+The tooltip now shows an **Attachments** section (fetched lazily per work item when the
+tooltip opens, not in the bulk load — avoids weighing down the initial load for the few
+items that actually have attachments). Hovering an **image** attachment's name opens a
+small preview popup positioned next to the name, using the same authenticated fetch/cache
+mechanism as description images.
 
 **Technical Changes:**
-- `resources/index.html` — filtro `#typeLevelFilter`, zoom spostato in statusbar,
-  elemento `#attachmentPreview`
-- `resources/styles/main.css` — `.toolbar` con `flex-wrap`, `.sb-zoom-control`,
-  `.tt-attachments*`, `.attachment-preview`, shimmer per immagini in caricamento
+- `resources/index.html` — `#typeLevelFilter` filter, zoom moved to status bar,
+  `#attachmentPreview` element
+- `resources/styles/main.css` — `.toolbar` with `flex-wrap`, `.sb-zoom-control`,
+  `.tt-attachments*`, `.attachment-preview`, shimmer for loading images
 - `resources/js/ado.js` — `isAdoHostedUrl()`, `fetchAsDataUrl()`, `fetchAttachments()`
 - `resources/js/app.js` — `TYPE_LEVEL`/`maxTypeLevel` in `flattenTree()`,
   `scheduleHideTooltip()`/`cancelHideTooltip()`/`setupTooltipInteractivity()`,
@@ -1841,522 +1604,532 @@ immagini di descrizione.
   `renderAttachmentsHtml()`/`wireAttachmentHovers()`/`setupAttachmentPreview()`,
   mousemove rebuild-tooltip-only-on-change guard
 
-**Benefits:** 📊 il pannello statistiche finalmente visibile; 🔍 controllo della
-profondità gerarchica senza perdere i rollup; 🖱️ tooltip finalmente utilizzabile (scroll,
-click su link) senza sparire; 🖼️ contenuto ricco delle descrizioni (immagini) e degli
-allegati visibile direttamente dal Gantt.
+**Benefits:** 📊 the stats panel finally visible; 🔍 control over hierarchy depth without
+losing rollups; 🖱️ tooltip finally usable (scroll, click a link) without disappearing;
+🖼️ rich description content (images) and attachments visible directly from the Gantt
+chart.
 
-**Testing:** verificato dal vivo con dati reali dell'organizzazione — pannello
-statistiche entro i bordi finestra; "Solo Epic" mostra solo righe Epic; tooltip resta
-aperto durante un mouseenter simulato e si chiude dopo il mouseleave; immagine reale di
-un work item scaricata e convertita in data URL con successo; sonda allegati su 15 work
-item reali senza errori.
+**Testing:** verified live with the organization's real data — stats panel within window
+bounds; "Epics only" shows only Epic rows; tooltip stays open during a simulated
+mouseenter and closes after mouseleave; a real work item's image downloaded and converted
+to a data URL successfully; attachment probe on 15 real work items with no errors.
 
 ---
 
-## v1.7.1 (Luglio 2026)
-**BUG FIX - Descrizioni Markdown mostrate come testo grezzo nel tooltip**
+## v1.7.1 (July 2026)
+**BUG FIX - Markdown descriptions shown as raw text in the tooltip**
 
-**Issue:** alcune descrizioni work item (es. `#123919`) apparivano nel tooltip come un
-unico blocco di testo senza a capo, con simboli `##`/`###` e backtick letterali invece di
-titoli/formattazione — vedi screenshot fornito dall'autore.
+**Issue:** some work item descriptions (e.g. `#123919`) appeared in the tooltip as a
+single block of text with no line breaks, with literal `##`/`###` symbols and backticks
+instead of headings/formatting — see screenshot provided by the author.
 
-**Root Cause:** `System.Description` in ADO è quasi sempre HTML (editor rich-text), ma
-alcuni team scrivono la descrizione direttamente in **Markdown puro** senza passare
-dall'editor. Il tooltip (introdotto in v1.7.0) presumeva sempre HTML: passando testo
-Markdown a un parser HTML, gli "a capo singoli" vengono trattati come normali spazi
-(regola standard di collasso whitespace dell'HTML) e simboli come `##`/`**`/backtick
-restano caratteri letterali invece di essere interpretati — risultato: un unico paragrafo
-illeggibile.
+**Root Cause:** `System.Description` in ADO is almost always HTML (rich-text editor), but
+some teams write the description directly in **plain Markdown** without going through
+the editor. The tooltip (introduced in v1.7.0) always assumed HTML: feeding Markdown text
+to an HTML parser causes "single line breaks" to be treated as ordinary spaces (HTML's
+standard whitespace-collapsing rule) and symbols like `##`/`**`/backticks remain literal
+characters instead of being interpreted — result: a single unreadable paragraph.
 
 **Implementation:**
-1. ✅ **Rilevamento automatico HTML vs Markdown** (`looksLikeHtml()`): cerca la presenza
-   di tag HTML riconoscibili (`<p>`, `<div>`, `<strong>`, ...) prima di decidere come
-   trattare il contenuto.
-2. ✅ **Convertitore Markdown→HTML minimale** (`markdownToHtml()`, vanilla JS, nessuna
-   libreria): titoli ATX (`#`..`######`), grassetto/corsivo, codice inline e a blocchi
-   (` ``` `, con rimozione del tag linguaggio), liste puntate/numerate, link, paragrafi e
-   a-capo. L'output passa comunque per `sanitizeHtml()` (difesa in profondità).
-3. ✅ Verificato sia con un campione sintetico ricalcato sullo screenshot, sia con un work
-   item reale (`#58719`) che invece contiene HTML vero da editor ADO (con @mention) — il
-   percorso HTML esistente continua a funzionare correttamente, inclusa la rimozione degli
-   attributi `data-vss-mention`/`href="#"` non validi dagli @mention.
+1. ✅ **Automatic HTML vs Markdown detection** (`looksLikeHtml()`): looks for recognizable
+   HTML tags (`<p>`, `<div>`, `<strong>`, ...) before deciding how to treat the content.
+2. ✅ **Minimal Markdown→HTML converter** (`markdownToHtml()`, vanilla JS, no library):
+   ATX headings (`#`..`######`), bold/italic, inline and block code (` ``` `, stripping
+   the language tag), bulleted/numbered lists, links, paragraphs and line breaks. The
+   output still goes through `sanitizeHtml()` (defense in depth).
+3. ✅ Verified both with a synthetic sample modeled on the screenshot, and with a real
+   work item (`#58719`) that instead contains genuine HTML from the ADO editor (with an
+   @mention) — the existing HTML path continues to work correctly, including removal of
+   the invalid `data-vss-mention`/`href="#"` attributes from @mentions.
 
 **Technical Changes:**
-- `resources/js/app.js` — `looksLikeHtml()`, `markdownToHtml()`; `showTooltip()` sceglie
-  il percorso corretto prima di chiamare `sanitizeHtml()`
+- `resources/js/app.js` — `looksLikeHtml()`, `markdownToHtml()`; `showTooltip()` picks
+  the correct path before calling `sanitizeHtml()`
 
-**Benefits:** 📄 le descrizioni Markdown ora si leggono come previsto (titoli, liste,
-codice, grassetto, a-capo); 🔒 nessuna riduzione della sicurezza — il Markdown convertito
-passa comunque dal sanitizzatore HTML come qualunque altro contenuto.
+**Benefits:** 📄 Markdown descriptions now read as intended (headings, lists, code, bold,
+line breaks); 🔒 no reduction in security — converted Markdown still passes through the
+HTML sanitizer like any other content.
 
-**Testing:** hover su un work item con descrizione Markdown (es. `#123919`) → titoli e
-liste renderizzati correttamente; hover su un work item con HTML vero da editor ADO →
-comportamento invariato.
+**Testing:** hover a work item with a Markdown description (e.g. `#123919`) → headings
+and lists rendered correctly; hover a work item with genuine HTML from the ADO editor →
+unchanged behavior.
 
 ---
 
-## v1.7.0 (Luglio 2026)
-**FEATURE - Ricerca live, filtro Sprint a cascata, pannello effort, tooltip riprogettato, fix zoom Mac**
+## v1.7.0 (July 2026)
+**FEATURE - Live search, cascading Sprint filter, effort panel, redesigned tooltip, Mac zoom fix**
 
-Cinque richieste dell'autore dopo l'uso quotidiano dell'app.
+Five requests from the author after daily use of the app.
 
-**1. Fix zoom verticale su Mac**
+**1. Vertical zoom fix on Mac**
 
-`Alt+scroll` per lo zoom verticale delle righe non funzionava in modo affidabile su Mac:
-su alcuni trackpad, WebKit intercetta Option+wheel come gesto di "smart magnify" invece
-di farlo arrivare come evento wheel normale con `altKey`. Aggiunto **Cmd (⌘) come
-alternativa**: ora `Alt/Cmd+scroll` fanno entrambi zoom verticale. Testo di aiuto in
-statusbar aggiornato.
+`Alt+scroll` for vertical row zoom wasn't working reliably on Mac: on some trackpads,
+WebKit intercepts Option+wheel as a "smart magnify" gesture instead of passing it through
+as a normal wheel event with `altKey`. Added **Cmd (⌘) as an alternative**: now
+`Alt/Cmd+scroll` both perform vertical zoom. Status bar help text updated.
 
-**2. Filtro Sprint a cascata**
+**2. Cascading Sprint filter**
 
-Il dropdown Sprint mostrava sempre TUTTI gli sprint di TUTTI i progetti caricati, anche
-quando Project/Epic erano già filtrati. Ora usa `getFilterCandidateNodes()` — la stessa
-funzione già usata dal filtro Stato — quindi le opzioni si restringono automaticamente ai
-soli sprint effettivamente presenti tra i work item dei progetti/epic selezionati, con gli
-stessi trigger di aggiornamento dello Stato (checkbox Project/Epic, Seleziona tutti/nessuno).
+The Sprint dropdown always showed ALL sprints from ALL loaded projects, even when
+Project/Epic were already filtered. It now uses `getFilterCandidateNodes()` — the same
+function already used by the State filter — so the options automatically narrow to only
+the sprints actually present among the work items of the selected projects/epics, with
+the same update triggers as State (Project/Epic checkboxes, Select all/none).
 
-**3. Ricerca live nella sidebar**
+**3. Live search in the sidebar**
 
-Sotto l'intestazione "Epic / Feature / User Story" (accanto a "Collassa/espandi tutto") è
-comparsa una casella di ricerca: filtra in tempo reale (debounce 120ms) per **titolo**,
-**assegnatario** o **#ID**, case-insensitive. Cascata coerente con gli altri filtri: un
-Epic/Feature resta visibile se un suo discendente corrisponde, anche se il titolo
-dell'Epic stesso non contiene il testo cercato. Esc nella casella pulisce la ricerca senza
-chiudere altre modali (lo shortcut globale Esc è isolato da questo campo).
+Below the "Epic / Feature / User Story" header (next to "Collapse/expand all") a search
+box has appeared: filters in real time (120ms debounce) by **title**, **assignee** or
+**#ID**, case-insensitive. Consistent cascade with the other filters: an Epic/Feature
+stays visible if one of its descendants matches, even if the Epic's own title doesn't
+contain the searched text. Esc in the box clears the search without closing other modals
+(the global Esc shortcut is isolated from this field).
 
-**4. Pannello statistiche effort (toolbar, in alto a destra)**
+**4. Effort stats panel (toolbar, top right)**
 
-Il vecchio "X US visibili · Y totali" è diventato uno **specchietto a chip**: conteggio US
-filtrate/totali, **Effort stimato**, **Consuntivo**, e una chip **% di avanzamento**
-colorata (verde/arancio/rosso, stessa soglia della mini progress-bar sulle barre). Si
-ricalcola automaticamente ad ogni cambio di filtro (Project/Epic/Stato/Sprint/Ricerca) —
-il totale è quello delle User Story che soddisfano i filtri correnti, indipendentemente
-dal collasso/espansione delle righe (collassare una riga è solo una comodità visiva, non
-un filtro: il "quanto sto pianificando" resta stabile anche se collassi un Epic).
+The old "X US visible · Y total" has become a **chip summary**: filtered/total US count,
+**Planned effort**, **Completed**, and a colored **% progress** chip
+(green/orange/red, same threshold as the mini progress bar on the bars). Recalculates
+automatically on every filter change (Project/Epic/State/Sprint/Search) — the total is
+that of the User Stories matching the current filters, regardless of row collapse/expand
+(collapsing a row is only a visual convenience, not a filter: "how much am I planning"
+stays stable even if you collapse an Epic).
 
-**5. Tooltip riprogettato**
+**5. Redesigned tooltip**
 
-Il popup su hover di una barra era una sequenza di righe una sotto l'altra, poco leggibile
-e senza la descrizione del work item. Ora:
-- **Dimensione** ~1/6 schermo (`min(440px,36vw)` × fino a `min(70vh,620px)`)
-- **Descrizione HTML** del work item (nuovo campo `System.Description` nel fetch),
-  renderizzata come la vedi su Azure DevOps (paragrafi, liste, tabelle, link, immagini),
-  in un riquadro **scrollabile in autonomia** (max 200px) così non fa esplodere l'altezza
-  del tooltip
-- **Dati organizzati in tabella** (griglia icona+etichetta / valore) invece di righe
-  sparse: Start, Finish, Target, Sprint, Assegnatario, Effort, rollup Task cascata,
-  consuntivato, campi custom — tutto allineato in colonne
-- Header con badge (#id/stato/tipo), titolo e progetto invariati nello stile
+The popup on hovering a bar was a sequence of stacked rows, hard to read and without the
+work item's description. Now:
+- **Size** ~1/6 of the screen (`min(440px,36vw)` × up to `min(70vh,620px)`)
+- **HTML description** of the work item (new `System.Description` field in the fetch),
+  rendered as you'd see it on Azure DevOps (paragraphs, lists, tables, links, images), in
+  a box that **scrolls independently** (max 200px) so it doesn't blow up the tooltip's
+  height
+- **Data organized in a table** (icon+label / value grid) instead of scattered rows:
+  Start, Finish, Target, Sprint, Assignee, Effort, cascading Task rollup, completed,
+  custom fields — all aligned in columns
+- Header with badge (#id/state/type), title and project unchanged in style
 
-⚠️ **Nota di sicurezza importante**: la descrizione arriva da un campo rich-text di ADO,
-quindi è HTML scritto dagli utenti dell'organizzazione, non generato dall'app. Inserirlo
-così com'è nel DOM (`innerHTML`) sarebbe un rischio XSS reale — e in questa app più serio
-del solito, perché il contesto Neutralino ha accesso a API di sistema (filesystem,
-esecuzione comandi) che un browser normale non concede a una pagina web. È stato quindi
-scritto un **sanitizzatore HTML a whitelist** (`sanitizeHtml()`, vanilla JS, nessuna
-libreria — coerente con la convenzione "no dipendenze frontend" di DevOps Time):
-- Tag non in whitelist vengono "spacchettati" (il testo resta, il tag sparisce) —
-  ricorsivamente, così un tag pericoloso annidato dentro un tag sconosciuto non sfugge
-  alla sanificazione (bug trovato e corretto in fase di test: un primo tentativo con una
-  singola passata "snapshot" lasciava passare `<foo><img onerror=...></foo>`)
-- Attributi non in whitelist rimossi da ogni tag superstite (niente `onclick`, `onerror`,
-  `style`, ...)
-- `href`/`src` accettati solo se `http(s)://` o `data:image/` — niente `javascript:`
-- Verificato con 8 payload reali (script, onerror, div+onclick+style, SVG annidato,
-  javascript: URI, commenti HTML, bypass nested) — tutti neutralizzati correttamente
+⚠️ **Important security note**: the description comes from an ADO rich-text field, so
+it's HTML written by the organization's users, not generated by the app. Inserting it as-
+is into the DOM (`innerHTML`) would be a real XSS risk — and in this app more serious
+than usual, because the Neutralino context has access to system APIs (filesystem, command
+execution) that a normal browser doesn't grant to a web page. A **whitelist-based HTML
+sanitizer** (`sanitizeHtml()`, vanilla JS, no library — consistent with DevOps Time's
+"no frontend dependencies" convention) was therefore written:
+- Tags not on the whitelist are "unwrapped" (the text stays, the tag disappears) —
+  recursively, so a dangerous tag nested inside an unknown tag can't slip past
+  sanitization (a bug found and fixed during testing: a first attempt with a single
+  "snapshot" pass let `<foo><img onerror=...></foo>` through)
+- Attributes not on the whitelist are removed from every surviving tag (no `onclick`,
+  `onerror`, `style`, ...)
+- `href`/`src` accepted only if `http(s)://` or `data:image/` — no `javascript:`
+- Verified with 8 real payloads (script, onerror, div+onclick+style, nested SVG,
+  javascript: URI, HTML comments, nested bypass) — all correctly neutralized
 
 **Technical Changes:**
-- `resources/js/app.js` — `sanitizeHtml()`, `ttRow()`, `showTooltip()` riscritta,
+- `resources/js/app.js` — `sanitizeHtml()`, `ttRow()`, `showTooltip()` rewritten,
   `setupWorkItemSearch()`, `matchesSearch()`/`searchQuery`, `computeVisibleEffortSummary()`/
-  `updateStatsPanel()`, `refreshSprintFilterOptions()` ora usa `getFilterCandidateNodes()`,
-  `state.HEADER_H` = `RULER_H(72)+SEARCH_ROW_H(34)`, wheel handler accetta `e.metaKey`
-- `resources/js/ado.js` — aggiunto `System.Description` a `ADO_FIELDS`, nodo con campo
-  `description`
-- `resources/index.html` — riga di ricerca sotto l'header sidebar, pannello statistiche
-  a chip nella toolbar
-- `resources/styles/main.css` — `.tt-desc`/`.tt-table` (nuovo tooltip), `.label-search-*`,
+  `updateStatsPanel()`, `refreshSprintFilterOptions()` now uses `getFilterCandidateNodes()`,
+  `state.HEADER_H` = `RULER_H(72)+SEARCH_ROW_H(34)`, wheel handler accepts `e.metaKey`
+- `resources/js/ado.js` — added `System.Description` to `ADO_FIELDS`, node with
+  `description` field
+- `resources/index.html` — search row below the sidebar header, chip stats panel in the
+  toolbar
+- `resources/styles/main.css` — `.tt-desc`/`.tt-table` (new tooltip), `.label-search-*`,
   `.stat-chip`/`.stats-panel`
 
-**Testing:** ricerca "mario" in sidebar → solo righe con Mario come assegnatario (+ Epic/
-Feature antenati); cambiare Project filter → dropdown Sprint si aggiorna; filtrare per uno
-Stato → pannello effort si ricalcola; hover su barra con descrizione ricca (immagini,
-tabelle) → si vede correttamente, scroll interno funziona senza scrollare tutto il
-tooltip; Cmd+scroll su Mac → zoom verticale righe.
+**Testing:** search "mario" in the sidebar → only rows with Mario as assignee (+ ancestor
+Epics/Features); change the Project filter → Sprint dropdown updates; filter by a State →
+effort panel recalculates; hover a bar with a rich description (images, tables) → renders
+correctly, internal scroll works without scrolling the whole tooltip; Cmd+scroll on Mac →
+vertical row zoom.
 
 ---
 
-## v1.6.0 (Luglio 2026)
-**FEATURE - Calendario sprint per-progetto (da ADO live) + barre con badge ID e titolo leggibile**
+## v1.6.0 (July 2026)
+**FEATURE - Per-project sprint calendar (live from ADO) + bars with ID badge and readable title**
 
-Due richieste dell'autore dopo l'uso reale con dati multi-progetto.
+Two requests from the author after real use with multi-project data.
 
-**1. Calendario sprint generalizzato (non più hardcoded/globale)**
+**1. Generalized sprint calendar (no longer hardcoded/global)**
 
-Il vecchio `SPRINTS` era un array fisso di 19 sprint copiato dalle date di un solo progetto
-(`Contoso-Onboarding`) e usato per TUTTI i progetti tramite un regex
-`/Sprint (\d+)/`. Verificando con i dati reali dell'organizzazione, i progetti hanno
-calendari completamente diversi:
-- `Contoso-Platform`: iterazioni **nidificate per team** (`"Test Team\Sprint 1"`,
-  `"OTP\Sprint 1"`), con date **2025**, mai le stesse del calendario hardcoded.
-- `Fabrikam`: nome iterazione `"Sprint Team Azzurro 1"` — la vecchia regex
-  `/Sprint (\d+)/` non l'avrebbe mai riconosciuta (nessuna cifra dopo "Sprint ").
-- `Basic-POC - Contoso MDC`: iterazioni presenti ma **senza date configurate**.
+The old `SPRINTS` was a fixed array of 19 sprints copied from a single project's dates
+(`Contoso-Onboarding`) and used for ALL projects via a `/Sprint (\d+)/`
+regex. Checking against the organization's real data, projects have completely different
+calendars:
+- `Contoso-Platform`: iterations **nested by team** (`"Test Team\Sprint 1"`,
+  `"OTP\Sprint 1"`), with **2025** dates, never matching the hardcoded calendar.
+- `Fabrikam`: iteration name `"Sprint Team Azzurro 1"` — the old `/Sprint (\d+)/`
+  regex would never have recognized it (no digit after "Sprint ").
+- `Basic-POC - Contoso MDC`: iterations present but **with no dates configured**.
 
-Con il vecchio calendario, User Story prive di data su Contoso/Fabrikam avrebbero
-preso silenziosamente le date sbagliate (o nessuna data). Ora ogni progetto usa il **proprio**
-calendario, recuperato live da ADO:
+With the old calendar, User Stories with no date on Contoso/Fabrikam would have
+silently gotten the wrong dates (or no date). Now every project uses **its own**
+calendar, fetched live from ADO:
 
-- ✅ **`ado.fetchProjectIterations(project)`**: `GET .../_apis/wit/classificationnodes/Iterations?$depth=20`,
-  appiattito in `{name, path, start, finish}` per nodo (path relativo al progetto, senza il
-  segmento tecnico `\Iteration\`).
-- ✅ **Matching esatto per progetto**: `System.IterationPath` del work item (es.
-  `"Contoso-Platform\Test Team\Sprint 1"`) viene ridotto allo stesso path relativo
-  e confrontato SOLO contro le iterazioni del progetto di quel work item — mai contro quelle
-  di un altro progetto, anche a parità di nome.
-- ✅ **Nessuna data inventata**: se un progetto non ha iterazioni configurate, o l'iterazione
-  non ha date, la User Story resta senza barra — si vedono solo i giorni, come richiesto.
-- ✅ **Fasce sprint nello sfondo** ora disegnate dall'unione delle iterazioni (con date) di
-  tutti i progetti caricati, non da un array fisso; con più progetti mostrati insieme, la
-  fascia riporta `Progetto · NomeSprint` per evitare ambiguità tra sprint omonimi.
-- ✅ **Filtro Sprint dinamico**: le opzioni del dropdown sono generate dai nomi (foglia)
-  effettivamente presenti nei dati caricati — funziona con qualunque convenzione di naming,
-  non solo "Sprint N".
-- ✅ **Target di default nella creazione rapida (TODO 1)**: ora calcolato sul calendario del
-  progetto del genitore (fine dello sprint corrente/prossimo), con fallback esplicito a
-  +14 giorni e avviso in UI quando il progetto non ha un calendario configurato.
-- ✅ **Persistenza**: il calendario per-progetto viaggia nella stessa `cache.json` dei nodi,
-  così le fasce sprint sono visibili subito al boot, prima di un refresh live.
-- ✅ **Nota per il futuro (Jira, spec TODO 7)**: quando verrà aggiunto un provider Jira,
-  dovrà esporre un calendario sprint equivalente **per progetto/board** tramite la sua
-  Sprint/Board API (`/rest/agile/1.0/board/{id}/sprint` o il custom field Sprint
-  dell'issue) nella stessa forma `iterationsByProject` — mai un calendario globale
-  condiviso anche lì. Annotato in `ado.js` e in `docs/BACKLOG.md`.
+- ✅ **`ado.fetchProjectIterations(project)`**: `GET .../_apis/wit/classificationnodes/
+  Iterations?$depth=20`, flattened into `{name, path, start, finish}` per node (path
+  relative to the project, without the technical `\Iteration\` segment).
+- ✅ **Exact per-project matching**: the work item's `System.IterationPath` (e.g.
+  `"Contoso-Platform\Test Team\Sprint 1"`) is reduced to the same relative path
+  and compared ONLY against that work item's own project's iterations — never against
+  another project's, even with the same name.
+- ✅ **No invented dates**: if a project has no configured iterations, or the iteration
+  has no dates, the User Story stays without a bar — only the days are shown, as
+  requested.
+- ✅ **Sprint bands in the background** are now drawn from the union of the iterations
+  (with dates) of all loaded projects, not from a fixed array; with multiple projects
+  shown together, the band shows `Project · SprintName` to avoid ambiguity between
+  same-named sprints.
+- ✅ **Dynamic Sprint filter**: the dropdown options are generated from the (leaf) names
+  actually present in the loaded data — works with any naming convention, not just
+  "Sprint N".
+- ✅ **Default target in quick creation (TODO 1)**: now computed from the parent's
+  project calendar (end of the current/next sprint), with an explicit fallback to +14
+  days and a UI warning when the project has no configured calendar.
+- ✅ **Persistence**: the per-project calendar travels in the same `cache.json` as the
+  nodes, so sprint bands are visible right at boot, before a live refresh.
+- ✅ **Note for the future (Jira, TODO 7 spec)**: when a Jira provider is added, it will
+  need to expose an equivalent per-project/board sprint calendar via its Sprint/Board API
+  (`/rest/agile/1.0/board/{id}/sprint` or the issue's Sprint custom field) in the same
+  `iterationsByProject` shape — never a shared global calendar there either. Noted in
+  `ado.js` and in `docs/BACKLOG.md`.
 
-**Verificato con i dati reali dell'organizzazione**: 4 progetti, 46 iterazioni con date
-recuperate correttamente, incluso il caso "zero iterazioni con date" (Basic-POC) gestito
-senza errori.
+**Verified with the organization's real data**: 4 projects, 46 iterations with dates
+correctly retrieved, including the "zero iterations with dates" case (Basic-POC) handled
+with no errors.
 
-**2. Barre con badge ID + titolo leggibile (come la sidebar)**
+**2. Bars with ID badge + readable title (like the sidebar)**
 
-Le barre ora mostrano l'ID come **badge/pillola colorata** (stesso linguaggio visivo del
-tag `#id` nella sidebar) seguito dal **titolo** — grassetto per Epic/Feature, semi-bold per
-le User Story — troncato con **ellissi** invece di sparire del tutto sotto una soglia fissa.
-Prima il titolo appariva solo se la barra superava 180px, altrimenti spariva
-completamente; ora c'è sempre almeno il badge ID, e il titolo compare (anche troncato)
-già a partire da barre molto più strette.
+Bars now show the ID as a **colored badge/pill** (same visual language as the `#id` tag
+in the sidebar) followed by the **title** — bold for Epic/Feature, semi-bold for User
+Stories — truncated with an **ellipsis** instead of disappearing entirely below a fixed
+threshold. Previously the title only appeared if the bar exceeded 180px, otherwise it
+disappeared completely; now there is always at least the ID badge, and the title appears
+(even truncated) starting from much narrower bars.
 
 **Technical Changes:**
-- `resources/js/ado.js` — `fetchAllWorkItemIds` ritorna anche i progetti coinvolti;
+- `resources/js/ado.js` — `fetchAllWorkItemIds` also returns the involved projects;
   `apiIterationRelativePath`/`workItemIterationRelativePath`/`flattenIterationTree`/
-  `fetchProjectIterations`/`findIterationForNode`; `parseNode` usa `iterationsByProject`
-  al posto del vecchio array `sprints`+regex; `loadAllNodes` ritorna
+  `fetchProjectIterations`/`findIterationForNode`; `parseNode` uses
+  `iterationsByProject` instead of the old `sprints` array+regex; `loadAllNodes` returns
   `{nodes, iterationsByProject}`
-- `resources/js/storage.js` — `cache.json` include ora `iterations` (Map serializzata)
-- `resources/js/app.js` — rimosso `SPRINTS`/`DEFAULT_SPRINTS`; aggiunti
+- `resources/js/storage.js` — `cache.json` now includes `iterations` (serialized Map)
+- `resources/js/app.js` — removed `SPRINTS`/`DEFAULT_SPRINTS`; added
   `PROJECT_ITERATIONS`/`ALL_ITERATIONS_FLAT`/`rebuildIterationsFlat()`;
-  `recomputeTimeline()` deriva il range da nodi+iterazioni con fallback finestra mobile;
-  `renderBg()` disegna le fasce da `ALL_ITERATIONS_FLAT`; `matchesFilter`/
-  `refreshSprintFilterOptions()` sostituiscono il regex "Sprint N" con match sul nome
-  foglia; `suggestedTargetDate(project)` per la modale di creazione; badge+titolo in
-  `renderTracks()` con nuovo helper `truncateToWidth()`
+  `recomputeTimeline()` derives the range from nodes+iterations with a rolling-window
+  fallback; `renderBg()` draws the bands from `ALL_ITERATIONS_FLAT`; `matchesFilter`/
+  `refreshSprintFilterOptions()` replace the "Sprint N" regex with a match on the leaf
+  name; `suggestedTargetDate(project)` for the creation modal; badge+title in
+  `renderTracks()` with a new `truncateToWidth()` helper
 
-**Testing:** con più progetti selezionati, le fasce sprint nello sfondo mostrano nomi e
-date reali per progetto; una User Story di un progetto senza calendario configurato non
-mostra barra finché non le vengono assegnate date esplicite; il filtro Sprint elenca i
-nomi reali presenti nei dati; le barre mostrano badge #id + titolo leggibile a quasi
-ogni zoom.
+**Testing:** with multiple projects selected, the sprint bands in the background show
+real per-project names and dates; a User Story from a project with no configured calendar
+shows no bar until it's given explicit dates; the Sprint filter lists the real names
+present in the data; bars show the #id badge + readable title at almost every zoom level.
 
 ---
 
-## v1.5.1 (Luglio 2026)
-**BUG FIX - Doppio click su User Story e click sulle barre non aprivano Azure DevOps**
+## v1.5.1 (July 2026)
+**BUG FIX - Double-click on User Story and clicking bars didn't open Azure DevOps**
 
-**Issue:** in Neutralino, doppio click su una riga User Story nella sidebar e click sulle
-barre nella timeline non aprivano più la scheda work item su Azure DevOps (funzionava nel
-prototipo web originale, dove girava in un vero browser).
+**Issue:** in Neutralino, double-clicking a User Story row in the sidebar and clicking
+bars on the timeline no longer opened the work item's page on Azure DevOps (it worked in
+the original web prototype, which ran in a real browser).
 
-**Root Cause:** `openExternal()` chiamava `Neutralino.os.open(url)` con un `.catch(() =>
-window.open(url, '_blank'))` **silenzioso**: se `os.open` falliva per qualsiasi motivo
-(permesso di sistema, edge case della piattaforma, ecc.), l'errore veniva inghiottito senza
-nessuna traccia in log, e `window.open()` dentro la webview di Neutralino **non spawna il
-browser di sistema** (nella migliore delle ipotesi apre una webview figlia invisibile) —
-quindi visivamente "non succedeva nulla" e non c'era modo di capire perché.
+**Root Cause:** `openExternal()` called `Neutralino.os.open(url)` with a **silent**
+`.catch(() => window.open(url, '_blank'))`: if `os.open` failed for any reason (system
+permission, platform edge case, etc.), the error was swallowed with no trace in the log,
+and `window.open()` inside Neutralino's webview **doesn't spawn the system browser**
+(at best it opens an invisible child webview) — so visually "nothing happened" and there
+was no way to tell why.
 
-**Diagnosi:** verificata chiamando `os.open` direttamente sul websocket nativo di
-Neutralino (bypassando la UI) — l'API risponde correttamente; poi verificato con eventi
-sintetici (`dispatchEvent`) sui veri handler dell'app che sia il doppio click sidebar sia
-il click sulle barre raggiungono `openExternal()` senza eccezioni. La causa era quindi
-esclusivamente l'assenza di un fallback affidabile e di logging per i casi in cui
-`os.open` non si comporta come atteso.
+**Diagnosis:** verified by calling `os.open` directly on Neutralino's native websocket
+(bypassing the UI) — the API responds correctly; then verified with synthetic events
+(`dispatchEvent`) on the app's real handlers that both the sidebar double-click and the
+bar click reach `openExternal()` without exceptions. The cause was therefore solely the
+lack of a reliable fallback and logging for cases where `os.open` doesn't behave as
+expected.
 
 **Implementation:**
-1. ✅ **Fallback affidabile**: se `Neutralino.os.open()` fallisce, si tenta
-   `Neutralino.os.execCommand()` con il comando nativo della piattaforma (`open` su
-   macOS, `start` su Windows, `xdg-open` su Linux) — molto più universalmente supportato.
-2. ✅ **Logging esplicito** di ogni fallimento (mai più silenzioso) via `logger.always`,
-   con toast di errore visibile all'utente se anche il fallback fallisce.
-3. ✅ **`window.onerror` / `unhandledrejection` globali**: qualunque eccezione JS non
-   gestita finisce ora nel log invece di sparire nel nulla — utile per diagnosticare
-   futuri bug simili senza dover ripetere l'indagine da zero.
+1. ✅ **Reliable fallback**: if `Neutralino.os.open()` fails, `Neutralino.os.execCommand()`
+   is tried with the platform's native command (`open` on macOS, `start` on Windows,
+   `xdg-open` on Linux) — much more universally supported.
+2. ✅ **Explicit logging** of every failure (never silent again) via `logger.always`, with
+   a visible error toast to the user if the fallback also fails.
+3. ✅ **Global `window.onerror` / `unhandledrejection`**: any unhandled JS exception now
+   ends up in the log instead of vanishing into thin air — useful for diagnosing future
+   similar bugs without having to repeat the investigation from scratch.
 
 **Technical Changes:**
-- `resources/js/app.js` — `openExternal()` riscritta (async, fallback execCommand,
-  logging), aggiunti listener globali `error`/`unhandledrejection`
+- `resources/js/app.js` — `openExternal()` rewritten (async, execCommand fallback,
+  logging), added global `error`/`unhandledrejection` listeners
 
-**Benefits:** 🔗 doppio click in sidebar e click sulle barre aprono di nuovo Azure DevOps
-in modo affidabile su tutte le piattaforme; 🔍 eventuali problemi futuri di questo tipo
-saranno visibili in `logs/app.log` invece di manifestarsi come "non succede nulla".
+**Benefits:** 🔗 double-click in the sidebar and clicking bars reliably open Azure DevOps
+again on all platforms; 🔍 any future issues of this kind will be visible in
+`logs/app.log` instead of manifesting as "nothing happens".
 
-**Testing:** doppio click su una riga US → si apre la scheda ADO nel browser di sistema;
-click su una barra nella timeline → stesso comportamento; con Ctrl+Shift+D attivo,
-`logs/app.log` mostra `API_DEBUG: opened externally via os.open: ...` per ogni apertura.
+**Testing:** double-click a US row → the ADO page opens in the system browser; click a
+bar on the timeline → same behavior; with Ctrl+Shift+D active, `logs/app.log` shows
+`API_DEBUG: opened externally via os.open: ...` for every open.
 
 ---
 
-## v1.5.0 (Luglio 2026)
-**UX IMPROVEMENT - Icone flat Font Awesome + gerarchie figlie estese + nuovo marker target**
+## v1.5.0 (July 2026)
+**UX IMPROVEMENT - Flat Font Awesome icons + extended child hierarchies + new target marker**
 
-Tre richieste dell'autore dopo il primo utilizzo reale:
+Three requests from the author after the first real use:
 
-**1. Icone flat Font Awesome ovunque (requisito di famiglia DevOps Time)**
+**1. Flat Font Awesome icons everywhere (DevOps Time family requirement)**
 
-Tutte le icone emoji dell'interfaccia sono state sostituite con **Font Awesome 6.5.1**
-(stesso CDN cdnjs di DevOps Time), tranne l'icona dell'app che resta invariata:
-- Toolbar: `fa-folder` Progetti, `fa-sitemap` Epics, `fa-bullseye` Stato, `fa-moon/fa-sun`
-  tema, `fa-calendar-day` Oggi, `fa-rotate` Live, `fa-gear` impostazioni, `fa-key` badge PAT
-- Sidebar: caret `fa-caret-right/down`, azioni hover `fa-plus`/`fa-pen` (matita ora flat),
-  `fa-angles-up/down` collassa tutto
-- Tipi work item con colori in stile ADO: `fa-crown` Epic (arancio), `fa-trophy` Feature
-  (viola), `fa-book-open` User Story (azzurro), `fa-list-check` Task (giallo)
-- Tooltip: `fa-folder`, `fa-calendar-day`, `fa-flag-checkered`, `fa-gem`, `fa-calendar-week`,
-  `fa-user`, `fa-clock`, `fa-ruler-combined`, `fa-receipt`, `fa-puzzle-piece`, `fa-chart-gantt`
-- Toast con icona automatica (`fa-circle-check` / `fa-triangle-exclamation`), spinner
-  `fa-spinner fa-spin` nei bottoni di caricamento, `fa-inbox` empty state
-- **Canvas**: i glifi Epic/Feature sulle barre e il warning di overrun usano il font
-  "Font Awesome 6 Free" caricato via `document.fonts.load` (`FA_CANVAS`, fallback pulito
-  se il font non è disponibile)
+All emoji icons in the interface were replaced with **Font Awesome 6.5.1** (same cdnjs
+CDN as DevOps Time), except the app icon, which remains unchanged:
+- Toolbar: `fa-folder` Projects, `fa-sitemap` Epics, `fa-bullseye` State, `fa-moon/fa-sun`
+  theme, `fa-calendar-day` Today, `fa-rotate` Live, `fa-gear` settings, `fa-key` PAT badge
+- Sidebar: caret `fa-caret-right/down`, hover actions `fa-plus`/`fa-pen` (pencil now
+  flat), `fa-angles-up/down` collapse all
+- Work item types with ADO-style colors: `fa-crown` Epic (orange), `fa-trophy` Feature
+  (purple), `fa-book-open` User Story (light blue), `fa-list-check` Task (yellow)
+- Tooltip: `fa-folder`, `fa-calendar-day`, `fa-flag-checkered`, `fa-gem`,
+  `fa-calendar-week`, `fa-user`, `fa-clock`, `fa-ruler-combined`, `fa-receipt`,
+  `fa-puzzle-piece`, `fa-chart-gantt`
+- Toasts with automatic icon (`fa-circle-check` / `fa-triangle-exclamation`), spinner
+  `fa-spinner fa-spin` on loading buttons, `fa-inbox` empty state
+- **Canvas**: the Epic/Feature glyphs on the bars and the overrun warning use the
+  "Font Awesome 6 Free" font loaded via `document.fonts.load` (`FA_CANVAS`, clean
+  fallback if the font isn't available)
 
-**2. Gerarchie figlie estese (menu ＋)**
+**2. Extended child hierarchies (＋ menu)**
 
-Feature e User Story ora possono annidarsi sotto se stesse:
+Feature and User Story can now nest under themselves:
 - Epic → Feature
 - Feature → **Feature**, User Story
 - User Story → **User Story**, Task
-- Task/Bug/Epic non si annidano mai sotto se stessi.
-Il menu ＋ mostra tutte le opzioni disponibili con le icone tipo colorate.
+- Task/Bug/Epic never nest under themselves.
+The ＋ menu shows all available options with colored type icons.
 
-**3. Marker target ridisegnato ("gem")**
+**3. Redesigned target marker ("gem")**
 
-Il vecchio rombo piatto è ora una **gemma sfaccettata**: silhouette con curve
-quadratiche, gradiente verticale chiaro→scuro nel colore della barra, contorno netto,
-linee di sfaccettatura, highlight speculare e glow morbido (più intenso in hover).
-Scala con lo zoom verticale; area di aggancio del drag aumentata (8→10px).
+The old flat diamond is now a **faceted gem**: silhouette with quadratic curves, a
+vertical light→dark gradient in the bar's color, crisp outline, facet lines, specular
+highlight and a soft glow (more intense on hover). Scales with vertical zoom; drag hit
+area increased (8→10px).
 
 **Technical Changes:**
-- `resources/index.html` — link FA 6.5.1, tutte le icone markup
+- `resources/index.html` — FA 6.5.1 link, all icon markup
 - `resources/js/app.js` — `typeIconHtml()`, `FA_CANVAS`/`loadCanvasIconFont()`,
-  `drawTargetMarker()` (+ `hexToRgb`/`mixColor`), `CHILD_TYPES` esteso, toast con icona,
-  emoji rimossi da tutti i messaggi
-- `resources/styles/main.css` — `.wi-*` colori tipo, `.tt-ic`, `.toast-ic`, tb-btn flex
+  `drawTargetMarker()` (+ `hexToRgb`/`mixColor`), extended `CHILD_TYPES`, toast with
+  icon, emoji removed from all messages
+- `resources/styles/main.css` — `.wi-*` type colors, `.tt-ic`, `.toast-ic`, tb-btn flex
 
-**Benefits:** 🎨 look flat coerente con DevOps Time; 🌳 gerarchie reali ADO (Feature/US
-annidate); 💎 marker target riconoscibile e gradevole a ogni zoom.
+**Benefits:** 🎨 flat look consistent with DevOps Time; 🌳 real ADO hierarchies (nested
+Feature/US); 💎 target marker recognizable and pleasant at every zoom level.
 
-**Testing:** verificare icone flat in toolbar/sidebar/tooltip/modali; hover su una US →
-＋ → menu con "Nuovo User Story figlio" e "Nuovo Task figlio"; barra con target → gemma
-sfaccettata con glow su hover.
+**Testing:** check flat icons in toolbar/sidebar/tooltip/modals; hover a US → ＋ → menu
+with "New child User Story" and "New child Task"; a bar with a target → faceted gem with
+glow on hover.
 
 ---
 
-## v1.4.0 (Luglio 2026)
-**FEATURE - Rinomina inline del titolo dalla sidebar (spec TODO 4)**
+## v1.4.0 (July 2026)
+**FEATURE - Inline title rename from the sidebar (TODO 4 spec)**
 
-In hover su una riga della sidebar compare l'icona ✏️: al click il titolo diventa un input
-inline. **Invio o blur** confermano, **Esc** annulla.
+Hovering a sidebar row shows the ✏️ icon: clicking it turns the title into an inline
+input. **Enter or blur** confirms, **Esc** cancels.
 
 **Implementation:**
-- `startInlineRename()` in app.js: input sovrapposto al titolo, aggiornamento ottimistico
-  con rollback su errore di scrittura.
+- `startInlineRename()` in app.js: input overlaid on the title, optimistic update with
+  rollback on write error.
 - `ado.patchTitle()`: PATCH `System.Title` via json-patch.
-- Se il nodo rinominato è un'Epic, la selezione Epic e il dropdown vengono risincronizzati.
+- If the renamed node is an Epic, the Epic selection and dropdown are resynced.
 
 **Technical Changes:**
-- `resources/js/app.js` — `startInlineRename()`, icona ✏️ in `buildLabels()`
+- `resources/js/app.js` — `startInlineRename()`, ✏️ icon in `buildLabels()`
 - `resources/js/ado.js` — `patchTitle()`
 - `resources/styles/main.css` — `.lbl-rename-input`, `.lbl-actions`
 
-**Benefits:** ✅ rinomina in 2 click senza aprire il browser; 🔒 ADO resta la fonte di verità.
+**Benefits:** ✅ rename in 2 clicks without opening the browser; 🔒 ADO stays the source
+of truth.
 
-**Testing:** hover su una riga → ✏️ → modifica → Invio → toast di conferma; verificare il
-nuovo titolo su ADO. Con PAT read-only: toast di errore + titolo ripristinato.
+**Testing:** hover a row → ✏️ → edit → Enter → confirmation toast; verify the new title
+on ADO. With a read-only PAT: error toast + title restored.
 
 ---
 
-## v1.3.0 (Luglio 2026)
-**FEATURE - Doppio click su timeline vuota crea una barra minima (spec TODO 3)**
+## v1.3.0 (July 2026)
+**FEATURE - Double-click on an empty timeline creates a minimal bar (TODO 3 spec)**
 
-Se una User Story non ha Start/Finish (nessuna barra disegnata), doppio click in un punto
-vuoto della timeline sulla sua riga crea: **Start = giorno cliccato**, **Finish/Target =
-giorno cliccato + 3 giorni**, con PATCH immediato su ADO (stessa logica di `commitBarDrag`).
+If a User Story has no Start/Finish (no bar drawn), double-clicking an empty point on the
+timeline on its row creates: **Start = clicked day**, **Finish/Target = clicked day + 3
+days**, with an immediate PATCH to ADO (same logic as `commitBarDrag`).
 
 **Implementation:**
-- `setupTimelineQuickCreate()` in app.js: hit-test della riga da Y, guardia "solo US senza
-  barra", aggiornamento ottimistico + rollback su errore.
+- `setupTimelineQuickCreate()` in app.js: row hit-test from Y, guard "only US with no
+  bar", optimistic update + rollback on error.
 
 **Technical Changes:**
-- `resources/js/app.js` — `setupTimelineQuickCreate()` (listener `dblclick` su canvas #ui)
+- `resources/js/app.js` — `setupTimelineQuickCreate()` (`dblclick` listener on the #ui
+  canvas)
 
-**Benefits:** ⚡ pianificazione immediata delle US appena create; nessuna barra "fantasma"
-per righe che una barra ce l'hanno già.
+**Benefits:** ⚡ immediate planning of newly created US; no "ghost" bar for rows that
+already have one.
 
-**Testing:** US senza date → doppio click sulla timeline → barra di 3 giorni + toast;
-verificare le date su ADO.
+**Testing:** US with no dates → double-click on the timeline → 3-day bar + toast; verify
+the dates on ADO.
 
 ---
 
-## v1.2.0 (Luglio 2026)
-**FEATURE - Drag verticale delle User Story per riassegnare il parent (spec TODO 2)**
+## v1.2.0 (July 2026)
+**FEATURE - Vertical drag of User Stories to reassign the parent (TODO 2 spec)**
 
-Trascinando verticalmente una riga User Story nella sidebar la si può spostare sotto un
-altro Feature/Epic: al rilascio l'app aggiorna la gerarchia su ADO.
+Dragging a User Story row vertically in the sidebar lets you move it under another
+Feature/Epic: on release the app updates the hierarchy on ADO.
 
 **Implementation:**
-- Drag con soglia di 5px (il click resta collapse/expand), ghost flottante col nome della
-  US, evidenziazione del **genitore effettivo** di destinazione (bordo blu) o del target
-  non valido (bordo rosso). Drop senza genitore valido = operazione annullata.
-- Target validi: riga Feature/Epic (diventa il parent) o riga US (stesso parent di quella
-  US). Drop sullo stesso parent attuale o su se stessa/discendente = invalido.
-- **`System.Parent` è read-only su ADO**: la riassegnazione passa dalle relations —
-  `ado.setParent()` fa GET `$expand=relations`, rimuove la relazione
-  `System.LinkTypes.Hierarchy-Reverse` esistente (per indice) e ne aggiunge una nuova.
+- Drag with a 5px threshold (a click stays collapse/expand), floating ghost with the US
+  name, highlighting the **actual** destination parent (blue border) or an invalid
+  target (red border). Dropping without a valid parent = operation canceled.
+- Valid targets: a Feature/Epic row (becomes the parent) or a US row (same parent as that
+  US). Dropping on the current parent or on itself/a descendant = invalid.
+- **`System.Parent` is read-only on ADO**: reassignment goes through relations —
+  `ado.setParent()` does a GET with `$expand=relations`, removes the existing
+  `System.LinkTypes.Hierarchy-Reverse` relation (by index) and adds a new one.
 
 **Technical Changes:**
 - `resources/js/app.js` — `beginRowDrag()`, `dropParentFor()`, `commitReparent()`
 - `resources/js/ado.js` — `setParent()`
-- `resources/styles/main.css` — `.drag-ghost`, `.drop-target`, `.drop-invalid`, `.drag-source`
+- `resources/styles/main.css` — `.drag-ghost`, `.drop-target`, `.drop-invalid`,
+  `.drag-source`
 
-**Benefits:** 🔀 ristrutturazione della gerarchia direttamente dal Gantt; 🎯 feedback visivo
-chiaro su dove finirà la US; 🔒 scrittura solo su drop valido.
+**Benefits:** 🔀 hierarchy restructuring directly from the Gantt chart; 🎯 clear visual
+feedback on where the US will end up; 🔒 write only on a valid drop.
 
-**Testing:** trascinare una US sotto un altro Feature → evidenziazione blu → rilascio →
-toast + gerarchia aggiornata su ADO (refresh 🔄 per conferma). Drop su riga invalida
-(stesso parent, se stessa) → bordo rosso, nessuna scrittura.
+**Testing:** drag a US under another Feature → blue highlight → release → toast +
+hierarchy updated on ADO (🔄 refresh to confirm). Drop on an invalid row (same parent,
+itself) → red border, no write.
 
 ---
 
-## v1.1.0 (Luglio 2026)
-**FEATURE - Creazione rapida di work item dalla sidebar (spec TODO 1)**
+## v1.1.0 (July 2026)
+**FEATURE - Quick work item creation from the sidebar (TODO 1 spec)**
 
-In hover su una riga della sidebar compare l'icona ＋: apre un menu con il tipo figlio
-coerente con la gerarchia ADO (Epic → Feature, Feature → User Story, User Story → Task),
-poi una modale con Titolo, Descrizione, Start (default oggi), End (vuoto), Target (default
-fine sprint corrente dal calendario SPRINTS), Effort.
+Hovering a sidebar row shows the ＋ icon: opens a menu with the child type consistent
+with the ADO hierarchy (Epic → Feature, Feature → User Story, User Story → Task), then a
+modal with Title, Description, Start (default today), End (empty), Target (default end
+of the current sprint from the SPRINTS calendar), Effort.
 
 **Implementation:**
-- POST `/{project}/_apis/wit/workitems/${Type}?api-version=7.1` con
-  `application/json-patch+json` e parent via relazione `System.LinkTypes.Hierarchy-Reverse`
-  (basta nel body di creazione: nessun secondo PATCH necessario).
-- **Effort sul campo corretto per tipo** (spec §3.5): Task → `OriginalEstimate`; altri tipi
-  → `Custom.Effortestimate` con **retry automatico** su `Microsoft.VSTS.Scheduling.Effort`
-  se il processo ADO non ha il campo custom.
-- Il nodo creato viene normalizzato dalla risposta POST (`ado.parseWorkItem`) e fuso nel
-  modello locale: ADO resta la fonte di verità (spec TODO 5), nessun refetch completo.
+- POST `/{project}/_apis/wit/workitems/${Type}?api-version=7.1` with
+  `application/json-patch+json` and parent via the `System.LinkTypes.Hierarchy-Reverse`
+  relation (fits in the creation body: no second PATCH needed).
+- **Effort on the correct field per type** (spec §3.5): Task → `OriginalEstimate`; other
+  types → `Custom.Effortestimate` with **automatic retry** on
+  `Microsoft.VSTS.Scheduling.Effort` if the ADO process doesn't have the custom field.
+- The created node is normalized from the POST response (`ado.parseWorkItem`) and merged
+  into the local model: ADO stays the source of truth (TODO 5 spec), no full refetch.
 
 **Technical Changes:**
-- `resources/js/ado.js` — `createWorkItem()`, `parseWorkItem()` esposto
+- `resources/js/ado.js` — `createWorkItem()`, `parseWorkItem()` exposed
 - `resources/js/app.js` — `showTypeMenu()`, `openCreateModal()`, `submitCreateModal()`,
-  icone hover in `buildLabels()`
-- `resources/index.html` — modale `#createModal`
+  hover icons in `buildLabels()`
+- `resources/index.html` — `#createModal` modal
 - `resources/styles/main.css` — `.lbl-actions`, `.type-menu`, form styles
 
-**Benefits:** ➕ creazione di Feature/US/Task senza lasciare il Gantt; 📅 default intelligenti
-(oggi + fine sprint corrente); 🧮 il Task appena creato entra subito nel rollup effort.
+**Benefits:** ➕ create Feature/US/Task without leaving the Gantt chart; 📅 smart
+defaults (today + end of current sprint); 🧮 the newly created Task immediately enters
+the effort rollup.
 
-**Testing:** hover su Epic → ＋ → "Nuovo Feature figlio" → compila → Crea → toast con il
-nuovo #ID, riga visibile nell'albero, work item verificabile su ADO col parent corretto.
+**Testing:** hover an Epic → ＋ → "New child Feature" → fill in → Create → toast with
+the new #ID, row visible in the tree, work item verifiable on ADO with the correct
+parent.
 
 ---
 
-## v1.0.1 (Luglio 2026)
-**BUG FIX - Icona applicativa con sfondo bianco**
+## v1.0.1 (July 2026)
+**BUG FIX - Application icon with white background**
 
-**Issue:** l'icona appariva con lo sfondo bianco su macOS (Dock/Finder) e dentro l'app.
+**Issue:** the icon appeared with a white background on macOS (Dock/Finder) and inside
+the app.
 
-**Root Cause:** i PNG erano stati rasterizzati dall'SVG con `qlmanage` (QuickLook), che
-non preserva il canale alfa: gli angoli arrotondati diventavano bianchi opachi.
+**Root Cause:** the PNGs had been rasterized from the SVG with `qlmanage` (QuickLook),
+which doesn't preserve the alpha channel: the rounded corners became opaque white.
 
-**Implementation:** rasterizzazione rifatta con **sharp** (libvips) → PNG RGBA con
-trasparenza reale a tutte le dimensioni (16→256) + ICO Windows rigenerato. Nuovo script
-riutilizzabile `scripts/render-icons.js` (`node scripts/render-icons.js` dopo ogni modifica
-all'SVG).
+**Implementation:** rasterization redone with **sharp** (libvips) → RGBA PNGs with real
+transparency at all sizes (16→256) + regenerated Windows ICO. New reusable script
+`scripts/render-icons.js` (`node scripts/render-icons.js` after every SVG change).
 
 **Technical Changes:**
-- `scripts/render-icons.js` (nuovo) — pipeline SVG → PNG RGBA → ICO
-- `resources/icons/*` — tutti i PNG e l'ICO rigenerati (colortype 6 = RGBA verificato)
-- `package.json` — devDependency `sharp`
+- `scripts/render-icons.js` (new) — SVG → RGBA PNG → ICO pipeline
+- `resources/icons/*` — all PNGs and the ICO regenerated (colortype 6 = RGBA verified)
+- `package.json` — `sharp` devDependency
 
-**Benefits:** ✅ niente più angoli bianchi su Dock, Finder, toolbar in-app e taskbar Windows.
+**Benefits:** ✅ no more white corners in the Dock, Finder, in-app toolbar and Windows
+taskbar.
 
 ---
 
-## v1.0.0 (Luglio 2026)
-**FEATURE - Porting completo da prototipo web a Neutralino.js**
+## v1.0.0 (July 2026)
+**FEATURE - Full port from web prototype to Neutralino.js**
 
-Prima release desktop di **Gantt AI**: porting del prototipo single-file `Gantt_V3.html`
-(HTML+CSS+JS vanilla servito via `python3 -m http.server`) ad applicazione desktop nativa
-Neutralino.js, secondo `NEUTRALINO-PORT-SPEC.md`.
+First desktop release of **Gantt AI**: porting the single-file `Gantt_V3.html` prototype
+(vanilla HTML+CSS+JS served via `python3 -m http.server`) to a native Neutralino.js
+desktop application, per `NEUTRALINO-PORT-SPEC.md`.
 
 **Implementation:**
 
-1. ✅ **Architettura modulare** — il monolite da ~2000 righe è stato scomposto in moduli:
-   - `resources/js/ado.js` — layer di accesso dati Azure DevOps (UNICO punto che conosce
-     `dev.azure.com` e i campi `System.*`/`Microsoft.VSTS.*` — future-proofing multi-provider, spec TODO 7)
-   - `resources/js/app.js` — core applicativo (albero, rollup, filtri, canvas, drag&drop)
-   - `resources/js/storage.js` — persistenza su file (sostituisce localStorage)
-   - `resources/js/logger.js` — sistema di logging portato da DevOps Time
+1. ✅ **Modular architecture** — the ~2000-line monolith was broken down into modules:
+   - `resources/js/ado.js` — Azure DevOps data access layer (the ONLY place that knows
+     about `dev.azure.com` and the `System.*`/`Microsoft.VSTS.*` fields —
+     future-proofing for multi-provider, TODO 7 spec)
+   - `resources/js/app.js` — application core (tree, rollup, filters, canvas, drag&drop)
+   - `resources/js/storage.js` — file-based persistence (replaces localStorage)
+   - `resources/js/logger.js` — logging system ported from DevOps Time
 
-2. ✅ **Persistenza Neutralino (spec §5)** — tre file in `<data>/Gantt AI/`:
-   - `settings.json` (preferenze UI: filtri, righe collassate, zoom, tema, campi custom, debugMode)
-   - `cache.json` (ultimo fetch riuscito: nodi + timestamp — file separato perché grande)
-   - `secret.json` (PAT offuscato XOR+base64 + data salvataggio — mai in chiaro, mai loggato)
+2. ✅ **Neutralino persistence (§5 spec)** — three files in `<data>/Gantt AI/`:
+   - `settings.json` (UI preferences: filters, collapsed rows, zoom, theme, custom
+     fields, debugMode)
+   - `cache.json` (last successful fetch: nodes + timestamp — separate file because it's
+     large)
+   - `secret.json` (PAT obfuscated with XOR+base64 + save date — never in plaintext,
+     never logged)
 
-3. ✅ **Caching intelligente da DevOps Time** — batch fetch con fallback bisect ricorsivo
-   (`AZURE_BULK_SMART_FETCHING.md`): un batch che fallisce con 404/400 viene diviso a metà e
-   ritentato, isolando gli item inaccessibili in O(log N) chiamate.
+3. ✅ **Smart caching from DevOps Time** — batch fetch with recursive bisect fallback
+   (`AZURE_BULK_SMART_FETCHING.md`): a batch that fails with 404/400 is split in half and
+   retried, isolating inaccessible items in O(log N) calls.
 
-4. ✅ **Logging + debug shortcut (pattern DevOps Time)** — `logger.always()` sempre attivo su
-   `<data>/Gantt AI/logs/app.log`; `logger.debug()` gated dal flag `debugMode`, attivabile a
-   runtime con **Ctrl+Shift+D** (persistito, indicatore DEBUG nella statusbar). F12/Ctrl+Shift+I
-   mostra l'hint DevTools. Scrub automatico di stringhe simili a token nei log.
+4. ✅ **Logging + debug shortcut (DevOps Time pattern)** — `logger.always()` always
+   active on `<data>/Gantt AI/logs/app.log`; `logger.debug()` gated behind the
+   `debugMode` flag, toggleable at runtime with **Ctrl+Shift+D** (persisted, DEBUG
+   indicator in the status bar). F12/Ctrl+Shift+I shows the DevTools hint. Automatic
+   scrubbing of token-like strings in the logs.
 
-5. ✅ **Miglioramenti rispetto al prototipo:**
-   - Tema chiaro/scuro **persistito** (spec §6.6)
-   - Sprint calendar **configurabile** via `settings.json` → chiave `sprints` (spec §4/TODO)
-   - Opzioni del filtro Sprint generate dinamicamente dal calendario (niente lista hardcoded)
-   - Link esterni aperti nel **browser di sistema** via `Neutralino.os.open`
-   - Flush dei salvataggi pendenti su `windowClose`
+5. ✅ **Improvements over the prototype:**
+   - Light/dark theme **persisted** (§6.6 spec)
+   - Sprint calendar **configurable** via `settings.json` → `sprints` key (§4/TODO spec)
+   - Sprint filter options generated dynamically from the calendar (no hardcoded list)
+   - External links opened in the **system browser** via `Neutralino.os.open`
+   - Flush of pending saves on `windowClose`
 
-6. ✅ **Branding Gantt AI (spec §7/TODO 6)** — nessuna stringa "Gantt V3" visibile; icona
-   applicativa dedicata (stile famiglia DevOps Time: rounded-rect gradiente, barre Gantt,
-   diamante target, spark AI) generata in SVG + PNG 16-256 + ICO Windows.
+6. ✅ **Gantt AI branding (§7/TODO 6 spec)** — no visible "Gantt V3" string; a
+   dedicated application icon (DevOps Time family style: rounded-rect gradient, Gantt
+   bars, target diamond, AI spark) generated as SVG + PNG 16-256 + Windows ICO.
 
-7. ✅ **Build & distribuzione (pattern DevOps Time)** — `build-package.sh` (macOS/Linux) e
-   `build-package.ps1` (Windows, con icona/metadati via rcedit): bump semantico della versione
-   propagato su tutti i file, rinomina binari user-friendly, ZIP versionato, cartella Latest.
+7. ✅ **Build & distribution (DevOps Time pattern)** — `build-package.sh` (macOS/Linux)
+   and `build-package.ps1` (Windows, with icon/metadata via rcedit): semantic version
+   bump propagated across all files, user-friendly binary renaming, versioned ZIP,
+   Latest folder.
 
-**Invarianti preservati dal prototipo (spec §11):**
-- Fetch WIQL in due fasi (mai org-wide con i Task — fix VS402337 / limite 20.000)
-- Normalizzazione date ADO con +12h prima del troncamento
-- Task mai renderizzati come righe; rollup effort/consuntivato a cascata (`computeTaskAgg`)
-  visibile anche su Epic/Feature
-- Filtri a cascata Project → Epic → State con distinzione universo/candidati
-- Drag&drop che scrive solo i campi cambiati, con rollback ottimistico su errore
-- PAT mai mostrato in chiaro dopo il salvataggio (placeholder puntinato + stato)
+**Invariants preserved from the prototype (§11 spec):**
+- Two-phase WIQL fetch (never org-wide with Tasks — VS402337 fix / 20,000 limit)
+- ADO date normalization with +12h before truncation
+- Tasks never rendered as rows; cascading effort/completed rollup (`computeTaskAgg`)
+  visible on Epic/Feature too
+- Cascading Project → Epic → State filters with universe/candidate distinction
+- Drag&drop that writes only changed fields, with optimistic rollback on error
+- PAT never shown in plaintext after saving (dotted placeholder + status)
 
 **Testing:**
-- `npx neu run` → l'app si avvia, tema/zoom/filtri persistono tra i riavvii
-- Configurare un PAT (⚙️) → fetch live, barre renderizzate, tooltip con rollup
-- Trascinare una barra con PAT read-only → toast di errore + rollback
-- Ctrl+Shift+D → indicatore DEBUG in statusbar + log su file
+- `npx neu run` → the app starts, theme/zoom/filters persist across restarts
+- Configure a PAT (⚙️) → live fetch, bars rendered, tooltip with rollup
+- Drag a bar with a read-only PAT → error toast + rollback
+- Ctrl+Shift+D → DEBUG indicator in the status bar + log to file

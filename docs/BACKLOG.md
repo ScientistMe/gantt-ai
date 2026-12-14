@@ -1,1553 +1,1648 @@
-# Gantt AI — Backlog (da NEUTRALINO-PORT-SPEC §8)
+# Gantt AI — Backlog (from NEUTRALINO-PORT-SPEC §8)
 
-> Stato al 2026-07-17: TODO 1–6 **completati**. Resta aperto solo il TODO 7 (multi-provider),
-> esplicitamente rimandato dalla spec.
+*Italian version: [docs/it/BACKLOG.md](it/BACKLOG.md). Each entry keeps the original request
+followed by what was done; the requests are rendered here in English.*
 
-## TODO 1 — Creazione rapida di nuovi work item dalla sidebar
-- ✅ FATTO in v1.1.0. Icona ＋ in hover, menu tipo coerente con la gerarchia, modale con
-  default intelligenti, POST con parent via `System.LinkTypes.Hierarchy-Reverse` nel body
-  di creazione (verificato: NON serve un secondo PATCH), retry automatico
+> Status as of 2026-07-17: TODO 1–6 **done**. Only TODO 7 (multi-provider) is still open,
+> explicitly deferred by the spec.
+
+## TODO 1 — Quick creation of new work items from the sidebar
+- ✅ DONE in v1.1.0. ＋ icon on hover, type menu consistent with the hierarchy, modal with
+  smart defaults, POST with the parent set via `System.LinkTypes.Hierarchy-Reverse` in the
+  creation body (verified: a second PATCH is NOT needed), automatic retry
   Custom.Effortestimate → Effort.
 
-## TODO 2 — Drag verticale delle User Story per riassegnare il parent
-- ✅ FATTO in v1.2.0. Drag con soglia 5px, ghost, evidenziazione genitore target
-  valido/invalido, annullamento su drop non valido. Nota implementativa: `System.Parent`
-  è read-only — si riassegna rimuovendo/aggiungendo la relation Hierarchy-Reverse
-  (`ado.setParent`).
+## TODO 2 — Vertical drag of User Stories to reassign the parent
+- ✅ DONE in v1.2.0. Drag with a 5px threshold, ghost, highlighting of the valid/invalid target
+  parent, cancel on an invalid drop. Implementation note: `System.Parent` is read-only — the
+  parent is reassigned by removing/adding the Hierarchy-Reverse relation (`ado.setParent`).
 
-## TODO 3 — Creazione rapida di una barra per righe senza date
-- ✅ FATTO in v1.3.0. Doppio click su timeline vuota → Start = giorno cliccato,
-  Finish/Target = +3 giorni, PATCH immediato con rollback su errore.
+## TODO 3 — Quick creation of a bar for rows without dates
+- ✅ DONE in v1.3.0. Double click on an empty timeline → Start = clicked day,
+  Finish/Target = +3 days, immediate PATCH with rollback on error.
 
-## TODO 4 — Rinomina inline del titolo dalla sidebar
-- ✅ FATTO in v1.4.0. Icona ✏️ in hover → input inline → Invio/blur conferma → PATCH
+## TODO 4 — Inline rename of the title from the sidebar
+- ✅ DONE in v1.4.0. ✏️ icon on hover → inline input → Enter/blur confirms → PATCH
   `System.Title`.
 
-## TODO 5 — Tutte le scritture passano dalle API ADO
-- ✅ RISPETTATO in tutte le feature 1–4: ogni scrittura è un POST/PATCH su ADO; la cache
-  locale viene solo sincronizzata dopo il successo (`storage.touchCache`).
+## TODO 5 — All writes go through the ADO APIs
+- ✅ RESPECTED in all features 1–4: every write is a POST/PATCH to ADO; the local cache is only
+  synchronised after success (`storage.touchCache`).
 
-## TODO 6 — Naming applicativo definitivo
-- ✅ FATTO in v1.0.0 (branding "Gantt AI" ovunque + icona dedicata; trasparenza fixata in v1.0.1).
+## TODO 6 — Final application name
+- ✅ DONE in v1.0.0 ("Gantt AI" branding everywhere + dedicated icon; transparency fixed in v1.0.1).
 
-## TODO 7 — Astrazione multi-provider — ✅ Architettura (v1.12.0) + 8 provider reali (v1.13.0)
-- ✅ Fase architettura (v1.12.0): `js/providers.js` (registry + contratto adapter),
-  `ado.js` come prima implementazione di riferimento (`id:'ado'`, ogni nodo marcato
-  `provider:'ado'`, auto-registrazione), scritture/letture instradate tramite
-  `providers.forNode(node)`, caricamento a loop su `providers.configured()`.
-- ✅ Otto provider reali implementati in v1.13.0: **Jira**, **Trello**, **GitLab** (i tre
-  richiesti) + **Linear**, **GitHub Issues**, **YouTrack**, **ClickUp**, **Shortcut** (i
-  cinque suggeriti). ⚠️ **Nessuno di questi otto è stato verificato dal vivo** (nessuna
-  credenziale reale disponibile per testarli, a differenza di ADO) — sono un punto di
-  partenza solido da rifinire con dati reali, non da considerare definitivi. Ogni file
-  adapter (`resources/js/{jira,trello,gitlab,linear,github,youtrack,clickup,shortcut}.js`)
-  documenta in testa le proprie scelte di mappatura e i punti più a rischio. Storage esteso
-  con configurazione extra per provider (URL istanza, email, API key — non tutti usano un
-  singolo bearer token come ADO); impostazioni con una card generica per provider generata
-  dai campi dichiarati dall'adapter; caricamento reso resiliente (`Promise.allSettled`) così
-  un provider non verificato che fallisce non blocca gli altri, ADO incluso. Dettagli in
+## TODO 7 — Multi-provider abstraction — ✅ Architecture (v1.12.0) + 8 real providers (v1.13.0)
+- ✅ Architecture phase (v1.12.0): `js/providers.js` (registry + adapter contract), `ado.js` as
+  the first reference implementation (`id:'ado'`, every node marked `provider:'ado'`,
+  self-registration), writes/reads routed through `providers.forNode(node)`, loading as a loop
+  over `providers.configured()`.
+- ✅ Eight real providers implemented in v1.13.0: **Jira**, **Trello**, **GitLab** (the three
+  requested) + **Linear**, **GitHub Issues**, **YouTrack**, **ClickUp**, **Shortcut** (the five
+  suggested). ⚠️ **None of these eight has been verified live** (no real credentials available
+  to test them, unlike ADO) — they are a solid starting point to refine with real data, not to
+  be considered final. Each adapter file
+  (`resources/js/{jira,trello,gitlab,linear,github,youtrack,clickup,shortcut}.js`) documents at
+  the top its own mapping choices and its riskiest points. Storage extended with extra
+  per-provider configuration (instance URL, email, API key — not all of them use a single bearer
+  token like ADO); settings with a generic card per provider generated from the fields declared
+  by the adapter; loading made resilient (`Promise.allSettled`) so that an unverified provider
+  that fails does not block the others, ADO included. Details in
   `.github/agents/gantt-ai-expert.agent.md` §36-38.
-- Prossimo passo naturale quando disponibili credenziali reali per uno di questi servizi:
-  verificarlo dal vivo (stesso standard usato per ADO in tutta questa app) e correggere le
-  assunzioni di mappatura specifiche di quell'istanza (nomi custom field, tipi di issue,
-  convenzioni di link — vedi i caveat nei singoli file). Restano inoltre da fare: UI
-  impostazioni realmente multi-provider simultanei nella stessa timeline (oggi funziona
-  strutturalmente ma non è stata provata con più provider configurati insieme), wizard di
-  primo avvio generalizzato oltre ADO, gestione campi custom per provider diverso da ADO.
-- **Sprint/iteration calendar (vincolo invariato da v1.6.0)**: ogni provider deve esporre
-  un calendario sprint **per progetto/board**, mai condiviso, normalizzato nella stessa
-  forma `iterationsByProject` (`Map<project, {name, path, start, finish}[]>`) già usata per
-  ADO. Rispettato da tutti gli 8 nuovi adapter — vuoto (nessuna euristica azzardata) per
-  Trello/ClickUp, che non hanno un concetto di sprint rilevabile in modo affidabile.
-- Altri candidati provider per il futuro, oltre agli otto già implementati: Asana, Monday,
-  Wrike, Smartsheet — API pubbliche disponibili ma un fit più debole sul concetto di sprint
-  per-progetto rispetto ai già-implementati.
+- Natural next step when real credentials for one of these services are available: verify it
+  live (same standard used for ADO throughout this app) and fix the mapping assumptions
+  specific to that instance (custom field names, issue types, link conventions — see the caveats
+  in the individual files). Still to do: settings UI truly for several simultaneous providers in
+  the same timeline (it works structurally today but has not been tried with several providers
+  configured together), a first-run wizard generalised beyond ADO, custom field handling for
+  providers other than ADO.
+- **Sprint/iteration calendar (constraint unchanged since v1.6.0)**: every provider must expose
+  a sprint calendar **per project/board**, never shared, normalised into the same
+  `iterationsByProject` shape (`Map<project, {name, path, start, finish}[]>`) already used for
+  ADO. Respected by all 8 new adapters — empty (no risky heuristics) for Trello/ClickUp, which
+  have no reliably detectable sprint concept.
+- Other provider candidates for the future, beyond the eight already implemented: Asana, Monday,
+  Wrike, Smartsheet — public APIs available but a weaker fit for the per-project sprint concept
+  than the ones already implemented.
 
-## TODO 8 Fixes — ✅ COMPLETATO in v1.9.0
-- ✅ Custom fields "non mostrati": indagine completa, pipeline dati confermata corretta
-  (276 campi verificati end-to-end con dati reali); causa più probabile un fallimento di
-  rete silenzioso — ora loggato sempre, con messaggio d'errore esplicito in UI e contatore
-  visibile "N campi disponibili".
-- ✅ Chiarito: non è mai esistito un meccanismo di live-update (il vecchio
-  `startGanttV3.sh` serviva solo a bypassare CORS/localStorage di `file://`). Aggiunto
-  polling in background ogni 5 minuti, silenzioso, con guardie anti-overlap e anti-drag.
-- ✅ Zoom reso proporzionale all'ampiezza reale dello scroll (non più un fattore fisso per
-  evento, che compoundava male su trackpad).
-- ✅ Tooltip si chiude su qualunque scroll/pan/zoom (canvas e sidebar).
-- ✅ Tooltip esplicativi con formula su tutte e 4 le chip statistiche in toolbar.
+## TODO 8 Fixes — ✅ DONE in v1.9.0
+- ✅ Custom fields "not shown": full investigation, data pipeline confirmed correct (276 fields
+  verified end to end with real data); most likely cause a silent network failure — now always
+  logged, with an explicit error message in the UI and a visible "N fields available" counter.
+- ✅ Clarified: a live-update mechanism never existed (the old `startGanttV3.sh` only served to
+  bypass the CORS/localStorage limits of `file://`). Added silent background polling every
+  5 minutes, with anti-overlap and anti-drag guards.
+- ✅ Zoom made proportional to the real scroll amount (no longer a fixed factor per event, which
+  compounded badly on trackpads).
+- ✅ The tooltip closes on any scroll/pan/zoom (canvas and sidebar).
+- ✅ Explanatory tooltips with the formula on all 4 statistics chips in the toolbar.
 
-## TODO 9 Sviluppo — ✅ COMPLETATO in v1.10.0
+## TODO 9 Development — ✅ DONE in v1.10.0
 
-- ✅ Preferenze già su file JSON caricato all'avvio (`settings.json`/`cache.json`, pattern
-  DevOps Time, presente da v1.0.0). Aggiunto: wizard a schermo intero mostrato AL POSTO del
-  Gantt quando non c'è nessun PAT configurato, con 3 passi guidati (cos'è un PAT, come
-  crearlo con link diretto alla pagina token ADO, dove incollarlo) e "Salta per ora" per chi
-  vuole configurarlo più tardi dalle impostazioni.
+- ✅ Preferences already in a JSON file loaded at startup (`settings.json`/`cache.json`, DevOps
+  Time pattern, present since v1.0.0). Added: a full-screen wizard shown INSTEAD of the Gantt
+  when no PAT is configured, with 3 guided steps (what a PAT is, how to create one with a direct
+  link to the ADO token page, where to paste it) and "Skip for now" for those who want to
+  configure it later from the settings.
 
-- ✅ Multilingua per l'intera applicazione: Italiano, English, Français, Español, 中文,
-  日本語, Русский, العربية. Nuovo modulo `js/i18n.js` (dizionario + `data-i18n` +
-  `i18n.t()`), switch di lingua a runtime senza riavvio, rilevamento automatico dalla
-  lingua di sistema al primo avvio, RTL per l'arabo su tutta l'interfaccia TRANNE la
-  timeline del Gantt (che resta sempre left-to-right, essendo cronologica).
+- ✅ Multilingual support for the whole application: Italiano, English, Français, Español,
+  中文, 日本語, Русский, العربية. New `js/i18n.js` module (dictionary + `data-i18n` +
+  `i18n.t()`), language switch at runtime without restart, automatic detection from the system
+  language on first launch, RTL for Arabic across the whole interface EXCEPT the Gantt timeline
+  (which always stays left-to-right, being chronological).
 
-- ✅ Impostazioni divise in 3 tab: **Generale** (lingua + tema, prima tab mostrata),
-  **Provider & PAT** (flusso PAT ADO esistente), **Campi Custom** (lista esistente,
-  spostata). Storage del PAT generalizzato a mappa per provider
-  (`secret.json` → `{providers:{ado:{...}}}`) con migrazione automatica dal formato
-  precedente — pronto per un futuro PAT Jira/Trello/GitLab (TODO 7) senza altri cambi di
-  schema; solo `ado` è funzionalmente collegato oggi.
+- ✅ Settings split into 3 tabs: **General** (language + theme, first tab shown),
+  **Providers & PAT** (existing ADO PAT flow), **Custom fields** (existing list, moved). PAT
+  storage generalised to a per-provider map (`secret.json` → `{providers:{ado:{...}}}`) with
+  automatic migration from the previous format — ready for a future Jira/Trello/GitLab PAT
+  (TODO 7) without further schema changes; only `ado` is functionally wired today.
 
-## TODO 10 Bugfix — ✅ COMPLETATO in v1.11.0
+## TODO 10 Bug fixes — ✅ DONE in v1.11.0
 
-- ✅ Chiusura finestra lenta (soprattutto Windows): portato lo stesso pattern già usato in
-  DevOps Time — al click sulla X la finestra si nasconde subito
-  (`Neutralino.window.hide()`, fire-and-forget), poi in background si salva lo stato e
-  l'app termina davvero, con un timer di sicurezza che forza la chiusura se anche questo
-  si dovesse incastrare.
+- ✅ Slow window closing (especially on Windows): ported the same pattern already used in DevOps
+  Time — on clicking the X the window hides immediately (`Neutralino.window.hide()`,
+  fire-and-forget), then the state is saved in the background and the app really exits, with a
+  safety timer that forces the exit if this too should get stuck.
 
-- ✅ Campi custom "checkbox visibili ma senza testo" — causa trovata (non era la pipeline
-  dati, già verificata corretta in TODO 8.1): la regola CSS `.modal input{width:100%}`
-  si applicava per errore anche alle checkbox della lista campi custom (l'unica lista di
-  checkbox annidata dentro un `.modal`), forzandole a occupare tutta la riga e schiacciando
-  l'etichetta del nome a larghezza zero. Corretto escludendo le checkbox dalla regola.
+- ✅ Custom fields "checkboxes visible but without text" — cause found (it was not the data
+  pipeline, already verified correct in TODO 8.1): the CSS rule `.modal input{width:100%}` was
+  mistakenly applied to the checkboxes of the custom field list too (the only checkbox list
+  nested inside a `.modal`), forcing them to take the whole row and squeezing the name label to
+  zero width. Fixed by excluding checkboxes from the rule.
 
-- ✅ Refresh mirato dopo ogni scrittura (drag/rinomina/riassegnazione/creazione rapida
-  barra): l'app ora ri-legge subito da ADO solo il singolo work item interessato, invece
-  di aspettare il prossimo ciclo di polling. Il polling di sfondo resta come rete di
-  sicurezza per i cambi fatti da altri direttamente su ADO, con intervallo ridotto da 5 a
-  2 minuti. Niente websocket/webhook: richiederebbe un endpoint pubblico raggiungibile da
-  ADO, infrastruttura sproporzionata per un'app desktop mono-utente.
+- ✅ Targeted refresh after every write (drag/rename/reassignment/quick bar creation): the app
+  now immediately re-reads from ADO only the single work item involved, instead of waiting for
+  the next polling cycle. Background polling stays as a safety net for changes made by others
+  directly in ADO, with the interval reduced from 5 to 2 minutes. No websockets/webhooks: they
+  would need a public endpoint reachable from ADO, infrastructure out of proportion for a
+  single-user desktop app.
 
 
-## TODO 11 Bugfix e sviluppi — ✅ COMPLETATA in v1.14.0/v1.15.0, resta solo il sito vetrina
+## TODO 11 Bug fixes and developments — ✅ DONE in v1.14.0/v1.15.0, only the showcase website remains
 
-- ✅ Campi custom aggiunti nelle impostazioni ora appaiono anche nella modale di creazione
-  di un nuovo work item (prima erano configurati solo per il tooltip).
-- ✅ Titolo finestra: era rimasto "Azure DevOps Live Gantt" da prima del supporto
-  multi-provider, ora è solo "Gantt AI" su tutte le piattaforme.
-- ✅ Corretto: gli sprint del progetto precedente non restano più visibili sullo sfondo
-  del Gantt quando si passa a un progetto senza iterazioni proprie.
-- ✅ Zoom orizzontale più veloce tenendo premuto anche Shift (Ctrl+Shift+scroll).
-- ✅ Bottone Help in toolbar con guida completa a 12 sezioni, in tutte e 8 le lingue. Da
-  v1.15.0 con **screenshot reali** dell'app (non più solo icone) — lo screen capture in
-  questo ambiente funziona (serviva solo il permesso macOS, poi confermato disponibile).
-- ✅ Tour guidato al primo avvio, 6 passi con effetto spotlight, mostrato una sola volta
-  (stato salvato in `settings.json`), in JavaScript puro senza librerie esterne.
-- ✅ Donazioni PayPal (v1.15.0): bottone cuore in toolbar, modale con importi preselezionati
-  (1/2/5/10/20/50€) via link PayPal.Me (`paypal.me/upper81`), mostrata automaticamente una
-  sola volta al secondo avvio.
-- ✅ **Sistema di live-update** (v1.17.0): l'app controlla da sola se c'è una versione più
-  recente (all'avvio, in background, e su richiesta da Impostazioni), mostra le note di
-  rilascio localizzate, scarica l'aggiornamento e lo installa tramite un programma di supporto
-  separato che aspetta la chiusura dell'app, sostituisce i file e la riapre — senza toccare
-  impostazioni/cache/token salvati. L'indirizzo da cui controllare è configurabile in
-  Impostazioni (vuoto/disattivato finché non si decide dove ospitare gli aggiornamenti — nel
-  frattempo si può testare con un webserver locale, vedi `docs/live-update-test-server/`).
-  Verificato dal vivo un ciclo completo (vecchia versione → rileva aggiornamento → scarica →
-  sostituisce i file → si riavvia aggiornata, dati intatti). Pattern documentato in modo
-  riutilizzabile anche per altre applicazioni in `docs/LIVE_UPDATE_PATTERN.md`, per tua
-  esplicita richiesta. Dettagli tecnici in `.github/agents/gantt-ai-expert.agent.md` §48.
-  Struttura multilingua per le note di rilascio (richiesta separatamente, inizialmente
-  persa e poi recuperata): `docs/release-notes/<lingua>/`, una cartella per ciascuna delle 8
-  lingue dell'app, con **un file per ogni versione rilasciata** (`v1.17.0.md`, `v1.16.0.md`,
-  ...) — non un unico file che cresce, proprio per far sì che la modale di aggiornamento
-  mostri solo le novità della release offerta e per poter in futuro navigare/consultare le
-  versioni passate una per una. File generale `docs/RELEASE_NOTES.md` (italiano, storico
-  completo in un solo file) resta separato e invariato. Popolata anche con il pregresso: tutte
-  le 24 versioni storiche tradotte in inglese, francese, spagnolo, russo, cinese, giapponese e
-  arabo (192 file in totale). Va aggiornata ad ogni futura release con un nuovo file per
-  lingua (non succede da sola) — vedi la sezione "Multilingual release notes" in
+- ✅ Custom fields added in the settings now also appear in the modal for creating a new work
+  item (before, they were configured only for the tooltip).
+- ✅ Window title: it had stayed "Azure DevOps Live Gantt" from before multi-provider support,
+  now it is just "Gantt AI" on all platforms.
+- ✅ Fixed: the previous project's sprints no longer stay visible in the Gantt background when
+  switching to a project without its own iterations.
+- ✅ Faster horizontal zoom when Shift is held too (Ctrl+Shift+scroll).
+- ✅ Help button in the toolbar with a complete 12-section guide, in all 8 languages. Since
+  v1.15.0 with **real screenshots** of the app (no longer just icons) — screen capture works in
+  this environment (it only needed the macOS permission, then confirmed available).
+- ✅ Guided tour on first launch, 6 steps with a spotlight effect, shown only once (state saved
+  in `settings.json`), in plain JavaScript without external libraries.
+- ✅ PayPal donations (v1.15.0): heart button in the toolbar, modal with preset amounts
+  (1/2/5/10/20/50€) via a PayPal.Me link (`paypal.me/upper81`), shown automatically only once at
+  the second launch.
+- ✅ **Live-update system** (v1.17.0): the app checks on its own whether a newer version exists
+  (at startup, in the background, and on demand from Settings), shows the localised release
+  notes, downloads the update and installs it through a separate helper program that waits for
+  the app to close, replaces the files and reopens it — without touching saved
+  settings/cache/tokens. The address to check is configurable in Settings (empty/disabled until
+  it is decided where to host the updates — meanwhile it can be tested with a local web server,
+  see `docs/live-update-test-server/`). A full cycle was verified live (old version → detects
+  update → downloads → replaces the files → restarts updated, data intact). The pattern is
+  documented in a reusable way for other applications too in `docs/LIVE_UPDATE_PATTERN.md`, as
+  explicitly requested. Technical details in `.github/agents/gantt-ai-expert.agent.md` §48.
+  Multilingual structure for the release notes (requested separately, initially lost and then
+  recovered): `docs/release-notes/<language>/`, one folder for each of the app's 8 languages,
+  with **one file per released version** (`v1.17.0.md`, `v1.16.0.md`, ...) — not a single
+  growing file, precisely so that the update modal shows only what is new in the offered release
+  and so that past versions can be browsed one by one in the future. The general file
+  `docs/RELEASE_NOTES.md` (Italian, the full history in a single file) stays separate and
+  unchanged. Also populated with the history: all 24 historical versions translated into
+  English, French, Spanish, Russian, Chinese, Japanese and Arabic (192 files in total). It must
+  be updated at every future release with a new file per language (it does not happen on its
+  own) — see the "Multilingual release notes" section in
   `.github/agents/gantt-ai-expert.agent.md`.
-- ✅ **Sito vetrina** (sviluppato in locale, su tua indicazione esplicita di non aspettare
-  l'hosting): cartella `website/` a sé stante — HTML/CSS/JS puro, nessuna build, multilingua
-  nelle stesse 8 lingue dell'app (incluso arabo RTL, verificato dal vivo), sezioni hero /
-  funzionalità / galleria screenshot (reali, riusati dalla guida in-app) / come funziona /
-  download / footer, effetti di reveal allo scroll in stile Apple, meta tag SEO + dati
-  strutturati + robots.txt + sitemap.xml, **nessuna menzione delle donazioni**, messaggio
-  "gratuito per sempre" in evidenza. I bottoni di download mostrano "disponibile a breve"
-  finché non è deciso l'hosting reale — vedi `website/README.md` per la checklist da fare
-  prima del deploy vero (dominio reale al posto del placeholder, link di download reali).
-  Provato dal vivo in browser reale (Chrome), non solo letto come codice. Dettagli in
+- ✅ **Showcase website** (developed locally, as explicitly instructed not to wait for the
+  hosting): a standalone `website/` folder — plain HTML/CSS/JS, no build, multilingual in the
+  same 8 languages as the app (Arabic RTL included, verified live), hero / features / screenshot
+  gallery (real, reused from the in-app guide) / how it works / download / footer sections,
+  Apple-style reveal-on-scroll effects, SEO meta tags + structured data + robots.txt +
+  sitemap.xml, **no mention of donations**, a prominent "free forever" message. The download
+  buttons show "available soon" until the real hosting is decided — see `website/README.md` for
+  the checklist to complete before the real deploy (real domain instead of the placeholder, real
+  download links). Tried live in a real browser (Chrome), not just read as code. Details in
   `.github/agents/gantt-ai-expert.agent.md` §49.
 
-## TODO 12 Bugfix — ✅ COMPLETATO in v1.14.0
+## TODO 12 Bug fixes — ✅ DONE in v1.14.0
 
-- ✅ Organizzazione e progetto Azure DevOps non sono più hardcoded: due nuovi campi nelle
-  impostazioni (e nel wizard di primo avvio, che prima mostrava "contoso" come se fosse
-  fisso). Retrocompatibile — un'installazione esistente senza questi campi configurati
-  continua a funzionare esattamente come prima.
-- ✅ Chiarito: le preferenze sono già salvate su file JSON reali su disco
-  (`settings.json`/`cache.json`/`secret.json`, nella cartella dati dell'app) fin dalla
-  primissima versione — non usano lo storage del browser. Verificato di nuovo leggendo i
-  file reali per essere sicuri che non ci fosse un percorso dimenticato.
-- ✅ Più istanze dello stesso provider (es. un Jira aziendale e un Jira di un cliente su
-  server diversi): bottone "+" nelle impostazioni per aggiungere istanze aggiuntive, ognuna
-  con la propria configurazione e il proprio token, che sopravvivono al riavvio
-  dell'applicazione. Non implementato per Azure DevOps (ha una UI dedicata pensata per
-  una singola organizzazione). Dettagli in `.github/agents/gantt-ai-expert.agent.md` §43.
+- ✅ Azure DevOps organisation and project are no longer hardcoded: two new fields in the
+  settings (and in the first-run wizard, which previously showed "contoso" as if it were fixed).
+  Backward compatible — an existing installation without these fields configured keeps working
+  exactly as before.
+- ✅ Clarified: preferences have been saved to real JSON files on disk
+  (`settings.json`/`cache.json`/`secret.json`, in the app's data folder) since the very first
+  version — they do not use browser storage. Verified again by reading the real files to make
+  sure there was no forgotten path.
+- ✅ Several instances of the same provider (e.g. a company Jira and a customer's Jira on
+  different servers): a "+" button in the settings to add extra instances, each with its own
+  configuration and token, which survive an application restart. Not implemented for Azure
+  DevOps (it has a dedicated UI designed for a single organisation). Details in
+  `.github/agents/gantt-ai-expert.agent.md` §43.
 
 
-  ## TODO 13
-  - Voglio aggiungere funzionalità di export del gantt. Mi piacerebbe poter far esportare lo snapshot così com'è in jpg/png graficamente così da portarlo in overview o aggiugnerlo velocemente a ppt.
-. L'altra modalità di export può essere creare un excel che riproduca in alto il calendario, e sotto le barre con le varie attività del gant visibile in quel momento, anche i colori etc.. diciamo tutto quello che si vede nel gantt ma in excel, utile per portarlo a presentazioni con pmdove si può anceh fare qualche modifica
-  ✅ COMPLETATO (v1.16.0) — bottone "Esporta" in toolbar con 3 opzioni: PNG e JPG (snapshot
-  completo — barra laterale con id/titoli/gerarchia + barre colorate, tutte le righe filtrate
-  correnti, intervallo di date attualmente visibile a schermo) ed Excel (.xls SpreadsheetML,
-  apribile nativamente in Excel senza librerie esterne: calendario in alto, una riga per
-  attività sotto con le celle colorate esattamente come nel Gantt, weekend/oggi evidenziati,
-  completamente modificabile). Verificato dal vivo sui 12.452 work item reali dell'org ADO.
-  Dettagli in `.github/agents/gantt-ai-expert.agent.md` §47.
+## TODO 13
+- Request: add Gantt export features. Export the snapshot exactly as it looks as a JPG/PNG
+  image, to put it quickly into an overview or a PowerPoint. The other export mode can create an
+  Excel file that reproduces the calendar at the top and, below it, the bars of the activities
+  visible in the Gantt at that moment, colours included — everything you see in the Gantt but in
+  Excel, useful to bring to presentations with PMs, where it can also be edited a little.
+
+  ✅ DONE (v1.16.0) — "Export" button in the toolbar with 3 options: PNG and JPG (complete
+  snapshot — sidebar with ids/titles/hierarchy + coloured bars, all the currently filtered rows,
+  the date range currently visible on screen) and Excel (.xls SpreadsheetML, opens natively in
+  Excel without external libraries: calendar at the top, one row per activity below with the
+  cells coloured exactly as in the Gantt, weekends/today highlighted, fully editable). Verified
+  live on the 12,452 real work items of the ADO org. Details in
+  `.github/agents/gantt-ai-expert.agent.md` §47.
 
 ## TODO 13.1
-Ho notato che l'export in jpg e png non produce nulla, o perlomeno non ho feedbck se i lfile è stato generato o meno. Quindi sicuramente devi dare un feedback all'utente altermine della generazione e dire anche in quale percorso il file è stato salvato, vorrei anche che chiedessi come pulsanti opzione della modale di feedback, apri percorso file, apri file.
-Stessa cosa per il file excel, non l'ho visto generato e non ho feedback quindi vale lo stesso di scorso di sopra.
+Request: the JPG and PNG export produces nothing, or at least gives no feedback on whether the
+file was generated. The user must get feedback at the end of the generation, including the path
+where the file was saved, with "open file location" and "open file" as option buttons in the
+feedback modal. Same for the Excel file: it did not appear to be generated and there was no
+feedback.
 
-Bug su sito, ho visto che nei caroselli mancano alcuni screenshot, devi generarli, sembrfa che le immagini in alcuni casi non siano esistenti
-Riguardo gli screenshot ti chiedo di fare una piccola modifica alle immagini, vedo che si leggono riferimenti ad un progetto aziendale, nella fattispecie il nome del cliente, riusciresti a cambiare il nome in PROJECT dove appare [omesso]?
-Inoltre ti avevo chiesto di creare dei video ma non vedo nulla nel sito a riguardo
-Voglio che aggiungi una sezione relativa alle release notes, e che andremo ad usare proprio i file di release notes che stai creando in ogni lingua
+Website bug: some screenshots are missing from the carousels; they need to be generated, as some
+images seem not to exist. In the screenshots, references to a company project can be read, in
+particular the customer's name: change the name to PROJECT where [omitted] appears. Videos had
+also been requested, but there is nothing about them on the site. Add a release notes section
+that uses the release notes files being created in each language.
 
-  ✅ COMPLETATO (parte export, v1.17.1) — causa trovata dal vivo: `Neutralino.os.showSaveDialog()`
-  non apre MAI una vera finestra in questo ambiente (la promise si risolve dopo ~1,5s con un
-  percorso vuoto, senza che compaia nulla sullo schermo) — stesso comportamento riscontrato sul
-  tuo Mac, non un limite del solo ambiente di sviluppo. Rimossa la dipendenza dal dialog nativo:
-  ora l'export salva automaticamente in `~/Downloads/Gantt AI Exports/` (nome file con data e
-  orario al secondo, per non sovrascrivere export multipli nello stesso giorno) e mostra una
-  modale con il percorso completo e due pulsanti, "Apri file" e "Apri cartella" (verificato dal
-  vivo: "Apri file" apre davvero Numbers.app sul file .xls generato). Vale sia per PNG/JPG che
-  per Excel. Dettagli in `.github/agents/gantt-ai-expert.agent.md` §47.
-  Ti chiedo di fare una modifiche un po a tutte le voci del gantt visibile, per evitare di creare problemi con l'azienda. Quindi ogni NEWADD: voce dal gant cambiala generando dei testi realistici e verosimili per un progetto, così rendiamo gli screenshot molto più generici
+  ✅ DONE (export part, v1.17.1) — cause found live: `Neutralino.os.showSaveDialog()` NEVER
+  opens a real window in this environment (the promise resolves after ~1.5s with an empty path,
+  without anything appearing on screen) — the same behaviour was found on the user's Mac, not a
+  limit of the development environment only. Removed the dependency on the native dialog: the
+  export now saves automatically to `~/Downloads/Gantt AI Exports/` (file name with date and
+  time to the second, so that several exports on the same day are not overwritten) and shows a
+  modal with the full path and two buttons, "Open file" and "Open folder" (verified live: "Open
+  file" really opens Numbers.app on the generated .xls file). Applies to both PNG/JPG and Excel.
+  Details in `.github/agents/gantt-ai-expert.agent.md` §47.
 
-  ✅ COMPLETATO (screenshot sito + anonimizzazione) — due problemi distinti trovati e corretti:
-  1) le card della galleria con screenshot molto "a striscia" (toolbar, stats) venivano
-  schiacciate a pochi pixel di altezza dal layout a larghezza fissa, sembrando "mancanti" pur
-  essendo i file presenti — corretto con una cornice ad altezza fissa (`.shot-frame`) uguale
-  per tutte le card. 2) tutti e 7 gli screenshot (guida in-app + sito, sono gli stessi file)
-  sono stati ricatturati da zero contro dati completamente fittizi generati al volo (non solo
-  nome cliente→"PROJECT": ogni titolo di Epic/Feature/User Story/Task e ogni nome progetto è stato
-  sostituito con testo generico ma verosimile, mantenendo prefissi tecnici come [BE]/[FE]/[MS]
-  per coerenza di stile) — inclusa la scoperta di un altro riferimento sensibile non segnalato
-  esplicitamente (un nome di banca cliente reale visibile nel testo della modale di creazione),
-  ora anch'esso genericizzato. Aggiunto anche `gantt.png` alla galleria del sito (prima
-  presente come file ma non referenziato in nessuna sezione). Dettagli tecnici, incluso il
-  cambio di strumento per il ritaglio preciso (Python/Pillow al posto di `sips --cropOffset`,
-  rivelatosi inaffidabile), in `.github/agents/gantt-ai-expert.agent.md` §46/§49.
-  ✅ COMPLETATO (GIF demo nell'hero del sito) — installato `ffmpeg` via Homebrew su tua
-  esplicita richiesta. Primo approccio (zoom "Ken Burns" applicato in post-produzione a uno
-  screenshot statico) è stato respinto esplicitamente: volevi una vera registrazione video
-  della demo, non un'animazione sintetica. Rifatto da zero: build del pacchetto reale →
-  registrazione vera dello schermo con `screencapture -V` durante un'interazione reale
-  dell'app (pan/zoom del Gantt con dati anonimizzati) → estrazione frame con uno script
-  Swift/AVFoundation (necessario perché ffmpeg non riesce a decodificare oltre i primi
-  secondi l'output di `screencapture -V`, problema di timestamp del codec, non risolvibile
-  nemmeno con `avconvert`) → ritaglio dei frame sulla sola finestra dell'app (Python/Pillow)
-  → GIF ottimizzata con palette dedicata (`palettegen`/`paletteuse`). Risultato:
-  `website/assets/demo/demo-hero.gif` (800×413, ~270 KB, 9s), ora nell'hero del sito al posto
-  dello screenshot statico. Verificato dal vivo confrontando più frame della registrazione
-  sorgente. Dettagli in `.github/agents/gantt-ai-expert.agent.md` §49.
-  Hai poi segnalato che nella GIF la sezione centrale del Gantt restava vuota (si vedeva solo
-  la sidebar animarsi) — bug corretto: il pan/zoom panava su un intervallo di date senza
-  barre reali, non ancorato ai dati veri. Fix: trovato dal vivo (probe temporaneo) l'intervallo
-  di date effettivamente denso di barre per l'epic usata nella demo, e il pan ora è ancorato a
-  una DATA reale (non più a un offset px fisso) così resta corretto anche mentre lo zoom
-  cambia. Hai poi chiesto lo stesso trattamento (vera registrazione, non screenshot statico)
-  per tutti e 7 gli screenshot della gallery in basso, uno per funzionalità.
-  ✅ COMPLETATO (GIF per tutta la gallery del sito: overview/sidebar/gantt/create/settings/
-  toolbar/stats) — una singola registrazione continua (~30s) con un harness che pilota in
-  sequenza le interazioni reali per ognuna delle 6 funzionalità (oltre a "overview" che riusa
-  la clip della hero): espandi/collassa la gerarchia in sidebar, pan/zoom sulle barre colorate,
-  apertura della modale di creazione con testo digitato carattere per carattere, apertura delle
-  impostazioni con cambio tab, apertura dei filtri in toolbar, count-up delle statistiche.
-  Ogni segmento viene poi ritagliato dalla stessa registrazione (nessuna registrazione
-  separata per funzionalità) con un crop dedicato per inquadrare solo la parte rilevante.
-  Trovata e corretta anche una fuga di dati reali durante la costruzione del segmento
-  impostazioni: il tab "Provider & PAT" mostrava il nome reale dell'organizzazione Azure
-  DevOps (stessa categoria del problema nome cliente già corretto sugli screenshot statici)
-  — ora sovrascritto con un placeholder prima della registrazione; il tab "Campi Custom" (che
-  mostra nomi di campo reali dell'org, non genericizzabili in modo economico) è stato escluso
-  dalla registrazione. Incontrato anche un problema ambientale non ovvio: lo schermo del Mac
-  si è bloccato per inattività a metà di alcuni tentativi di registrazione, mettendo in pausa
-  silenziosamente il rendering dell'app (nessun errore, nessun log) — diagnosticato e
-  documentato per il futuro. Dettagli completi in
+  Follow-up request: change all the entries of the visible Gantt a little, to avoid creating
+  problems with the company. Every entry in the Gantt should be replaced with realistic,
+  plausible texts for a project, so that the screenshots become much more generic.
+
+  ✅ DONE (website screenshots + anonymisation) — two distinct problems found and fixed:
+  1) gallery cards with very "strip-like" screenshots (toolbar, stats) were squashed to a few
+  pixels of height by the fixed-width layout, looking "missing" even though the files were there
+  — fixed with a fixed-height frame (`.shot-frame`) identical for all cards. 2) all 7
+  screenshots (in-app guide + website, they are the same files) were captured again from scratch
+  against completely fictitious data generated on the fly (not just customer name → "PROJECT":
+  every Epic/Feature/User Story/Task title and every project name was replaced with generic but
+  plausible text, keeping technical prefixes such as [BE]/[FE]/[MS] for consistency of style) —
+  including the discovery of another sensitive reference not explicitly reported (the name of a
+  real customer bank visible in the text of the creation modal), now made generic as well. Also
+  added `gantt.png` to the website gallery (previously present as a file but not referenced in
+  any section). Technical details, including the change of tool for precise cropping
+  (Python/Pillow instead of `sips --cropOffset`, which proved unreliable), in
+  `.github/agents/gantt-ai-expert.agent.md` §46/§49.
+  ✅ DONE (demo GIF in the website hero) — `ffmpeg` installed via Homebrew on explicit request.
+  The first approach (a "Ken Burns" zoom applied in post-production to a static screenshot) was
+  explicitly rejected: a real video recording of the demo was wanted, not a synthetic
+  animation. Redone from scratch: build of the real package → real screen recording with
+  `screencapture -V` during a real interaction with the app (pan/zoom of the Gantt with
+  anonymised data) → frame extraction with a Swift/AVFoundation script (needed because ffmpeg
+  cannot decode the output of `screencapture -V` beyond the first few seconds, a codec timestamp
+  problem that cannot be solved with `avconvert` either) → cropping of the frames to the app
+  window only (Python/Pillow) → GIF optimised with a dedicated palette
+  (`palettegen`/`paletteuse`). Result: `website/assets/demo/demo-hero.gif` (800×413, ~270 KB,
+  9s), now in the website hero instead of the static screenshot. Verified live by comparing
+  several frames of the source recording. Details in `.github/agents/gantt-ai-expert.agent.md`
+  §49.
+  It was then reported that in the GIF the central section of the Gantt stayed empty (only the
+  sidebar could be seen animating) — bug fixed: the pan/zoom panned over a date range without
+  real bars, not anchored to the real data. Fix: the date range actually dense with bars for the
+  epic used in the demo was found live (temporary probe), and the pan is now anchored to a real
+  DATE (no longer to a fixed px offset) so it stays correct while the zoom changes. The same
+  treatment (real recording, not a static screenshot) was then requested for all 7 screenshots
+  of the gallery below, one per feature.
+  ✅ DONE (GIFs for the whole website gallery: overview/sidebar/gantt/create/settings/
+  toolbar/stats) — a single continuous recording (~30s) with a harness that drives in sequence
+  the real interactions for each of the 6 features (besides "overview", which reuses the hero
+  clip): expand/collapse the hierarchy in the sidebar, pan/zoom over the coloured bars, opening
+  the creation modal with text typed character by character, opening the settings with a tab
+  change, opening the filters in the toolbar, count-up of the statistics. Each segment is then
+  cropped from the same recording (no separate recording per feature) with a dedicated crop to
+  frame only the relevant part. Also found and fixed a leak of real data while building the
+  settings segment: the "Providers & PAT" tab showed the real name of the Azure DevOps
+  organisation (same category as the customer name problem already fixed in the static
+  screenshots) — now overwritten with a placeholder before recording; the "Custom fields" tab
+  (which shows real field names of the org, which cannot be made generic cheaply) was excluded
+  from the recording. Also hit a non-obvious environmental problem: the Mac's screen locked for
+  inactivity in the middle of some recording attempts, silently pausing the app's rendering (no
+  error, no log) — diagnosed and documented for the future. Full details in
   `.github/agents/gantt-ai-expert.agent.md` §49.
-  ✅ COMPLETATO (sezione release notes nel sito) — nuova sezione "Novità" (link in nav),
-  mostra l'ultima versione (usa proprio i file `docs/release-notes/<lingua>/vX.Y.Z.md` appena
-  creati, copiati in `website/release-notes/` per il deploy standalone) con un bottone "Vedi
-  le versioni precedenti" che carica le altre 23 al bisogno. Piccolo parser Markdown→HTML
-  scritto da zero per il sito (`website/markdown.js`), autonomo dall'app. Un bug di stile
-  CSS trovato e corretto durante la verifica dal vivo: il bottone "vedi versioni precedenti"
-  è l'unico `<button>` vero del sito (gli altri sono link `<a>`) e senza un reset esplicito
-  manteneva lo sfondo nativo del browser sotto lo stile trasparente previsto, con l'effetto
-  di testo scuro poco leggibile su una pillola grigia. Dettagli in
-  `.github/agents/gantt-ai-expert.agent.md` §49.
+  ✅ DONE (release notes section on the website) — new "What's new" section (link in the nav),
+  shows the latest version (it uses exactly the `docs/release-notes/<language>/vX.Y.Z.md` files
+  just created, copied into `website/release-notes/` for the standalone deploy) with a "See
+  previous versions" button that loads the other 23 on demand. A small Markdown→HTML parser
+  written from scratch for the website (`website/markdown.js`), independent of the app. A CSS
+  style bug found and fixed during the live check: the "see previous versions" button is the
+  only real `<button>` on the site (the others are `<a>` links) and without an explicit reset it
+  kept the browser's native background under the intended transparent style, with the effect of
+  dark, hard-to-read text on a grey pill. Details in `.github/agents/gantt-ai-expert.agent.md`
+  §49.
 
- ## TODO 13.3
-Bugfix vedo cjhe quando parte l'app è sempre aperta la tendina di export
-L'export in immagini vedo che esporta solo il visibile, in realtà io voglio che esport itutto il calendario disponibile, diciamo che potrebbe prendere come riferimento dalla prima rttività censita su quel particolare filtro del gantt all'ultima visibile come ranbge temporale.
+## TODO 13.3
+Bug fix: when the app starts, the export dropdown is always open. The image export only exports
+what is visible, but it should export the whole available calendar — for example taking as the
+time range everything from the first activity recorded for that particular Gantt filter to the
+last visible one.
 
-Sviluppo: voglio che or ciiniziamo a conbcentrare sul deploy su fly.io, ti serve un account, posso crearlo, ok, ma dimmi cosati serve, perchè so che in esperienze precedenti abbiamo usato la CLI e ci siamo trovati bene, quindi tu dovresti mandarmi verso la login, mi loggo e ricevu il token della cli, ti torna?
-Così poi dovrai deployare il sito, le release ntes per le varie lingue, una cartella per i live updates e cos'ì ha anche l'indirizzo da aggiornare nelle impostazioni.
+Development: start focusing on the deploy to fly.io. An account can be created, but say what is
+needed — in previous experiences the CLI was used and worked well, so the flow would be: point
+to the login, log in and get the CLI token. Then deploy the website, the release notes for the
+various languages and a folder for the live updates, so that there is also an address to set in
+the settings.
 
-Altra cosa che non capisco: dici che i settings li hai messi in un settings.json ma io nel package distribuibile non lo vedo. Anche lanciando l'app non vedo che si genera autoamticamente, va fixata questa cosa se non c'è il file
+Another thing: the settings are said to be in a settings.json, but it cannot be seen in the
+distributable package. Even launching the app, it does not seem to be generated automatically;
+this must be fixed if the file is missing.
 
-  ✅ COMPLETATO (3 bugfix) — 1) tendina "Esporta" sempre aperta all'avvio: causa CSS pura,
-  `.export-dropdown-panel{display:flex}` sovrascriveva il `display:none` di base condiviso da
-  tutte le tendine, indipendentemente dallo stato JS — corretto rimuovendo `display` da quella
-  regola e aggiornando il toggle per aprire/chiudere con `'flex'`. 2) Export PNG/JPG limitato
-  al solo intervallo di date visibile a schermo (zoom/scroll correnti) invece di tutto il
-  calendario del filtro: ora calcola dal vivo la data più antica e più recente tra le barre
-  effettivamente visibili con i filtri correnti (stesse date di rollup usate per disegnare le
-  barre) e ridimensiona temporaneamente i canvas reali a quella larghezza intera (stessa
-  tecnica già usata per l'altezza), verificato dal vivo sui dati reali (range aprile→novembre
-  2026 anziché la sola finestra scrollata). La stessa correzione si applica anche all'export
-  Excel (anche lui era limitato al viewport, non solo l'immagine). 3) `settings.json` non
-  creato al primo avvio: causa reale, non un bug di lettura — il file viene scritto solo da
-  `setSetting()`, mai chiamata finché l'utente non tocca un filtro/zoom/tema; un'installazione
-  pulita senza nessuna interazione non generava mai il file. Corretto scrivendo subito lingua
-  e tema rilevati all'avvio (stessi valori già in uso, nessun cambio di comportamento) — il
-  file ora esiste sempre dopo il primo avvio, verificato dal vivo simulando un'installazione
-  pulita. Dettagli completi in `.github/agents/gantt-ai-expert.agent.md` §47/§7.
+  ✅ DONE (3 bug fixes) — 1) "Export" dropdown always open at startup: a pure CSS cause,
+  `.export-dropdown-panel{display:flex}` overrode the base `display:none` shared by all the
+  dropdowns, regardless of the JS state — fixed by removing `display` from that rule and
+  updating the toggle to open/close with `'flex'`. 2) PNG/JPG export limited to the date range
+  visible on screen only (current zoom/scroll) instead of the whole calendar of the filter: it
+  now computes live the earliest and latest date among the bars actually visible with the
+  current filters (the same rollup dates used to draw the bars) and temporarily resizes the real
+  canvases to that full width (same technique already used for the height), verified live on
+  the real data (April→November 2026 range instead of just the scrolled window). The same fix
+  also applies to the Excel export (it too was limited to the viewport, not just the image).
+  3) `settings.json` not created on first launch: a real cause, not a reading bug — the file is
+  written only by `setSetting()`, never called until the user touches a filter/zoom/theme; a
+  clean install without any interaction never generated the file. Fixed by writing the detected
+  language and theme right at startup (the same values already in use, no change in behaviour)
+  — the file now always exists after the first launch, verified live by simulating a clean
+  install. Full details in `.github/agents/gantt-ai-expert.agent.md` §47/§7.
 
-  ✅ COMPLETATO (deploy su fly.io) — buona notizia: eri già loggato su fly.io
-  (`daniele.ciattaglia@gmail.com`, CLI già installata) da un progetto precedente (AurumGuard),
-  quindi non è servito creare un account né rifare login. Sito pubblicato su
-  `https://gantt-ai.fly.dev` (Dockerfile con nginx + fly.toml, scala a zero quando inattivo).
-  Include: il sito completo con le release notes nelle 8 lingue, e una cartella `/updates/`
-  reale per gli aggiornamenti automatici (manifest.json + i pacchetti). Come mi hai fatto
-  notare, la build Neutralino produce già tutte le piattaforme (macOS/Windows/Linux) in un
-  unico output — quindi i 3 bottoni di download del sito puntano tutti allo stesso file (i 3
-  bottoni restano distinti solo per chiarezza testuale). Per gli aggiornamenti automatici in
-  background invece servono pacchetti MINIMI per piattaforma (solo i file da sovrascrivere,
-  non l'intero bundle) — creato un nuovo script (`scripts/make-update-packages.sh`) che li
-  genera automaticamente ad ogni release. L'indirizzo di controllo aggiornamenti nelle
-  Impostazioni è ora attivo di default (prima era vuoto/disattivato in attesa di un hosting
-  reale). Tutto questo ha comportato un bump di versione a v1.17.2 (comprende anche i 3
-  bugfix sopra, che erano stati ricompilati senza bump per errore — corretto). Verificato dal
-  vivo end-to-end: l'app contatta il manifest reale e conferma correttamente "Sei già
-  aggiornato". Dettagli completi in `.github/agents/gantt-ai-expert.agent.md` §49 e
-  `website/README.md` (checklist da seguire ad ogni futura release).
+  ✅ DONE (deploy to fly.io) — the fly.io CLI was already installed and authenticated from a
+  previous project, so there was no need to create an account or log in again. Website
+  published at `https://gantt-ai.fly.dev` (Dockerfile with nginx + fly.toml, scales to zero when
+  idle). It includes the complete website with the release notes in the 8 languages, and a real
+  `/updates/` folder for automatic updates (manifest.json + the packages). As pointed out, the
+  Neutralino build already produces all platforms (macOS/Windows/Linux) in a single output — so
+  the website's 3 download buttons all point to the same file (the 3 buttons stay distinct only
+  for textual clarity). For automatic background updates, on the other hand, MINIMAL packages
+  per platform are needed (only the files to overwrite, not the whole bundle) — created a new
+  script (`scripts/make-update-packages.sh`) that generates them automatically at every
+  release. The update check address in Settings is now active by default (before, it was
+  empty/disabled waiting for real hosting). All this meant a version bump to v1.17.2 (it also
+  includes the 3 bug fixes above, which had been rebuilt without a bump by mistake —
+  corrected). Verified live end to end: the app contacts the real manifest and correctly
+  confirms "You are up to date". Full details in `.github/agents/gantt-ai-expert.agent.md` §49
+  and `website/README.md` (checklist to follow at every future release).
 
 ## TODO 14
 
-- Voglio dare un senso al nome Gantt AI, il che dovrebbe supporre che ci sia l'utilizzo dell'IA. Intanto ti chiedo delle idee da sviluppare per sfruttare l'IA. Io ho pensato anche eventualemtne di aggiungere la possibilità di collegare il proprio account llm Anthropic o Github copilot, openai etc.. e  dare all'utente la capability dell'IA nell'applicativo, ma non so sincereamente cosa potremmo fargli fare. Ad esempio mi viene in mente che potremmo creare una funzione, "Test Plan", dove dando in pasto il numero di persone del team, ed i loro ruoli, l'ia con un prompt scritto per bene da noi, possa fare un check del piano e capire se il piano può funzionare oppure no. Non so, non ne sono sicuro, vorrei che qui facessi un'analisi e mmi dessi dei suggerimenti e/o alternative
+- Request: give a meaning to the name Gantt AI, which suggests that AI is used. First, ideas to
+  develop for using AI. One option is to add the possibility of connecting one's own LLM account
+  (Anthropic, GitHub Copilot, OpenAI, etc.) and give the user AI capabilities in the
+  application, though it is unclear what it should do. For example, a "Test Plan" function:
+  given the number of people in the team and their roles, the AI, with a carefully written
+  prompt, checks the plan and works out whether it can work or not. Not sure about it: analyse
+  and give suggestions and/or alternatives.
 
 
 ## TODO 15
-- Vorrei avere la contezza di chi usa l'applicazione, non tanto chi come persona, ma avere delle statistiche di utilizzo. Riusciamo a trovare il modo di tracciare in modo gratis con qualche strumento già esistente? Vorrei sapere le statistiche di chi visita il sito e poi quelle di chi scarica l'app e chi la sta usando.
+- Request: get a sense of who uses the application — not who as a person, but usage
+  statistics. Is there a free way to track this with some existing tool? Statistics are wanted
+  for website visitors, for those who download the app and for those who are using it.
 
-Nella guida in linea mancano alcuni passaggi fondamentali (così anche ocme nel sito), dove ad esempio vai a spiegare in che modo le barre del gantt si cfreano, deve esser sottolineato il fatto che i lgantt si crea automaticamente, anzi automagicamente, usando tutte le informazioni del backlog della piattaforma. Altra cosa che non si evince, è che se io ho diversi providers, avrò la visibilità di vari backlog nello stesso gantt (volendo, oppure grazie a filtri posso visualizzare solo quello che mi serve).
-Quindi sia il sito che la guida in linea vanno approfonditi, devono essere molto piu dettagliati, vanno aggiunte descrizioni features.
+The in-app guide is missing some fundamental steps (and so is the website), for example
+explaining how the Gantt bars are created: it must be stressed that the Gantt is created
+automatically, indeed automagically, using all the information in the platform's backlog.
+Another thing that does not come across is that with several providers, the various backlogs
+are visible in the same Gantt (if wanted; filters can show only what is needed). So both the
+website and the in-app guide need to go deeper, be much more detailed, and add feature
+descriptions.
 
-- Ad esempio feature legata al distinguere i dati che arrivano dai vari providers, probabilmente non lo hai ancora fatto, andrebbe implementata una diversa evidenziazione di colore? magari configurabile per config provider? ovviamente l'evidenxziazione non deve essere predominante, lo farei nello sfondo della sezione del gantt relativa a quel provider e con molta trasparenza, deve giusto dare l'evidenza dellea differenza.
+- For example, a feature to distinguish the data coming from the various providers, probably
+  not done yet: a different colour highlight? Perhaps configurable per provider configuration?
+  The highlight must obviously not be dominant: in the background of the Gantt section for that
+  provider, with a lot of transparency, just enough to show the difference.
 
-  ✅ COMPLETATO (v1.17.3 + v1.17.4) — 1) **Statistiche self-hosted**: deployata una seconda
-  app fly.io (`gantt-ai-analytics`, Umami open source, con un proprio piccolo database
-  Postgres su fly.io) — nessun servizio di terze parti, dati tuoi al 100%. Traccia le visite
-  al sito e i click sui 3 bottoni di download (evento distinto per piattaforma). Per "chi sta
-  usando l'app" ho aggiunto un ping anonimo ad ogni avvio (solo versione + sistema operativo,
-  nessun dato personale) — dichiarato chiaramente sia sul sito che in Impostazioni > Generale,
-  come discusso insieme prima di implementarlo. 2) **Guida e sito approfonditi**: sia la
-  guida in-app che il sito ora spiegano che il Gantt si genera in automatico — anzi,
-  automagicamente — dalla gerarchia e dalle date già presenti nel backlog, e che con più
-  provider collegati insieme i backlog compaiono uniti nella stessa timeline (o filtrabili
-  su uno solo). Tradotto in tutte e 8 le lingue. 3) **Evidenziazione colore per provider**:
-  quando più provider sono attivi insieme, ogni riga del Gantt riceve una sfumatura di
-  colore molto tenue e diversa per provider nello sfondo (non ho aggiunto una configurazione
-  UI per personalizzare i colori — mi è sembrato un dettaglio secondario rispetto alla
-  richiesta principale, fammi sapere se lo vuoi comunque). Verificato dal vivo con dati
-  multi-provider simulati, prima con opacità alzata per conferma inequivocabile poi con il
-  valore reale di produzione. Dettagli completi in
-  `.github/agents/gantt-ai-expert.agent.md` §50.
+  ✅ DONE (v1.17.3 + v1.17.4) — 1) **Self-hosted statistics**: deployed a second fly.io app
+  (`gantt-ai-analytics`, open-source Umami, with its own small Postgres database on fly.io) —
+  no third-party service, data 100% the maintainer's own. It tracks website visits and clicks
+  on the 3 download buttons (a distinct event per platform). For "who is using the app", an
+  anonymous ping at every launch was added (only version + operating system, no personal data)
+  — clearly stated both on the website and in Settings > General, as discussed before
+  implementing it. 2) **Guide and website expanded**: both the in-app guide and the website now
+  explain that the Gantt is generated automatically — indeed, automagically — from the
+  hierarchy and dates already in the backlog, and that with several providers connected
+  together the backlogs appear merged in the same timeline (or can be filtered to just one).
+  Translated into all 8 languages. 3) **Colour highlight per provider**: when several providers
+  are active together, each Gantt row gets a very faint, per-provider colour tint in the
+  background (no UI configuration was added to customise the colours — it seemed a secondary
+  detail compared to the main request, available on request). Verified live with simulated
+  multi-provider data, first with a raised opacity for unambiguous confirmation and then with
+  the real production value. Full details in `.github/agents/gantt-ai-expert.agent.md` §50.
 
 ## TODO 16
-Ho trovato un bug: quando clicco sul +  in una riga della sidebar, la modale di aggiunta del task, mostra il tasto aggiungi ad azure, anche se in realtà l'ho cliccato su un item di un altro provider. questo è un bug, anche perchè mi sembra che se clicco il pulsante lui prova ad aggiugere a azire realmente come se usa solo quelle api. Invece va gestito il multiprovider
+Bug: clicking the + on a sidebar row, the add-task modal shows the "add to Azure" button even
+when it was clicked on an item of another provider. This is a bug, also because clicking the
+button seems to really try adding to Azure, as if it only used those APIs. Multi-provider must
+be handled instead.
 
-  ✅ COMPLETATO (v1.17.5) — buona notizia sulla parte più preoccupante: la scrittura reale
-  usava già `providers.forNode()` per instradare al provider giusto (Jira/GitLab/ecc.), MAI
-  ad Azure DevOps per sbaglio — il bug era solo nell'etichetta del pulsante, hardcoded a
-  "Crea su Azure DevOps" a prescindere. Corretto rendendola dinamica sul provider reale del
-  parent, ed esteso lo stesso fix anche ai messaggi di conferma dopo creazione/rinomina/
-  modifica data (stesso problema, li dicevano tutti "Azure DevOps") e alla schermata di
-  caricamento iniziale. **Durante la verifica con i tuoi dati Trello reali ho trovato anche
-  un crash all'avvio** (non collegato al bug che avevi segnalato, ma scoperto grazie alla
-  stessa verifica multi-provider): gli id di Trello sono stringhe alfanumeriche, non numeri
-  come Azure DevOps — la logica colore delle barre presumeva id numerici e andava in crash.
-  Corretto anche quello. Dettagli in `.github/agents/gantt-ai-expert.agent.md` §51.
+  ✅ DONE (v1.17.5) — good news on the most worrying part: the real write already used
+  `providers.forNode()` to route to the right provider (Jira/GitLab/etc.), NEVER to Azure DevOps
+  by mistake — the bug was only in the button label, hardcoded to "Create in Azure DevOps"
+  regardless. Fixed by making it dynamic based on the parent's real provider, and extended the
+  same fix to the confirmation messages after creation/rename/date change (same problem, they
+  all said "Azure DevOps") and to the initial loading screen. **While verifying with real Trello
+  data, a crash at startup was also found** (not related to the reported bug, but discovered
+  thanks to the same multi-provider check): Trello ids are alphanumeric strings, not numbers
+  like Azure DevOps — the bar colour logic assumed numeric ids and crashed. Fixed as well.
+  Details in `.github/agents/gantt-ai-expert.agent.md` §51.
 
 
 ## TODO 17
-Un altro bug, creato un item su trello, veo la nuova riga dopo che ho fatto refresh, ma anche se ho impostato start e end date, non vedo la barra creata alla riga dell'attività. Invece vedo la barra aggiornata on top sulla voce geraricamente superiore, ma è nera e fa cagare.
+Another bug: after creating an item in Trello, the new row appears after a refresh, but even
+with start and end dates set, no bar is created on the activity's row. Instead, the bar of the
+item above it in the hierarchy is updated, but it is black and looks bad.
 
-  ✅ COMPLETATO (v1.17.6) — causa trovata dal vivo, sui tuoi dati Trello reali: creare un
-  nuovo work item non passava il progetto del genitore all'adapter (Azure DevOps non ne
-  risente, lo ricava dai propri dati; Trello invece ne ha bisogno). Il nuovo item finiva
-  senza progetto assegnato — questo lo escludeva dai filtri (niente barra sulla sua riga) e
-  mandava in crash il menu progetti al render successivo (da cui probabilmente la barra
-  "nera": lo stato del canvas restava quello di un errore a metà). Corretto passando sempre
-  il progetto del genitore al nuovo item, come già avviene per la gerarchia; irrobustito
-  anche il codice a valle perché un problema simile con un futuro provider non blocchi più
-  tutta l'app. Ho anche riparato in-place, senza perdite, il work item Trello che avevi già
-  creato con questo bug prima del fix. Verificato dal vivo — anche grazie a te che nel
-  frattempo stavi usando l'app, ho visto la creazione funzionare correttamente in tempo
-  reale. Dettagli in `.github/agents/gantt-ai-expert.agent.md` §51.
+  ✅ DONE (v1.17.6) — cause found live, on real Trello data: creating a new work item did not
+  pass the parent's project to the adapter (Azure DevOps is not affected, it derives it from its
+  own data; Trello needs it instead). The new item ended up without an assigned project — this
+  excluded it from the filters (no bar on its row) and crashed the projects menu at the next
+  render (probably the cause of the "black" bar: the canvas state stayed that of a half-finished
+  error). Fixed by always passing the parent's project to the new item, as already happens for
+  the hierarchy; the downstream code was also hardened so that a similar problem with a future
+  provider no longer blocks the whole app. The Trello work item already created with this bug
+  before the fix was also repaired in place, without losses. Verified live — the creation was
+  seen working correctly in real time while the app was in use. Details in
+  `.github/agents/gantt-ai-expert.agent.md` §51.
 
 
-## TODO 18 (segnalato in chat)
-Hai cliccato "Controlla ora" nell'app (ferma alla v1.17.5) subito dopo che il sito era già
-stato aggiornato alla v1.17.6, e il risultato è stato "sei già aggiornato" — sbagliato.
+## TODO 18 (reported in chat)
+"Check now" was clicked in the app (still at v1.17.5) right after the website had already been
+updated to v1.17.6, and the result was "you are up to date" — wrong.
 
-  ✅ COMPLETATO (v1.17.7) — causa: né il file delle informazioni sugli aggiornamenti né i
-  pacchetti stessi avevano un'indicazione esplicita di non essere cacheati, quindi una copia
-  vecchia poteva restare "buona" anche dopo una release reale. Corretto sia lato server (il
-  sito non cachea più questi file in nessun caso) sia lato app (ogni controllo forza sempre
-  una copia fresca). **Nel primo tentativo di fix ho introdotto una regressione**: il modo
-  in cui ho applicato la correzione lato server ha disattivato per errore l'autorizzazione
-  cross-origin necessaria proprio al controllo aggiornamenti — trovata e corretta subito,
-  verificato dal vivo con l'header giusto prima di considerarlo chiuso. Dettagli in
+  ✅ DONE (v1.17.7) — cause: neither the update information file nor the packages themselves
+  had an explicit indication not to be cached, so an old copy could stay "valid" even after a
+  real release. Fixed both on the server side (the website no longer caches these files in any
+  case) and on the app side (every check always forces a fresh copy). **The first fix attempt
+  introduced a regression**: the way the server-side fix was applied mistakenly disabled the
+  cross-origin authorisation needed precisely by the update check — found and fixed right away,
+  verified live with the right header before considering it closed. Details in
   `.github/agents/gantt-ai-expert.agent.md` §52.
 
-  ## TODO 19
-  Sto pensando al caso jira: i lprovider jira, dovrebbe avere la possibilità di configurare o il nome di un progetto per provider oppure una query, alrtimenti il rischio è che va a tirare giu una fetta troppo grande di dati, ti torna?
-  Lo aggiungiamo? così ogni proider può avere la propria query configurata oppure più queries quindi dovrebbe essere possibile anche aggiungere più di una query per ogni provider, possiamo gestire la cosa con dei + per aggiugner query nella config del provider. Questi campi comunque (progetto o queries) sono facoltativi, perchè se non voglio configurarli posso anche decidere di prendere tutto il jira.
+## TODO 19
+Thinking about Jira: the Jira provider should be able to configure either a project name per
+provider or a query, otherwise it risks pulling down too large a slice of data. Each provider
+could have its own configured query, or several queries — so it should be possible to add more
+than one query per provider, handled with "+" buttons to add queries in the provider
+configuration. These fields (project or queries) are optional anyway: without configuring them,
+the whole Jira can be fetched.
 
-  Altro bug che ho visto, ieri ho notato che quando confiugro un provider, il copia e incolla con shortcut da tastiera non funziona, sicuramente nei campi di PAT e Tokens, ma in realtà voglio che funzionino anche li, altrimenti ogni volta devo scrivere a mano e non va bene.
+Another bug: when configuring a provider, copy and paste with keyboard shortcuts does not work,
+certainly in the PAT and token fields — they must work there too, otherwise everything has to be
+typed by hand every time.
 
-  ✅ COMPLETATO (v1.17.8) — 1) **Copia-incolla**: causa trovata, non era un bug nel codice
-  dell'app ma un limite della piattaforma — Neutralino non crea un vero menu "Modifica"
-  nativo su macOS, e senza quel menu le scorciatoie di sistema per copia/taglia/incolla non
-  arrivano proprio alla finestra. Corretto gestendole direttamente via l'API clipboard di
-  Neutralino su tutti i campi di testo dell'app (non solo PAT/Token, per coprire lo stesso
-  problema ovunque potesse presentarsi). 2) **Query/progetto Jira**: aggiunto un campo
-  opzionale "Progetto o query JQL" nella configurazione del provider Jira, con un "+" per
-  aggiungerne più di uno — una chiave progetto semplice o JQL libero, uniti in OR se più di
-  uno. Lasciato vuoto, il comportamento resta esattamente quello di prima (scarica tutto). Non
-  ancora verificato dal vivo con un'istanza Jira reale (nessuna disponibile in questo
-  ambiente) — resta da testare quando avrai modo di configurarlo sul tuo PC. Dettagli in
+  ✅ DONE (v1.17.8) — 1) **Copy-paste**: cause found, it was not a bug in the app's code but a
+  platform limit — Neutralino does not create a real native "Edit" menu on macOS, and without
+  that menu the system shortcuts for copy/cut/paste never reach the window. Fixed by handling
+  them directly through Neutralino's clipboard API on all the app's text fields (not just
+  PAT/token, to cover the same problem wherever it could appear). 2) **Jira query/project**:
+  added an optional "Project or JQL query" field in the Jira provider configuration, with a "+"
+  to add more than one — a simple project key or free JQL, combined with OR if there is more
+  than one. Left empty, the behaviour stays exactly as before (fetches everything). Not yet
+  verified live with a real Jira instance (none available in this environment) — still to be
+  tested once it can be configured on the user's PC. Details in
   `.github/agents/gantt-ai-expert.agent.md` §53.
 
-  ## TODO 20
-  Voglio che si introduca la gestione multi tema. Voglio che utilizzi il sito www.designmd.co per tirare giù una serie di design system ed avere l'applicazione con almeno una decina di temi.
-  Inoltre ti chiedo una cosa: vedo che le barre del gantt si accendono quando ci passi sopra, e questo mi piace, però nell'accendersi vedo che appare un bagliore esterno alla barra e questo non mi paice molto, lo reputo un po old style, e vorrei invece che abbia il bordo che si accende, vedi tu qual'è il colore più corretto per far accendere il bordo.
-
+## TODO 20
+Request: introduce multi-theme support. Use the website www.designmd.co to pull down a set of
+design systems and give the application at least ten themes.
+Also: the Gantt bars light up on hover, which is nice, but when lighting up an outer glow
+appears around the bar, which looks a bit old-style; instead, the border should light up —
+choose the most appropriate colour for the lit border.
 
 ## TODO 21
-  Ti chiedo un update sul bordino acceso della barra,. Vedo che il colore che usi è sempre lo stesso ,secondo me deve riprendere il colore della barra ma deve essere piuù acceso. Quindi se la barra ad esempio è blue con opacità 30%, il bordino sarà dello stesso colore ma con opacità 90% in questo modo si vede il comntrasto, ti torna? 
+Request: an update on the lit bar border. The colour used is always the same; it should take the
+bar's colour, only brighter. So if the bar is, for example, blue with 30% opacity, the border
+will be the same colour with 90% opacity, so the contrast shows.
 
-  Altra cosa sto vedendo che i temi alcuni sembrano molto simili tra loro, vorrei che si veda un po la differenza tra uno e l'altro, quindi vedi se riesci a differenziarli un po. Ti faccio l'esempio di alcuni temi dark sembrano tutti iuguali, non è che per caso c'è un qualche css che fa override e non si vede la differenza tra un o el'altro?
+Also, some themes look very similar to each other; there should be a visible difference between
+one and the other, so try to differentiate them a bit. For example some dark themes all look the
+same — is there perhaps some CSS overriding them so that the difference does not show?
 
-  ✅ COMPLETATO (v1.17.8) — 1) **Bordino**: avevi ragione, il problema era proprio come lo
-  calcolavo — schiarivo il colore della barra verso il bianco, e su tonalità diverse questo
-  le fa convergere tutte verso un bianco-latte simile. Cambiato esattamente come proponevi:
-  stesso colore della barra, solo con opacità alzata al 90% invece che miscelato col bianco.
-  2) **Temi simili**: nessun bug di override CSS (verificato — ogni tema ha le sue variabili
-  isolate correttamente), il problema era di design: i temi scuri più fedeli ai brand
-  originali (Linear/Vercel/Supabase/Apple) usano sfondi quasi tutti neri neutri, che a colpo
-  d'occhio sembrano uguali. Dato a ciascuno una leggera tinta cromatica coerente con la
-  propria identità (Linear→indaco, Vercel→magenta, Supabase→verde smeraldo), lasciando Apple
-  come riferimento "nero puro"; stessa cosa sui temi chiari più simili tra loro. Dettagli in
+  ✅ DONE (v1.17.8) — 1) **Border**: the problem was exactly how it was computed — the bar
+  colour was lightened towards white, and on different hues this makes them all converge
+  towards a similar milky white. Changed exactly as proposed: same colour as the bar, only with
+  the opacity raised to 90% instead of mixed with white. 2) **Similar themes**: no CSS override
+  bug (verified — each theme has its own variables correctly isolated), the problem was one of
+  design: the dark themes most faithful to the original brands (Linear/Vercel/Supabase/Apple)
+  use almost all neutral black backgrounds, which look the same at a glance. Each was given a
+  light chromatic tint consistent with its own identity (Linear→indigo, Vercel→magenta,
+  Supabase→emerald green), leaving Apple as the "pure black" reference; the same on the most
+  similar light themes. Details in `.github/agents/gantt-ai-expert.agent.md` §53.
+
+## TODO 22
+Request: perhaps the best thing is to pull down and prepare both a dark and a light version for
+every theme, with a dropdown in the settings window to choose the theme and a dropdown to choose
+the dark or light version. So the double versions of each theme must be downloaded too. Then
+expand the number of available themes to at least 25, each dark and light.
+
+  ✅ DONE (v1.17.8) — Settings now has two separate dropdowns, "Theme" (design system) and
+  "Variant" (Dark/Light), instead of a single list with all the combinations. Downloaded another
+  15 real design systems from designmd.co (Swiss Minimalism, Aurora UI, Grunge 90s, Art Nouveau,
+  Flat Corporate, Steampunk, De Stijl, Cyber-Tribal, Rococo, Swiss Graphic, Retro-Futurism,
+  Neubrutalism, Liquid Glass, Neumorphism, Bossa Nova) to reach 25 families in total, and each
+  of the 25 (including the 10 from TODO 20) now has both the dark and the light version — 50
+  combinations in all plus the Default theme. The 🌙/☀️ quick button in the toolbar only changes
+  the variant, staying on the same family. Existing installations automatically migrate the
+  choice already made at the first launch after the update, without losing it. Details in
   `.github/agents/gantt-ai-expert.agent.md` §53.
 
-  ## TODO 22
-  Sai che forse la cosa migliore sia di tirar giu e predisporre per ogni tema sia la versione dark che versione ligh, quindi la cosa migliore potrebbe essere nella finestra di configurazione, è una tendina per scegliere il tema e una tendina per scegliere se versione dark o light. Quindi devi scaricare anche le versioni doppie di ogni tema. Poi v oglio che espandi il nuymero di temi disponibili almeno a 25.
-  E di ognuno dark e light.
+## TODO 23 (reported in chat)
+Request to verify that no reference to the original project/company (names omitted) remained
+anywhere in the code, not even in the HTML.
 
-  ✅ COMPLETATO (v1.17.8) — Impostazioni ora ha due tendine separate, "Tema" (design system)
-  e "Variante" (Scuro/Chiaro), invece di un'unica lista con tutte le combinazioni. Scaricati
-  altri 15 design system reali da designmd.co (Swiss Minimalism, Aurora UI, Grunge 90s, Art
-  Nouveau, Flat Corporate, Steampunk, De Stijl, Cyber-Tribal, Rococò, Swiss Grafico,
-  Retro-Futurism, Neubrutalism, Liquid Glass, Neumorphism, Bossa Nova) per arrivare a 25
-  famiglie totali, e ognuna delle 25 (comprese le 10 di TODO 20) ha ora sia la versione scura
-  che quella chiara — 50 combinazioni in tutto più il tema Predefinito. Il pulsante rapido
-  🌙/☀️ in toolbar cambia solo la variante restando sulla stessa famiglia. Le installazioni
-  esistenti migrano automaticamente la scelta già fatta al primo avvio dopo l'aggiornamento,
-  senza perderla. Dettagli in `.github/agents/gantt-ai-expert.agent.md` §53.
-
-## TODO 23 (segnalato in chat)
-Richiesta di verificare che non restasse nessun riferimento nel codice al progetto/azienda
-originale (nomi omessi), da nessuna parte, neanche nell'HTML.
-
-  ✅ COMPLETATO (v1.17.9) — scansione completa del repo, trovati riferimenti in 4 categorie:
-  1) fallback hardcoded nel codice spedito (`resources/js/ado.js`: org/progetto di default
-  quando non configurati), 2) due file legacy pre-porting mai rimossi (`Gantt_V3.html`,
-  `startGanttV3.sh`, il vecchio prototipo "Gantt V3"), 3) note di rilascio storiche
-  (v1.6.0/v1.8.0/v1.14.0) pubblicate anche sul sito live, che citavano nomi reali di
-  progetti/clienti per spiegare bug passati — incluso un nome non segnalato ma dello stesso
-  tipo, trovato durante la scansione: **[nome omesso]** (nome di una banca cliente), 4)
-  l'identità stessa dell'app (`applicationId`/copyright "[azienda omessa]"). Su tua conferma
-  esplicita, rimossi tutti e 4: genericizzati con nomi placeholder in stile Microsoft
-  (Contoso/Fabrikam) i riferimenti storici nella documentazione (52 file, 8 lingue), svuotato
-  il fallback org/progetto in `ado.js` (prima nascondeva silenziosamente il nome del cliente
-  originale come default), sanificati i due file legacy, cambiato `applicationId` in
-  `com.ganttai.app` e il copyright in "Gantt AI". **Nota importante**: la tua installazione
-  reale non aveva MAI configurato esplicitamente org/progetto ADO nelle Impostazioni — stava
-  funzionando solo grazie al fallback nascosto appena rimosso. Per non romperti l'app al
-  prossimo aggiornamento, ho scritto io stesso i tuoi valori reali come configurazione
-  esplicita nel tuo `secret.json` locale (non nel codice) prima di rilasciare — nessuna
-  azione richiesta da parte tua, l'app continuerà a funzionare come prima. Dettagli in
-  `.github/agents/gantt-ai-expert.agent.md` §42 (aggiornato) e §54.
-  
-
-  ## TODO 24
-
-  vorrei che aggiungessi nella tracciatura del contatore di visite umami, degli eventi distinti nel tracking app, per distinguere:
-  -  l'avvio dell'applicazione
-  -  il live update
-
-  e poi vorrei anche capire se possibile tracciare il cambio di template e l'aggiunta e configurazione di un provider, così da tracciare in modo anonimo ovviamente, quali sono i provider e temi configurati
-
-  ✅ COMPLETATO (v1.17.12) — generalizzato il ping esistente in un `trackAppEvent(name, data)`
-  riusabile, con quattro eventi distinti invece di un unico conteggio: `app-launch`
-  (invariato), `live-update-completed` (verificato al boot SUCCESSIVO all'aggiornamento,
-  confrontando la versione — unico modo per sapere se è davvero riuscito, dato che il
-  processo che scarica esce e passa il testimone a un updater separato),
-  `provider-configured` (solo il TIPO di provider, es. "jira"/"ado", mai il nome di
-  un'istanza clonata come "Cliente ACME"), `theme-changed` (famiglia+variante, su ogni
-  cambio esplicito). Nessun dato personale o identificativo, come già per il ping di avvio
-  esistente. Dettagli in `.github/agents/gantt-ai-expert.agent.md` §58.
+  ✅ DONE (v1.17.9) — full scan of the repo, references found in 4 categories: 1) hardcoded
+  fallbacks in the shipped code (`resources/js/ado.js`: default org/project when not
+  configured), 2) two pre-port legacy files never removed (`Gantt_V3.html`, `startGanttV3.sh`,
+  the old "Gantt V3" prototype), 3) historical release notes (v1.6.0/v1.8.0/v1.14.0), also
+  published on the live website, which mentioned real project/customer names to explain past
+  bugs — including one not reported but of the same type, found during the scan: **[name
+  omitted]** (the name of a customer bank), 4) the app's identity itself
+  (`applicationId`/copyright "[company omitted]"). On explicit confirmation, all 4 were removed:
+  the historical references in the documentation were made generic with Microsoft-style
+  placeholder names (Contoso/Fabrikam) (52 files, 8 languages), the org/project fallback in
+  `ado.js` was emptied (before, it silently hid the original customer's name as a default), the
+  two legacy files were sanitised, `applicationId` was changed to `com.ganttai.app` and the
+  copyright to "Gantt AI". **Important note**: the maintainer's real installation had NEVER
+  explicitly configured the ADO org/project in Settings — it was working only thanks to the
+  hidden fallback just removed. To avoid breaking the app at the next update, the real values
+  were written as explicit configuration in the local `secret.json` (not in the code) before
+  releasing — no action required, the app keeps working as before. Details in
+  `.github/agents/gantt-ai-expert.agent.md` §42 (updated) and §54.
 
 
-  ## TODO 25
+## TODO 24
 
-Dal punto di vista invece della visibilità sui motori di ricerca, vorrei che facess un check che hai scritto correttamente per i lsito tutti i tag che vengono riconosciuti dai motir di ricerca e che stia seguendo alla lettere i principi degi migliori esperti SEO e delle migliori Agenzie per apparire ai primi posti dei motori diricerca cercando parole chiave com Projevt Managemnt, Gentt, project, planning, e altre parole che tu puoi capire sai esattamente quali cercare.
+Request: in the Umami visit counter tracking, add distinct events in the app tracking to
+distinguish:
+- the application launch
+- the live update
 
-  ✅ COMPLETATO — verifica completa dei tag SEO del sito e correzioni. Trovati e sistemati:
-  1) **Title/description troppo lunghi** (84/226 caratteri — Google tronca oltre ~60/~160):
-  riscritti in tutte le 8 lingue (già gestite dinamicamente via JS, non solo in italiano)
-  con lunghezza corretta E parole chiave esplicite (project management/gestione progetti,
-  planning/pianificazione, Gantt, project/progetto) sia nel title/description che nel primo
-  H2 della pagina. 2) **`og:image`/`twitter:image` con URL relativo** — bug reale: molti
-  crawler social (Facebook, LinkedIn, Twitter) non risolvono correttamente URL relativi per
-  le immagini di anteprima, servono assoluti — corretto. 3) **Mancavano `hreflang`** per le 8
-  lingue supportate (il sito è multilingua ma senza indicarlo ai motori di ricerca) —
-  aggiunti, stessa URL per tutte le lingue dato che il cambio è lato client senza build.
-  4) Arricchito lo schema JSON-LD (`SoftwareApplication`) con campi mancanti (url, image,
-  publisher, keywords, versione, categoria specifica "Project Management Software").
-  5) Aggiunte `og:locale`/`og:locale:alternate` per le 8 lingue, dimensioni reali
-  dell'immagine anteprima (verificate, non inventate). 6) Aggiunto `lastmod` alla sitemap.
-  **Deliberatamente NON aggiunto** il tag `<meta name="keywords">`: è ignorato da Google dal
-  2009, i migliori esperti SEO oggi lo sconsigliano esplicitamente (a volte letto come
-  segnale di spam da altri motori) — l'ho segnalato per trasparenza invece di aggiungerlo
-  solo perché "sembra" pertinente. Deployato sul sito live, verificato con curl. Dettagli in
-  `.github/agents/gantt-ai-expert.agent.md` §55.
+and, if possible, also track the template change and the addition and configuration of a
+provider, so as to track — anonymously, of course — which providers and themes are configured.
+
+  ✅ DONE (v1.17.12) — the existing ping was generalised into a reusable
+  `trackAppEvent(name, data)`, with four distinct events instead of a single count:
+  `app-launch` (unchanged), `live-update-completed` (checked at the boot FOLLOWING the update,
+  by comparing the version — the only way to know whether it really succeeded, since the
+  downloading process exits and hands over to a separate updater), `provider-configured` (only
+  the provider TYPE, e.g. "jira"/"ado", never the name of a cloned instance such as "ACME
+  customer"), `theme-changed` (family+variant, on every explicit change). No personal or
+  identifying data, as already for the existing launch ping. Details in
+  `.github/agents/gantt-ai-expert.agent.md` §58.
+
+
+## TODO 25
+
+Request: for search engine visibility, check that all the tags recognised by search engines are
+written correctly for the website and that it follows to the letter the principles of the best
+SEO experts and agencies for ranking at the top of search engines for keywords such as Project
+Management, Gantt, project, planning, and other relevant keywords.
+
+  ✅ DONE — full check of the website's SEO tags, with fixes. Found and fixed:
+  1) **Title/description too long** (84/226 characters — Google truncates beyond ~60/~160):
+  rewritten in all 8 languages (already handled dynamically via JS, not only in Italian) with
+  the right length AND explicit keywords (project management, planning, Gantt, project) both in
+  the title/description and in the page's first H2. 2) **`og:image`/`twitter:image` with a
+  relative URL** — a real bug: many social crawlers (Facebook, LinkedIn, Twitter) do not resolve
+  relative URLs for preview images correctly, absolute ones are needed — fixed. 3) **`hreflang`
+  was missing** for the 8 supported languages (the site is multilingual but did not tell search
+  engines) — added, the same URL for all languages since the switch happens client-side without
+  a build. 4) Enriched the JSON-LD schema (`SoftwareApplication`) with missing fields (url,
+  image, publisher, keywords, version, the specific "Project Management Software" category).
+  5) Added `og:locale`/`og:locale:alternate` for the 8 languages, real dimensions of the preview
+  image (verified, not invented). 6) Added `lastmod` to the sitemap. **Deliberately NOT added**
+  the `<meta name="keywords">` tag: Google has ignored it since 2009, the best SEO experts today
+  explicitly advise against it (sometimes read as a spam signal by other engines) — reported for
+  transparency instead of adding it just because it "seems" relevant. Deployed on the live
+  website, verified with curl. Details in `.github/agents/gantt-ai-expert.agent.md` §55.
 
 
 
 
 ## TODO 26
-pèotenzialmente credo di aver trovato un altro bug: vedo che la tendina epics con i miei 4 progetti selezionati mi mostra 100 epics, che per carità può essere un caso che siano esattamente 100, ma la mia impressione è che ci sia un limit nella get che fai, quindi ti chiederei di verificare eventuali limits nelle query o chiamate api
+Possible bug: the Epics dropdown with 4 projects selected shows 100 epics. It could be a
+coincidence that there are exactly 100, but it looks like there is a limit in the GET, so check
+for any limits in the queries or API calls.
 
 
 ## TODO 27
-sull'implementazione Jira intendo la configurazione c'è una cosa in piu da sottolineare:
-vedo che mi fai specificare l'api key e la mail, ma questo è uno dei metodi di autenticazione, perchè ad esempio nel mio caso lato cliente ho una configurzione con il solo PAT di un'utenza tecnica per cui non ci è stata fornita neanche l'email perhcè non necessaria, quindi forse serve aggiungere uno switch per scegliere modalità di autenticazione, con utenza normale, email + api key, solo PAT. E ovviamente farle funzionare tutte
+On the Jira implementation, meaning its configuration, one more thing to point out: it asks for
+the API key and the email, but that is only one of the authentication methods. For example, on
+the customer side there is a configuration with only the PAT of a technical user, for which not
+even the email was provided because it is not needed. So a switch to choose the authentication
+mode is probably needed: normal user, email + API key, PAT only. And of course they must all
+work.
 
-Altra cosa che ho visto è che su windows parte subito l'applicativo con la finestra di devops aperta, non so se è un refuso magari di una mia impostazione, ma direi che non va bene se è in produzione così
+Another thing: on Windows the application starts with the DevOps window already open. It may be
+a leftover of a personal setting, but it is not acceptable if production behaves like that.
 
-  ✅ COMPLETATO parte 1 (v1.17.10) — **Autenticazione Jira**: avevi ragione, non era solo
-  "email opzionale" ma due schemi di autenticazione diversi — Jira Cloud usa Basic auth
-  (email+token), Jira Server/Data Center con solo PAT usa Bearer auth, e Basic auth con
-  username vuoto non è un sostituto valido. Aggiunta una tendina "Modalità di
-  autenticazione" (Cloud / Server-Data Center) nella configurazione del provider Jira: in
-  modalità Server il campo email si nasconde automaticamente e la richiesta usa l'header
-  Bearer corretto. Nessun impatto per chi usa già Cloud (resta il default). Non ancora
-  verificato dal vivo con un'istanza Jira Server reale (nessuna disponibile in questo
-  ambiente) — resta da testare quando riesci a configurarlo sul tuo PC.
-  **In sospeso parte 2 — bug Windows**: controllato tutto il codice, nessun punto che apra
-  automaticamente URL o finestre all'avvio — serve un dettaglio in più (screenshot, se è il
-  browser o una seconda finestra dell'app) per continuare l'indagine.
-  Dettagli in `.github/agents/gantt-ai-expert.agent.md` §56.
+  ✅ DONE part 1 (v1.17.10) — **Jira authentication**: it was not just "optional email" but two
+  different authentication schemes — Jira Cloud uses Basic auth (email+token), Jira Server/Data
+  Center with a PAT only uses Bearer auth, and Basic auth with an empty username is not a valid
+  substitute. Added an "Authentication mode" dropdown (Cloud / Server-Data Center) to the Jira
+  provider configuration: in Server mode the email field hides automatically and the request
+  uses the correct Bearer header. No impact for those already using Cloud (it stays the
+  default). Not yet verified live with a real Jira Server instance (none available in this
+  environment) — still to be tested once it can be configured on the user's PC.
+  **Part 2 pending — Windows bug**: all the code was checked, there is no place that
+  automatically opens URLs or windows at startup — one more detail is needed (a screenshot,
+  whether it is the browser or a second app window) to continue the investigation.
+  Details in `.github/agents/gantt-ai-expert.agent.md` §56.
 
-## TODO 28 (segnalato in chat)
-Testando il live update su Windows (probabilmente lo stesso PC del bug della finestra
-DevOps di TODO 27), il pulsante "Aggiorna ora" resta bloccato con lo spinner per oltre due
-minuti, senza errore visibile.
+## TODO 28 (reported in chat)
+Testing the live update on Windows (probably the same PC as the DevOps window bug in TODO 27),
+the "Update now" button stays stuck with the spinner for more than two minutes, with no visible
+error.
 
-  🔧 IN CORSO — causa più probabile: `performUpdate()` scarica lo zip di aggiornamento con
-  una `fetch()` senza timeout — se la connessione si blocca (pacchetti accettati ma nessun
-  dato in arrivo, scenario comune dietro certi proxy/firewall aziendali) lo spinner resta
-  bloccato all'infinito senza errore, perché il codice non lancia mai un'eccezione. Non
-  potendo riprodurlo qui (nessun ambiente Windows disponibile), per ora ho: 1) aggiunto un
-  timeout (90s per il download del pacchetto, 20s per manifest/note/script) con un
-  `AbortController` su OGNI fetch di rete del live-update, così un blocco diventa un errore
-  visibile invece di uno spinner muto; 2) aggiunti checkpoint di log (debug mode) prima e
-  dopo ogni fase (installazione script updater, download, scrittura su disco, rilevamento
-  cartella d'installazione) per poter individuare subito il punto esatto in caso ricapiti.
-  Resta da confermare la causa reale con un nuovo tentativo (debug mode attivo dall'inizio)
-  quando l'utente riprova. Dettagli in `.github/agents/gantt-ai-expert.agent.md` §57.
+  🔧 IN PROGRESS — most likely cause: `performUpdate()` downloads the update zip with a
+  `fetch()` without a timeout — if the connection stalls (packets accepted but no data arriving,
+  a common scenario behind certain corporate proxies/firewalls) the spinner stays stuck forever
+  with no error, because the code never throws an exception. Since it cannot be reproduced here
+  (no Windows environment available), for now: 1) added a timeout (90s for the package
+  download, 20s for manifest/notes/script) with an `AbortController` on EVERY live-update
+  network fetch, so that a stall becomes a visible error instead of a silent spinner; 2) added
+  log checkpoints (debug mode) before and after each phase (updater script installation,
+  download, writing to disk, detection of the installation folder) so that the exact point can
+  be found right away if it happens again. The real cause is still to be confirmed with a new
+  attempt (debug mode active from the start) when the user tries again. Details in
+  `.github/agents/gantt-ai-expert.agent.md` §57.
 
-  **Aggiornamento dal log reale**: il log condiviso dall'utente ha confermato TODO 26
-  (nessun limite, 5282 id Epic/Feature/US totali — ~100 Epic è un conteggio reale) e
-  mostrato un errore ripetuto `load failed for provider jira: Failed to fetch` — molto
-  probabilmente CORS (Jira Server/Data Center, a differenza di Cloud, spesso non permette
-  chiamate dirette dal browser a meno che l'amministratore non lo configuri esplicitamente),
-  da confermare controllando il tab Network del browser sulla richiesta specifica. Il log
-  però non copriva ancora il tentativo di download (versione precedente, senza i nuovi
-  checkpoint) — rilasciato come v1.17.11 con i fix sopra, in attesa di un nuovo tentativo.
+  **Update from the real log**: the log shared by the user confirmed TODO 26 (no limit, 5282
+  Epic/Feature/US ids in total — ~100 Epics is a real count) and showed a repeated error
+  `load failed for provider jira: Failed to fetch` — very probably CORS (Jira Server/Data
+  Center, unlike Cloud, often does not allow direct calls from the browser unless the
+  administrator configures it explicitly), to be confirmed by checking the browser's Network tab
+  on the specific request. The log, however, did not yet cover the download attempt (previous
+  version, without the new checkpoints) — released as v1.17.11 with the fixes above, waiting
+  for a new attempt.
 
 ## TODO 29
-ti scrivo qui due bug da fixare
-- Su windows la chiusura della finestra è ancora molto lenta, se ricordi ti avevo detto che c'è questo bug noto che anche su devops time abbiamo risolto, mi hai detto che su mac avevi risolto e infatti su mac non vedo l'errore, ma su windows continua a dessere molto lento. Se non trovi una fix, puoi usare il workaround che ti avvo sufggerito che usiamo anche su devops time
--Provando a fare il fetch dei dati jira dopo confiugrato provider con solo PAT, ricevo questo errore in consolle
+Two bugs to fix:
+- On Windows, closing the window is still very slow. This is the known bug that was also solved
+  in DevOps Time; it was fixed on Mac (indeed the error does not show on Mac), but on Windows it
+  is still very slow. If no fix is found, use the suggested workaround that DevOps Time also
+  uses.
+- Trying to fetch the Jira data after configuring the provider with a PAT only, this error
+  appears in the console:
+```
 Access to fetch at 'https://jira.example.com/rest/api/3/search?jql=project%20%3D%20%22PROJ%22%20ORDER%20BY%20created%20ASC&startAt=0&maxResults=100&fields=summary,status,assignee,issuetype,project,parent,duedate,timetracking,description' from origin 'http://localhost:62545' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.
 jira.js:89  GET https://jira.example.com/rest/api/3/search?jql=project%20%3D%20%22PROJ%22%20ORDER%20BY%20created%20ASC&startAt=0&maxResults=100&fields=summary,status,assignee,issuetype,project,parent,duedate,timetracking,description net::ERR_FAILED
+```
 
+- Other things to develop and integrate in this solution, more at the level of the solution:
+- implement the graphify tool here: https://github.com/Graphify-Labs/graphify
+- also integrate the RTK tool to reduce the number of tokens used
+Are these things possible, so as to improve the repo's performance?
 
-- Altre cose che vorrei sviluppassi e integrassi per me in questa soluzione, più a livello di soluzione:
-- Voglio che implementiamo qui dentro, il tool graphipy https://github.com/Graphify-Labs/graphify
-- voglio che integriamo anche il tool RTK per ridurre il numero di token usati
-dimmi se queste cose sono possibili così miglioriamo le performance del repo
+  ✅ DONE — bugs 1/2 (v1.17.13): **Slow closing on Windows**: found the exact difference with the
+  workaround already used in DevOps Time — `exitProcessOnClose` was `true` in
+  `neutralino.config.json` instead of `false`. With `true`, Neutralino handles the native close
+  IN PARALLEL with our JS handler (which already correctly did immediate hide + asynchronous
+  exit) — on Windows this double path is probably exactly what makes closing feel slow. Changed
+  to `false`, the same value used by DevOps Time.
+  **CORS on Jira Server/Data Center**: confirmed by the log — it is not a bug in the app: that
+  Jira Server (unlike Cloud) does not send the CORS headers needed for a browser to call it
+  directly, and this cannot be worked around client-side with a normal `fetch()`. Added a
+  native fetch (`resources/js/nativefetch.js`) that goes through a real `curl` process instead
+  of the webview's browser — a system process is never subject to CORS, unlike `fetch()`. Used
+  ONLY for Jira Server/Data Center (Cloud is unchanged, it already worked). Requires `curl` on
+  the system PATH (present by default on macOS/Linux and on Windows 10 1803+/11). Not verified
+  live on Windows in this environment — exactly the kind of thing that must be tried on the
+  machine that found the original bug. **Note**: the Jira attachment preview
+  (`fetchAsDataUrl`) has NOT yet been updated with the same fix — it will probably have the
+  same CORS problem on Server/Data Center, but it is a secondary feature compared to the main
+  data loading, not touched for now.
+  **Third point (graphify/RTK)**: answered in chat, not a change to the app's code.
+  Details in `.github/agents/gantt-ai-expert.agent.md` §58.
 
-  ✅ COMPLETATO — bug 1/2 (v1.17.13): **Chiusura lenta su Windows**: trovata la differenza
-  esatta col workaround già usato su DevOps Time — `exitProcessOnClose` era `true` in
-  `neutralino.config.json` invece di `false`. Con `true`, Neutralino gestisce la chiusura
-  nativa IN PARALLELO al nostro handler JS (che già faceva correttamente hide-immediato +
-  exit-asincrono) — su Windows probabilmente è proprio questo doppio percorso a rendere la
-  chiusura percepita come lenta. Cambiato a `false`, stesso valore usato da DevOps Time.
-  **CORS su Jira Server/Data Center**: confermato dal tuo log — non è un bug nell'app, è che
-  il tuo Jira Server (a differenza di Cloud) non manda gli header CORS necessari perché un
-  browser possa chiamarlo direttamente, e questo non è aggirabile lato client con `fetch()`
-  normale. Aggiunto un fetch nativo (`resources/js/nativefetch.js`) che passa attraverso un
-  vero processo `curl` invece del browser della webview — un processo di sistema non è mai
-  soggetto a CORS, a differenza di `fetch()`. Usato SOLO per Jira Server/Data Center (Cloud
-  resta invariato, funzionava già). Richiede `curl` nel PATH di sistema (presente di default
-  su macOS/Linux e su Windows 10 1803+/11). Non verificato dal vivo su Windows in questo
-  ambiente — è esattamente il tipo di cosa che va provata sulla macchina che ha trovato il
-  bug originale. **Nota**: l'anteprima degli allegati Jira (`fetchAsDataUrl`) NON è stata
-  ancora aggiornata con lo stesso fix — avrà probabilmente lo stesso problema CORS su Server/
-  Data Center, ma è una funzionalità secondaria rispetto al caricamento dati principale, non
-  toccata per ora.
-  **Terzo punto (graphify/RTK)**: risposta in chat, non è un cambio di codice dell'app.
-  Dettagli in `.github/agents/gantt-ai-expert.agent.md` §58.
+## TODO 30 (reported in chat)
+New log from the live-update test on Windows: the download completes and the zip file is
+written to disk, but nothing happens afterwards — no error, no progress.
 
-## TODO 30 (segnalato in chat)
-Nuovo log dal test live-update su Windows: il download completa e il file zip viene
-scritto su disco, ma dopo non succede più nulla — nessun errore, nessun proseguimento.
+  ✅ DONE (v1.17.14) — cause found from the log: right after the download, the code calls two
+  functions (`getInstallDir`/`getOwnPid`) that use `pwd` and `echo $PPID` — POSIX syntax
+  (bash/sh), not valid in Windows' `cmd.exe`, where `os.execCommand()` in practice runs forever
+  without ever completing or returning an error. Fixed with Windows equivalents: `cd` (without
+  arguments) instead of `pwd`; for the PID, since `cmd.exe` has no direct equivalent of `$PPID`,
+  a temporary PowerShell script that walks up the parent process tree by name until it finds
+  "Gantt AI.exe" (robust regardless of how many shell levels `execCommand` adds on Windows,
+  instead of assuming a fixed depth). Also added a safety validation: if the detected PID or
+  installation folder are not valid, the update stops with an explicit error instead of
+  proceeding — since the updater needs that PID to know when the app is really closed before
+  overwriting the files, a wrong value is a corruption risk, not just a nuisance. Not verified
+  live on Windows in this environment — it is the most delicate step of the whole live-update
+  mechanism and deserves another real attempt. Details in
+  `.github/agents/gantt-ai-expert.agent.md` §59.
 
-  ✅ COMPLETATO (v1.17.14) — causa trovata dal log: subito dopo il download, il codice
-  chiama due funzioni (`getInstallDir`/`getOwnPid`) che usano `pwd` ed `echo $PPID` —
-  sintassi POSIX (bash/sh), non valida su `cmd.exe` di Windows, dove `os.execCommand()`
-  gira di fatto per sempre senza mai completarsi né restituire un errore. Corretto con
-  equivalenti Windows: `cd` (senza argomenti) al posto di `pwd`; per il PID, dato che
-  `cmd.exe` non ha un equivalente diretto di `$PPID`, uno script PowerShell temporaneo che
-  risale l'albero dei processi genitore per nome finché non trova "Gantt AI.exe" (robusto
-  indipendentemente da quanti livelli di shell aggiunge `execCommand` su Windows, invece di
-  presumere una profondità fissa). Aggiunta anche una validazione di sicurezza: se il PID o
-  la cartella d'installazione rilevati non sono validi, l'aggiornamento si ferma con un
-  errore esplicito invece di procedere — dato che quel PID serve all'updater per sapere
-  quando l'app è davvero chiusa prima di sovrascrivere i file, un valore sbagliato è un
-  rischio di corruzione, non solo un fastidio. Non verificato dal vivo su Windows in questo
-  ambiente — è il passo più delicato di tutto il meccanismo di live-update e merita un
-  altro tentativo reale. Dettagli in `.github/agents/gantt-ai-expert.agent.md` §59.
-
-## TODO 31 (segnalato in chat)
-Richiesta di rilasciare una nuova versione solo per testare il live-update, "anche fake".
-Nel farlo, chiuso il gap noto lasciato aperto dal TODO 29 (anteprima allegati Jira via
-CORS) invece di un rilascio vuoto — e durante il test dal vivo emerso un nuovo errore reale:
+## TODO 31 (reported in chat)
+Request to release a new version only to test the live update, "even a fake one". In doing so,
+the known gap left open by TODO 29 (Jira attachment preview via CORS) was closed instead of an
+empty release — and during the live test a new real error emerged:
 ```
 [ERROR] load failed for provider jira: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
 ```
 
-  ✅ COMPLETATO (v1.17.15) — due cose in questa release: 1) **Anteprima allegati Jira**:
-  stesso fix del CORS già fatto per il caricamento dati principale (TODO 29), esteso anche
-  a questo percorso secondario — nuova funzione `nativeFetchDataUrl` in `nativefetch.js`
-  che scarica via `curl` e costruisce direttamente una data URL (più diretto che imitare
-  `Response.blob()`). 2) **Causa reale dell'errore JSON trovata**: `jira.js` usava sempre
-  l'API REST **v3** di Jira, che è esclusiva di Jira **Cloud** — Server/Data Center supporta
-  solo fino alla v2. Colpire un endpoint v3 inesistente sul tuo server molto probabilmente
-  causava un redirect verso una pagina di errore/login HTML invece di un errore JSON pulito
-  — da qui il crash nel parsing. Corretto rendendo la versione API condizionale alla
-  modalità di autenticazione (v2 per Server/Data Center, v3 per Cloud, invariato). Sistemata
-  anche la scrittura della descrizione in creazione (formato diverso tra v2 e v3). Non
-  verificato dal vivo — la vera prova è il prossimo tentativo. Dettagli in
-  `.github/agents/gantt-ai-expert.agent.md` §60.
+  ✅ DONE (v1.17.15) — two things in this release: 1) **Jira attachment preview**: the same CORS
+  fix already made for the main data loading (TODO 29), extended to this secondary path too — new
+  `nativeFetchDataUrl` function in `nativefetch.js` that downloads via `curl` and builds a data
+  URL directly (more direct than imitating `Response.blob()`). 2) **Real cause of the JSON error
+  found**: `jira.js` always used Jira's REST API **v3**, which is exclusive to Jira **Cloud** —
+  Server/Data Center only supports up to v2. Hitting a non-existent v3 endpoint on that server
+  very probably caused a redirect to an HTML error/login page instead of a clean JSON error —
+  hence the parsing crash. Fixed by making the API version conditional on the authentication
+  mode (v2 for Server/Data Center, v3 for Cloud, unchanged). Also fixed how the description is
+  written on creation (different format between v2 and v3). Not verified live — the real test is
+  the next attempt. Details in `.github/agents/gantt-ai-expert.agent.md` §60.
 
-## TODO 32 (segnalato in chat)
-Il live update è andato più avanti (grazie al fix del TODO 30), ma l'app chiusa non è
-ripartita da sola, e riavviandola manualmente la versione è rimasta quella vecchia — niente
-sostituzione dei file.
+## TODO 32 (reported in chat)
+The live update got further (thanks to the TODO 30 fix), but the closed app did not restart on
+its own, and when restarted manually the version was still the old one — no file replacement.
 
-  ✅ COMPLETATO (v1.17.16) — trovato un bug di doppio-quoting nel comando di riavvio per
-  Windows: il valore veniva già costruito con le virgolette incluse, poi lo stesso valore
-  veniva racchiuso in un'ALTRA coppia di virgolette al momento di passarlo allo script —
-  il risultato (`""C:\...\Gantt AI.exe""`) viene interpretato da `cmd.exe` in modo
-  incoerente. È plausibile che questo abbia fatto fallire l'intero script PowerShell prima
-  ancora di arrivare all'estrazione dello zip (i parametri obbligatori di PowerShell vengono
-  validati PRIMA che il corpo dello script parta — se il valore non si lega correttamente,
-  lo script non esegue proprio nessuna riga, spiegando sia il mancato replace che il mancato
-  riavvio con un'unica causa). Corretto rimuovendo le virgolette duplicate. Aggiunto anche:
-  un log del comando di riavvio fin dalla primissima riga dello script (prima si scriveva
-  nel log solo più avanti — se fosse fallito prima, non ci sarebbe stata traccia), e un
-  try/catch attorno a tutto il corpo dello script così un errore imprevisto in qualsiasi
-  punto finisce nel log invece di sparire silenziosamente. Alzata anche la versione
-  dell'updater nel manifest (1.0.0 → 1.0.1): l'app scarica una copia aggiornata dello
-  script automaticamente ad ogni controllo aggiornamenti, quindi anche la tua installazione
-  attuale (che ha già salvata su disco la copia vecchia e difettosa) la riceverà senza
-  bisogno di reinstallare tutto da capo. Non verificato dal vivo su Windows in questo
-  ambiente. Dettagli in `.github/agents/gantt-ai-expert.agent.md` §61.
+  ✅ DONE (v1.17.16) — found a double-quoting bug in the Windows restart command: the value was
+  already built with the quotes included, then the same value was wrapped in ANOTHER pair of
+  quotes when passed to the script — the result (`""C:\...\Gantt AI.exe""`) is interpreted
+  inconsistently by `cmd.exe`. It is plausible that this made the whole PowerShell script fail
+  before even reaching the zip extraction (PowerShell's mandatory parameters are validated
+  BEFORE the script body starts — if the value does not bind correctly, the script runs no line
+  at all, explaining both the missing replacement and the missing restart with a single cause).
+  Fixed by removing the duplicated quotes. Also added: a log of the restart command from the
+  very first line of the script (before, it was written to the log only further on — had it
+  failed earlier, there would have been no trace), and a try/catch around the whole script body
+  so that an unexpected error at any point ends up in the log instead of disappearing silently.
+  Also raised the updater version in the manifest (1.0.0 → 1.0.1): the app downloads an updated
+  copy of the script automatically at every update check, so the current installation too
+  (which already has the old, faulty copy saved on disk) will receive it without reinstalling
+  everything from scratch. Not verified live on Windows in this environment. Details in
+  `.github/agents/gantt-ai-expert.agent.md` §61.
 
 
 
-  ## TODO 33
+## TODO 33
 
-  ma il todo 24 lo hai implemtneato ?
-
-
-
-  nel sito i caroselli non sono molto visibili, credo debbano essere più grandi e poi vorrei che il sito fosse più chiaro per l'utente che arriva. Io vedo che hai messo nei caroselli un set limitato di feature, e ci può stare che si mettono solo le feature piu importanti su carosello, ma per il resto nel sito, dovresti aggiungere la descrizione anche delle altre killer features e ce ne sno davvero tante, aggiorna il sito con questi dettagli, rendilo più marketing oriented.
-
-  ✅ COMPLETATO — carosello screenshot ingrandito (frame da 280px a 400px di altezza, card più
-  larghe) e aggiunte due frecce di navigazione visibili ai lati, prima c'era solo lo scroll
-  orizzontale senza nessuna indicazione che fosse interattivo. Aggiunte 8 nuove feature card
-  (da 8 a 16 totali) per le funzionalità reali non ancora raccontate sul sito: ricerca
-  istantanea, filtri a cascata, i 25 temi appena introdotti, creazione rapida, campi
-  personalizzati, multi-istanza provider, query configurabili, statistiche live in toolbar —
-  tutte e 8 le lingue. Verificato dal vivo in browser reale (non solo letto come codice).
+Question: was TODO 24 implemented?
 
 
 
+On the website the carousels are not very visible; they should be bigger, and the site should be
+clearer for a newly arriving user. The carousels show a limited set of features, and it is fine
+to put only the most important features in the carousel, but the rest of the site should also
+describe the other killer features — there really are many. Update the site with these details
+and make it more marketing-oriented.
 
-  ## todo 34
+  ✅ DONE — screenshot carousel enlarged (frame from 280px to 400px high, wider cards) and two
+  visible navigation arrows added at the sides; before, there was only horizontal scrolling
+  with no hint that it was interactive. Added 8 new feature cards (from 8 to 16 in total) for
+  real features not yet described on the site: instant search, cascading filters, the 25 themes
+  just introduced, quick creation, custom fields, multi-instance providers, configurable
+  queries, live statistics in the toolbar — all 8 languages. Verified live in a real browser
+  (not just read as code).
 
-  l'app continua a non sostituirsi dopo il download e non viene rilanciata comunque, quindi siamo ancora allo statodel fatto che il ive update non funziona
 
-  🔧 IN CORSO (v1.17.17) — non essendoci un nuovo aggiornamento disponibile per l'utente al
-  momento della segnalazione, non è stato possibile ottenere un `updater.log` per confermare
-  la causa esatta. Individuato però un secondo problema reale, indipendente dal
-  doppio-quoting già corretto in TODO 32: il processo dell'updater su Windows veniva lanciato
-  con `powershell ...` diretto, senza nessun meccanismo esplicito di "distacco" dal processo
-  principale — a differenza di macOS/Linux, che usano già `nohup`/`disown` per garantire che
-  l'updater sopravviva alla chiusura dell'app. Non è confermato che questo fosse davvero il
-  problema, ma è un gap reale e plausibile: se il processo dell'updater restava in qualche
-  modo legato al processo principale, la chiusura dell'app (`Neutralino.app.exit()`, ~400ms
-  dopo l'avvio dell'updater) potrebbe averlo terminato prima che facesse qualsiasi cosa.
-  Corretto usando `start` (il comando nativo di `cmd.exe` per lanciare un processo davvero
-  indipendente), con anche la finestra nascosta. Il prossimo tentativo con questa versione,
-  insieme al contenuto di `updater.log`, dirà se era questa la causa reale o se c'è ancora
-  altro. Dettagli in `.github/agents/gantt-ai-expert.agent.md` §62.
 
-  🔧 IN CORSO (v1.17.18) — rilasciata solo per permettere un nuovo tentativo reale del fix
-  precedente. Prima del bump, revisione mirata di tutto il percorso Windows del live-update
-  (per non far ripetere all'utente l'ennesimo test su un bug banale) — trovato un altro bug
-  reale, questa volta nell'ULTIMO passo, il riavvio dell'app dopo l'estrazione: lo script
-  PowerShell passava per `cmd.exe /c` con gli argomenti come lista separata invece che come
-  stringa unica, e in quel caso PowerShell non aggiunge virgolette automaticamente attorno al
-  percorso — che contiene sempre uno spazio, perché sia la cartella d'installazione che
-  l'eseguibile si chiamano "Gantt AI". Il risultato sarebbe stato un comando spezzato a metà
-  nome (`Gantt` inteso come comando, `AI.exe` come argomento), quindi un riavvio fallito in
-  silenzio. Corretto eliminando l'indirection tramite `cmd.exe` (non necessaria su Windows,
-  a differenza della versione POSIX che usa `eval` per interpretare sintassi shell) e usando
-  `Start-Process -FilePath` direttamente, che gestisce da solo il quoting. Alzata anche la
-  versione dell'updater nel manifest (1.0.1 → 1.0.2) perché lo script è cambiato di nuovo.
-  Non verificato dal vivo — ancora nessun `updater.log` reale raccolto finora su nessuno dei
-  tentativi precedenti. Dettagli in `.github/agents/gantt-ai-expert.agent.md` §63.
 
-  ✅ COMPLETATO parte causa (v1.17.19) — **primo `updater.log` reale ottenuto**: conferma che
-  download, chiusura app ed estrazione/sostituzione file funzionavano già tutti correttamente
-  (verificato anche riavviando manualmente: versione già aggiornata). Il log si ferma di netto
-  subito dopo "extraction complete, relaunching: ...", senza errore né riga di completamento —
-  esclude quindi il bug di doppio-quoting appena corretto in v1.17.18 (quel bug, da solo,
-  avrebbe comunque lasciato lo script proseguire fino alla fine). Causa trovata: lo script
-  dell'updater viene lanciato completamente invisibile (`-WindowStyle Hidden`), e al suo
-  interno il comando di riavvio finale usava di nuovo la stessa modalità invisibile — questa
-  combinazione (uno script già senza finestra che ne lancia un altro impostato anch'esso come
-  invisibile) è un caso noto in cui PowerShell può fallire in un modo che sfugge persino al
-  nostro stesso `try/catch` pensato per intercettare qualsiasi errore. Corretto rimuovendo la
-  modalità invisibile dal comando di riavvio finale (tra l'altro non aveva senso nasconderlo:
-  è la finestra dell'app che l'utente si aspetta di rivedere). Aggiunto anche un ulteriore
-  checkpoint di log subito dopo il comando di riavvio. Alzata la versione dell'updater nel
-  manifest (1.0.2 → 1.0.3). Questa volta la causa è supportata da un log reale, non solo
-  un'ipotesi — resta comunque da confermare con un ultimo tentativo reale. Dettagli in
-  `.github/agents/gantt-ai-expert.agent.md` §64.
+## TODO 34
 
-  ✅ COMPLETATO parte causa 2 (v1.17.20) — **secondo `updater.log` reale, progresso
-  confermato**: questa volta lo script è arrivato oltre il punto in cui si bloccava prima e
-  ha intercettato un errore preciso invece di morire in silenzio — `FATAL: Impossibile
-  eseguire il comando a causa dell'errore seguente: Accesso negato.` proprio nel tentativo di
-  riavviare l'app dopo l'estrazione. Prova che il fix di v1.17.19 (rimozione del
-  `-WindowStyle Hidden` annidato) funzionava come previsto: prima lo script moriva in
-  silenzio a quel punto, ora fallisce in modo diagnosticabile. Causa: i file appena estratti
-  da uno zip scaricato da internet portano il "Mark of the Web" di Windows — normalmente
-  farebbe comparire un avviso SmartScreen, ma lo script gira completamente in background
-  senza nessuna finestra a cui mostrarlo, quindi Windows nega l'accesso invece di chiedere
-  conferma. Corretto rimuovendo esplicitamente quell'indicazione da tutti i file estratti
-  (`Unblock-File`, ricorsivo) subito dopo l'estrazione, prima del riavvio. Aggiunto anche un
-  ciclo di retry (fino a 3 tentativi con pausa di 2s) attorno al riavvio, per coprire anche
-  un'eventuale scansione antivirus in corso che tenesse temporaneamente bloccato il file
-  appena scritto — stesso identico messaggio di errore, causa diversa, copertura gratuita.
-  Alzata `updater.version` (1.0.3→1.0.4). Ancora non dichiarato confermato — resta da vedere
-  se il prossimo `updater.log` arriva fino a "update complete". Dettagli in
+The app still does not replace itself after the download and is not relaunched anyway, so the
+live update still does not work.
+
+  🔧 IN PROGRESS (v1.17.17) — since there was no new update available for the user at the time
+  of the report, it was not possible to get an `updater.log` to confirm the exact cause. A second
+  real problem was found, however, independent of the double-quoting already fixed in TODO 32:
+  the updater process on Windows was launched with a direct `powershell ...`, without any
+  explicit mechanism to "detach" it from the main process — unlike macOS/Linux, which already use
+  `nohup`/`disown` to guarantee that the updater survives the app closing. It is not confirmed
+  that this was really the problem, but it is a real and plausible gap: if the updater process
+  stayed somehow tied to the main process, closing the app (`Neutralino.app.exit()`, ~400ms
+  after starting the updater) might have terminated it before it did anything. Fixed by using
+  `start` (the native `cmd.exe` command for launching a truly independent process), with the
+  window hidden as well. The next attempt with this version, together with the content of
+  `updater.log`, will tell whether this was the real cause or whether there is more. Details in
+  `.github/agents/gantt-ai-expert.agent.md` §62.
+
+  🔧 IN PROGRESS (v1.17.18) — released only to allow a new real attempt of the previous fix.
+  Before the bump, a targeted review of the whole Windows live-update path (so as not to make
+  the user repeat yet another test because of a trivial bug) — found another real bug, this
+  time in the LAST step, the app restart after extraction: the PowerShell script went through
+  `cmd.exe /c` with the arguments as a separate list instead of a single string, and in that
+  case PowerShell does not automatically add quotes around the path — which always contains a
+  space, because both the installation folder and the executable are called "Gantt AI". The
+  result would have been a command split in the middle of the name (`Gantt` taken as the
+  command, `AI.exe` as an argument), hence a silently failed restart. Fixed by removing the
+  indirection through `cmd.exe` (not needed on Windows, unlike the POSIX version, which uses
+  `eval` to interpret shell syntax) and using `Start-Process -FilePath` directly, which handles
+  the quoting by itself. Also raised the updater version in the manifest (1.0.1 → 1.0.2)
+  because the script changed again. Not verified live — still no real `updater.log` collected so
+  far on any of the previous attempts. Details in `.github/agents/gantt-ai-expert.agent.md` §63.
+
+  ✅ DONE cause, part 1 (v1.17.19) — **first real `updater.log` obtained**: it confirms that
+  download, app closing and file extraction/replacement were all already working correctly
+  (also verified by restarting manually: version already updated). The log stops abruptly right
+  after "extraction complete, relaunching: ...", with no error and no completion line — which
+  rules out the double-quoting bug just fixed in v1.17.18 (that bug, on its own, would still
+  have let the script continue to the end). Cause found: the updater script is launched
+  completely invisible (`-WindowStyle Hidden`), and inside it the final restart command again
+  used the same invisible mode — this combination (a script already without a window launching
+  another one also set as invisible) is a known case in which PowerShell can fail in a way that
+  escapes even our own `try/catch` designed to catch any error. Fixed by removing the invisible
+  mode from the final restart command (it made no sense to hide it anyway: it is the app window
+  the user expects to see again). Also added a further log checkpoint right after the restart
+  command. Raised the updater version in the manifest (1.0.2 → 1.0.3). This time the cause is
+  supported by a real log, not just a hypothesis — still to be confirmed with one last real
+  attempt. Details in `.github/agents/gantt-ai-expert.agent.md` §64.
+
+  ✅ DONE cause, part 2 (v1.17.20) — **second real `updater.log`, progress confirmed**: this
+  time the script got past the point where it used to stop and caught a precise error instead
+  of dying silently — `FATAL: Unable to run the command because of the following error: Access
+  denied.` exactly when trying to restart the app after extraction. Proof that the v1.17.19 fix
+  (removal of the nested `-WindowStyle Hidden`) worked as expected: before, the script died
+  silently at that point, now it fails in a diagnosable way. Cause: files just extracted from a
+  zip downloaded from the internet carry Windows' "Mark of the Web" — normally it would show a
+  SmartScreen warning, but the script runs completely in the background without any window to
+  show it in, so Windows denies access instead of asking for confirmation. Fixed by explicitly
+  removing that mark from all the extracted files (`Unblock-File`, recursive) right after
+  extraction, before the restart. Also added a retry loop (up to 3 attempts with a 2s pause)
+  around the restart, to also cover an antivirus scan in progress temporarily locking the file
+  just written — exactly the same error message, a different cause, free coverage. Raised
+  `updater.version` (1.0.3→1.0.4). Still not declared confirmed — it remains to be seen whether
+  the next `updater.log` reaches "update complete". Details in
   `.github/agents/gantt-ai-expert.agent.md` §65.
 
-  ✅ COMPLETATO parte causa 3 (v1.17.21) — **terzo `updater.log` reale**: stesso identico
-  errore `Accesso negato` su tutti e 3 i tentativi automatici introdotti in v1.17.20, con
-  pause di 2s tra uno e l'altro — questo esclude un blocco temporaneo (es. scansione
-  antivirus, che si sarebbe risolta da sola su almeno uno dei tentativi) e smentisce anche
-  che fosse (solo) il Mark of the Web, dato che `Unblock-File` era già stato applicato prima
-  del riavvio. Causa più probabile individuata: Windows tratta diversamente l'avvio di un
-  programma tramite un vero doppio click dell'utente rispetto all'avvio da uno script in
-  background, anche per lo stesso identico file — alcuni controlli di sicurezza permettono la
-  conferma "esegui comunque" solo quando l'avvio passa da Esplora file, negando l'accesso
-  senza chiedere conferma in tutti gli altri casi. Corretto instradando il riavvio tramite
-  `explorer.exe` (lo stesso meccanismo di un doppio click reale) invece di avviare
-  l'eseguibile direttamente dallo script — stessa logica di retry (3 tentativi) mantenuta.
-  Alzata `updater.version` (1.0.4→1.0.5). Ancora non dichiarato confermato — ogni tentativo
-  finora ha fatto avanzare il punto esatto del blocco grazie ai log reali, buon segnale, ma
-  serve il prossimo `updater.log` che arrivi fino a "update complete". Dettagli in
+  ✅ DONE cause, part 3 (v1.17.21) — **third real `updater.log`**: exactly the same `Access
+  denied` error on all 3 automatic attempts introduced in v1.17.20, with 2s pauses between them
+  — this rules out a temporary lock (e.g. an antivirus scan, which would have cleared on its own
+  on at least one of the attempts) and also disproves that it was (only) the Mark of the Web,
+  since `Unblock-File` had already been applied before the restart. Most likely cause
+  identified: Windows treats launching a program through a real double click by the user
+  differently from launching it from a background script, even for exactly the same file — some
+  security checks allow the "run anyway" confirmation only when the launch goes through File
+  Explorer, denying access without asking in all other cases. Fixed by routing the restart
+  through `explorer.exe` (the same mechanism as a real double click) instead of launching the
+  executable directly from the script — same retry logic (3 attempts) kept. Raised
+  `updater.version` (1.0.4→1.0.5). Still not declared confirmed — every attempt so far has moved
+  the exact point of the block forward thanks to the real logs, a good sign, but the next
+  `updater.log` reaching "update complete" is needed. Details in
   `.github/agents/gantt-ai-expert.agent.md` §66.
 
-  ✅✅ **CONFERMATO (v1.17.21)** — quarto `updater.log` reale, e finalmente completo:
+  ✅✅ **CONFIRMED (v1.17.21)** — fourth real `updater.log`, finally complete:
   ```
   extraction complete, relaunching via explorer.exe: ...Gantt AI.exe
   relaunch process started (via explorer.exe)
   update complete
   ```
-  Il ciclo di live-update su Windows funziona end-to-end: download → chiusura → estrazione →
-  riavvio tramite `explorer.exe` → completamento. Bug chiuso dopo 5 tentativi/fix consecutivi,
-  ognuno guidato da un log reale diverso (§59 comando POSIX su cmd.exe, §61 doppio-quoting,
-  §64 Start-Process annidato nascosto, §65 Mark of the Web, §66 avvio da script vs doppio
-  click). TODO 34 chiuso. Dettagli in `.github/agents/gantt-ai-expert.agent.md` §66.
+  The live-update cycle on Windows works end to end: download → close → extraction → restart
+  via `explorer.exe` → completion. Bug closed after 5 consecutive attempts/fixes, each driven by
+  a different real log (§59 POSIX command on cmd.exe, §61 double quoting, §64 nested hidden
+  Start-Process, §65 Mark of the Web, §66 launch from a script vs double click). TODO 34 closed.
+  Details in `.github/agents/gantt-ai-expert.agent.md` §66.
 
 
-  ## todo 36
+## TODO 36
 
-- ora che il live update ha funzionato, io vorrei che l'updater sia un exe e non uno script, ti torna? è fattibile? se vedi delle criticità spiegamele e ne prliamo
-- feature da aggiungere, nella sidebar vorrei che aggiungessi nel campo di ricerca, la possibilità di cercare anche per tag, quindi con la stessa text box oltre a cercare nei modi in cui già fai, voglio che ricerchi anche sui tag.
+- Now that the live update has worked, could the updater be an exe instead of a script? Is it
+  feasible? If there are critical issues, explain them so they can be discussed.
+- Feature to add: in the sidebar search field, the ability to search by tag too — with the same
+  text box, besides searching the ways it already does, it should also search the tags.
 
-  **Punto 1 (updater .exe)** — risposta in chat, sconsigliato: un `.exe` non firmato scaricato
-  da internet viene sottoposto a un controllo SmartScreen/reputazione PIÙ severo di uno
-  script eseguito da `powershell.exe` (binario firmato Microsoft, già fidato dal sistema) —
-  rischierebbe di reintrodurre lo stesso tipo di blocco appena risolto in TODO 34. Servirebbe
-  anche una toolchain di compilazione separata (C#/Go/Rust) per un solo componente dell'app,
-  con manutenzione doppia rispetto al resto del progetto (JS/Neutralino). Nessun cambio di
-  codice fatto per questo punto.
+  **Point 1 (.exe updater)** — answered in chat, advised against: an unsigned `.exe` downloaded
+  from the internet is subject to a STRICTER SmartScreen/reputation check than a script run by
+  `powershell.exe` (a binary signed by Microsoft, already trusted by the system) — it would risk
+  reintroducing the same type of block just solved in TODO 34. It would also need a separate
+  build toolchain (C#/Go/Rust) for a single component of the app, with double maintenance
+  compared to the rest of the project (JS/Neutralino). No code change made for this point.
 
-  ✅ COMPLETATO parte 2 (v1.17.22) — **ricerca per tag**: `matchesSearch()` in `app.js` ora
-  controlla anche `node.tags` oltre a titolo/assegnatario/id. Implementato per Azure DevOps
-  (`System.Tags`, stringa a punto e virgola → array) — VERIFICATO dal vivo: app avviata con
-  build reale, 12.613 nodi ricaricati correttamente da ADO+Trello con il nuovo campo nella
-  query WIQL, nessun errore in log; logica di match testata anche in isolamento (case-
-  insensitive, match parziale, nodi senza tags non causano crash). Esteso anche agli altri 8
-  provider non verificati dal vivo, sul concetto nativo equivalente di ciascuno: `labels`
-  (Jira/GitLab/GitHub/Shortcut/Linear via GraphQL), etichette colorate (Trello — aggiunto
-  `labels` alla query fields), tag nativi (YouTrack — aggiunto `tags(name)` alla query),
-  `tags` (ClickUp). Stessa cautela "non verificato dal vivo" già usata per questi 8 provider
-  in tutta la sessione. Aggiornato anche il contratto adapter in `providers.js` con la nuova
-  proprietà `node.tags`. Dettagli in `.github/agents/gantt-ai-expert.agent.md` §67.
+  ✅ DONE part 2 (v1.17.22) — **search by tag**: `matchesSearch()` in `app.js` now also checks
+  `node.tags` besides title/assignee/id. Implemented for Azure DevOps (`System.Tags`, a
+  semicolon-separated string → array) — VERIFIED live: app started with a real build, 12,613
+  nodes correctly reloaded from ADO+Trello with the new field in the WIQL query, no errors in
+  the log; match logic also tested in isolation (case-insensitive, partial match, nodes without
+  tags do not cause crashes). Also extended to the other 8 providers not verified live, on each
+  one's equivalent native concept: `labels` (Jira/GitLab/GitHub/Shortcut/Linear via GraphQL),
+  coloured labels (Trello — added `labels` to the fields query), native tags (YouTrack — added
+  `tags(name)` to the query), `tags` (ClickUp). The same "not verified live" caution already
+  used for these 8 providers throughout the session. Also updated the adapter contract in
+  `providers.js` with the new `node.tags` property. Details in
+  `.github/agents/gantt-ai-expert.agent.md` §67.
 
-## TODO 37 (segnalato in chat, CRITICO)
-Un `updater.log` reale del ciclo di aggiornamento SUCCESSIVO alla conferma del TODO 34 ha
-mostrato `installDir=C:\Windows\System32` — l'aggiornamento ha tentato di estrarre i file
-dell'app dentro la cartella di sistema di Windows, fallendo solo per mancanza di permessi
-di amministratore (nessun danno reale, ma un campanello d'allarme serio).
+## TODO 37 (reported in chat, CRITICAL)
+A real `updater.log` of the update cycle FOLLOWING the confirmation of TODO 34 showed
+`installDir=C:\Windows\System32` — the update tried to extract the app's files into the Windows
+system folder, failing only for lack of administrator permissions (no real damage, but a serious
+warning sign).
 
-  ✅ COMPLETATO (v1.17.23) — causa: effetto collaterale del fix del TODO 34 stesso. Riavviare
-  l'app tramite `explorer.exe <percorso>` (introdotto per risolvere il blocco "Accesso
-  negato") non imposta la cartella di lavoro del nuovo processo sulla cartella dell'app —
-  Windows può impostarla per default su `C:\Windows\System32`. Il rilevamento della cartella
-  d'installazione (`getInstallDir`) si basava sul comando `cd`, cioè esattamente su quella
-  cartella di lavoro — quindi al primo ciclo di aggiornamento SUCCESSIVO a un riavvio via
-  Esplora file, il rilevamento risultava sbagliato. Corretto sostituendo l'approccio: ora una
-  singola chiamata PowerShell (che riusa la stessa logica già esistente di risalita
-  dell'albero dei processi per trovare "Gantt AI") legge `Win32_Process.ExecutablePath` —
-  il percorso reale del file eseguibile in esecuzione, riportato sempre correttamente dal
-  sistema operativo indipendentemente da come il processo è stato avviato — e ne deriva la
-  cartella togliendo il nome del file. Aggiunto anche un controllo di sicurezza esplicito:
-  se la cartella rilevata risultasse comunque dentro `C:\Windows`, l'aggiornamento si ferma
-  con un errore invece di procedere. Verificato con test unitari isolati della logica
-  (estrazione cartella da percorso, riconoscimento cartelle di sistema) — non verificato dal
-  vivo su Windows in questo ambiente, ma la correzione elimina l'assunzione fragile (cartella
-  di lavoro del processo) che ha causato il problema, sostituendola con un dato che Windows
-  garantisce sempre corretto. Dettagli in `.github/agents/gantt-ai-expert.agent.md` §68.
+  ✅ DONE (v1.17.23) — cause: a side effect of the TODO 34 fix itself. Restarting the app through
+  `explorer.exe <path>` (introduced to solve the "Access denied" block) does not set the new
+  process's working directory to the app's folder — Windows can default it to
+  `C:\Windows\System32`. The detection of the installation folder (`getInstallDir`) relied on
+  the `cd` command, i.e. exactly on that working directory — so at the first update cycle
+  FOLLOWING a restart via File Explorer, the detection was wrong. Fixed by replacing the
+  approach: now a single PowerShell call (which reuses the existing logic of walking up the
+  process tree to find "Gantt AI") reads `Win32_Process.ExecutablePath` — the real path of the
+  running executable, always reported correctly by the operating system regardless of how the
+  process was started — and derives the folder from it by removing the file name. Also added an
+  explicit safety check: if the detected folder were still inside `C:\Windows`, the update stops
+  with an error instead of proceeding. Verified with isolated unit tests of the logic (folder
+  extraction from a path, recognition of system folders) — not verified live on Windows in this
+  environment, but the fix removes the fragile assumption (the process's working directory) that
+  caused the problem, replacing it with a value Windows always guarantees to be correct. Details
+  in `.github/agents/gantt-ai-expert.agent.md` §68.
 
-## TODO 38 (segnalato in chat)
-Su Windows si apre sempre da sola la finestra degli strumenti di sviluppo all'avvio dell'app.
+## TODO 38 (reported in chat)
+On Windows, the developer tools window always opens on its own when the app starts.
 
-  ✅ COMPLETATO (v1.17.24) — causa: `enableInspector: true` in `neutralino.config.json`,
-  rimasta attiva dalla fase di sviluppo. Su Windows, con questa impostazione attiva, il
-  motore usato per la finestra dell'app (WebView2) apre automaticamente gli strumenti di
-  sviluppo all'avvio invece di renderli solo disponibili su richiesta. Corretto disattivando
-  l'impostazione — gli strumenti di sviluppo non fanno parte dell'esperienza pensata per
-  l'utente finale. Dettagli in `.github/agents/gantt-ai-expert.agent.md` §69.
+  ✅ DONE (v1.17.24) — cause: `enableInspector: true` in `neutralino.config.json`, left active
+  from the development phase. On Windows, with this setting active, the engine used for the app
+  window (WebView2) automatically opens the developer tools at startup instead of only making
+  them available on request. Fixed by disabling the setting — the developer tools are not part of
+  the experience intended for the end user. Details in `.github/agents/gantt-ai-expert.agent.md`
+  §69.
 
-**Nota di correlazione**: questo potrebbe anche essere il vero spiegazione del "misterioso
-avvio con finestra Azure DevOps aperta" segnalato nel TODO 27 e mai risolto per mancanza di
-dettagli — un utente non tecnico che vede comparire una finestra sconosciuta con testo tecnico
-all'avvio potrebbe descriverla in modi diversi. Non confermato, ma vale la pena verificare se
-quel problema si ripresenta ora che gli strumenti di sviluppo sono disattivati.
+**Correlation note**: this could also be the real explanation of the "mysterious startup with an
+Azure DevOps window open" reported in TODO 27 and never solved for lack of details — a
+non-technical user who sees an unknown window with technical text appear at startup might
+describe it in different ways. Not confirmed, but worth checking whether that problem comes back
+now that the developer tools are disabled.
 
-## TODO 39 (segnalato in chat)
-Richiesta di riportare tutti i miglioramenti fatti sul live-update (TODO 30/32/34/37) nel
-documento pensato per essere riusato da un'altra LLM su un altro applicativo
-(`docs/LIVE_UPDATE_PATTERN.md`), così che l'implementazione futura sia corretta al primo
-tentativo senza dover rifare tutto il debug live già fatto qui.
+## TODO 39 (reported in chat)
+Request to carry all the improvements made to the live update (TODO 30/32/34/37) into the
+document meant to be reused by another LLM on another application
+(`docs/LIVE_UPDATE_PATTERN.md`), so that the future implementation is right at the first attempt
+without redoing all the live debugging already done here.
 
-  ✅ COMPLETATO (solo documentazione, nessuna versione app da rilasciare) — il documento era
-  rimasto fermo alla versione originale, precedente a tutti i bug Windows scoperti in questa
-  sessione: descriveva ancora `cd`/`pwd` per la cartella d'installazione su Windows (la causa
-  esatta del TODO 37) e non menzionava affatto gli altri 4 bug reali. Riscritto a fondo:
-  aggiunta una sezione iniziale "Windows: implement it right the first time" che riassume i 5
-  bug reali in ordine di scoperta (sintassi POSIX su cmd.exe, doppio-quoting, Start-Process
-  annidato con finestra nascosta, Mark-of-the-Web/SmartScreen + relaunch via explorer.exe,
-  cartella d'installazione da working-directory invece che da `ExecutablePath`), ognuno con
-  causa/sintomo/fix; aggiornati i passi dettagliati del flusso (rilevamento cartella
-  d'installazione, comando di riavvio, rilevamento PID, spawn dello script) e il "contratto"
-  dello script updater con tutti i dettagli Windows specifici (log come prima riga, try/catch
-  totale, Unblock-File, retry sul riavvio); aggiunta la guardia di sicurezza esplicita
-  (rifiuta se la cartella rilevata è dentro `C:\Windows`) come pratica raccomandata esplicita,
-  non solo implementata nel codice di Gantt AI. Aggiunta anche la "meta-lezione": ogni fix
-  tentato SENZA un log reale è stato sbagliato o incompleto, ogni fix fatto DOPO aver letto un
-  log reale è stato corretto al primo colpo — con l'istruzione esplicita di procurarsi un log
-  reale prima di scrivere un secondo fix speculativo.
+  ✅ DONE (documentation only, no app version to release) — the document had stayed at its
+  original version, prior to all the Windows bugs discovered in this session: it still described
+  `cd`/`pwd` for the installation folder on Windows (the exact cause of TODO 37) and did not
+  mention the other 4 real bugs at all. Thoroughly rewritten: added an opening section "Windows:
+  implement it right the first time" summarising the 5 real bugs in order of discovery (POSIX
+  syntax on cmd.exe, double quoting, nested Start-Process with a hidden window,
+  Mark-of-the-Web/SmartScreen + relaunch via explorer.exe, installation folder from the working
+  directory instead of from `ExecutablePath`), each with cause/symptom/fix; updated the detailed
+  steps of the flow (installation folder detection, restart command, PID detection, script
+  spawn) and the "contract" of the updater script with all the Windows-specific details (log as
+  the first line, total try/catch, Unblock-File, retry on restart); added the explicit safety
+  guard (refuse if the detected folder is inside `C:\Windows`) as an explicit recommended
+  practice, not only implemented in Gantt AI's code. Also added the "meta-lesson": every fix
+  attempted WITHOUT a real log was wrong or incomplete, every fix made AFTER reading a real log
+  was right at the first try — with the explicit instruction to get a real log before writing a
+  second speculative fix.
 
 
 ## TODO 40
-Ho provato a fare sync di un progetto jira ed ho trovato sembra un bug, in realtà ha scaricato i task, ma poi si è bloccato sulla dicitura di download sprint structure per il progetto.
-Credo che bisogna irrobustire questa parte e sgestire eventualmente gli errori, ma comunque anche vedere perchè in questo caso si è bloccato e non andava più avanti. 
-Come gestione degli errori inoltre a mio avviso va anche gestito che dopo un tot tempo non può rimanere bloccato li con i lpreloader, in quel caso ho dovuto chiudere e riaprire l'appolicazione, non oproprio bello.
+Syncing a Jira project seems to have found a bug: it downloaded the tasks, but then got stuck on
+the "downloading sprint structure" message for the project. This part needs to be made more
+robust and errors handled, but it should also be investigated why in this case it got stuck and
+did not go any further. As for error handling, after a certain time it must not stay stuck there
+with the preloader — in that case the application had to be closed and reopened, not nice.
 
-Altro bug: ho vist oche su windows abbiamo ancora il bug di chiusura delkle finestra, rimane aperto per secondi, al,meno 5 dopo aver cliccato sulla X. Non mi sembra ccettabile, piuttosto usa il workaround che usiamo nell'altra app, che ti ho descritto un po di tempo fa, cioè di nascondere subito la finestra al click della x e poi la chiusura avverrà in async coin piu calma.
+Another bug: on Windows the window-closing bug is still there — the window stays open for
+seconds, at least 5, after clicking the X. This is not acceptable; rather use the workaround
+used in the other app, described some time ago, i.e. hide the window immediately on clicking
+the X and then let the exit happen asynchronously, more calmly.
 
-  ✅ COMPLETATO (v1.17.25) — 1) **Sync Jira bloccato**: causa trovata in `jira.js` —
-  `loadAllNodes()` scaricava il calendario sprint di ogni progetto in un ciclo SEQUENZIALE
-  (`for...await`), quindi un singolo progetto lento o con una board irraggiungibile bloccava
-  tutti i progetti successivi; il messaggio di progresso veniva mostrato una sola volta
-  all'inizio del ciclo, quindi un caricamento semplicemente lento appariva identico a uno
-  bloccato per sempre. Le chiamate verso Jira Cloud (plain `fetch()`, a differenza di quelle
-  verso Server/Data Center già protette dal timeout di `curl` in `nativefetch.js`) non
-  avevano inoltre nessun limite di tempo. Corretto: 1) tutti i progetti caricano il proprio
-  calendario in PARALLELO (`Promise.allSettled`) con un messaggio di progresso aggiornato ad
-  ogni progetto completato, e il fallimento di uno non blocca più gli altri; 2) aggiunto un
-  timeout esplicito di 30s su ogni chiamata Jira Cloud (`fetchWithTimeout30s`), coerente con
-  quello già presente per Server/Data Center. 3) Aggiunto anche un limite di sicurezza
-  generale in `app.js` (`loadFromADO`/`withLoadTimeout`): se il caricamento di un QUALSIASI
-  provider non si conclude entro 3 minuti, viene trattato come fallito invece di lasciare
-  l'utente bloccato indefinitamente sulla schermata di caricamento — soddisfa esplicitamente
-  la richiesta "non può rimanere bloccato lì con il preloader". Non verificato dal vivo
-  contro un'istanza Jira reale in questo ambiente (nessuna disponibile), verificata solo la
-  correttezza sintattica/logica.
-  2) **Chiusura finestra Windows**: causa trovata — il timer di sicurezza esistente (pensato
-  per forzare la chiusura entro 5s in caso di problemi) scattava sistematicamente proprio a
-  5s, segno che `Neutralino.app.exit()` (il percorso di chiusura "normale", già preceduto dal
-  nascondimento immediato della finestra — il workaround richiesto era già implementato dal
-  TODO 10/29) si bloccava specificamente su Windows senza mai risolversi né fallire, mentre
-  su macOS/Linux funziona correttamente. Corretto: su Windows la chiusura salta direttamente
-  al meccanismo di terminazione forzata (comunque sicuro, dopo `storage.flush()`) invece di
-  attendere quello "normale" che si bloccava sempre; abbassato anche il timer di sicurezza
-  generale da 5 a 2 secondi come ulteriore margine, per tutte le piattaforme. Non verificato
-  dal vivo su una macchina Windows in questo ambiente (impossibile anche simulare il click
-  sulla X qui, mancano i permessi di Accessibilità in questo ambiente di sviluppo macOS).
-  Dettagli in `.github/agents/gantt-ai-expert.agent.md` §70.
+  ✅ DONE (v1.17.25) — 1) **Jira sync stuck**: cause found in `jira.js` — `loadAllNodes()`
+  downloaded each project's sprint calendar in a SEQUENTIAL loop (`for...await`), so a single
+  slow project or one with an unreachable board blocked all the following projects; the progress
+  message was shown only once at the start of the loop, so a merely slow load looked identical
+  to one stuck forever. The calls to Jira Cloud (plain `fetch()`, unlike those to Server/Data
+  Center already protected by the `curl` timeout in `nativefetch.js`) also had no time limit.
+  Fixed: 1) all projects load their calendar in PARALLEL (`Promise.allSettled`) with a progress
+  message updated at each completed project, and the failure of one no longer blocks the others;
+  2) added an explicit 30s timeout on every Jira Cloud call (`fetchWithTimeout30s`), consistent
+  with the one already present for Server/Data Center. 3) Also added a general safety limit in
+  `app.js` (`loadFromADO`/`withLoadTimeout`): if the loading of ANY provider does not finish
+  within 3 minutes, it is treated as failed instead of leaving the user stuck indefinitely on the
+  loading screen — explicitly meeting the requirement that it "must not stay stuck there with
+  the preloader". Not verified live against a real Jira instance in this environment (none
+  available), only the syntactic/logical correctness was verified.
+  2) **Windows window closing**: cause found — the existing safety timer (meant to force the
+  exit within 5s in case of problems) systematically fired exactly at 5s, a sign that
+  `Neutralino.app.exit()` (the "normal" exit path, already preceded by hiding the window
+  immediately — the requested workaround was already implemented since TODO 10/29) hung
+  specifically on Windows without ever resolving or failing, while on macOS/Linux it works
+  correctly. Fixed: on Windows the exit goes straight to the forced termination mechanism (still
+  safe, after `storage.flush()`) instead of waiting for the "normal" one that always hung; the
+  general safety timer was also lowered from 5 to 2 seconds as a further margin, for all
+  platforms. Not verified live on a Windows machine in this environment (it is not even possible
+  to simulate the click on the X here, the Accessibility permissions are missing in this macOS
+  development environment). Details in `.github/agents/gantt-ai-expert.agent.md` §70.
 
-  ## TODO 41
+## TODO 41
 
-  tempo fa ti chiesi di implementare lo zoom più sensibile e poi grazie alla pressione della combinazione con lo shift di renderlo piu veloce.
-  Invece sto notando che l'esperienza utente migliore è tenerlo veloce senza combinazione di tasti, e piu sensibile se si preme lo shift. ti trovi?
+A while ago a more sensitive zoom was requested, made faster by holding Shift. The better user
+experience, however, is to keep it fast without key combinations, and more sensitive when Shift
+is pressed.
 
-  ✅ COMPLETATO (v1.17.26) — d'accordo, cambio immediato: invertita la base esponenziale dello
-  zoom orizzontale (Ctrl+scroll) — prima 1.0015 di default/1.003 con Shift (lento→veloce), ora
-  1.003 di default/1.0015 con Shift (veloce→preciso). Aggiornato anche il testo della guida
-  in-app in tutte e 8 le lingue, che descriveva ancora il comportamento vecchio.
-
-
-  ## TODO 42
-  ho tirato giu un progetto jira, ma ho notato che mi ha tirato giù le epics, ma non vedo niente internamente, nonostante io sappia che quelel epic hanno dei child user story, task, subtask, bugs etc.. non viene ricreata la struttura con parent child che invece con azure funziona
-
-  - poi mi scrivi tutta una serie di proposte di nuove features che posso esplorare da po e decidere cosa e quando portare?
-
-  ✅ COMPLETATO parte 1 (v1.17.27) — causa: il gap era già documentato nell'intestazione di
-  `jira.js` ma mai risolto. Jira collega Epic e figli in due modi diversi a seconda del tipo
-  di progetto: i progetti "team-managed" (i più recenti) usano il campo standard `parent`,
-  già gestito; i progetti "classic" (probabilmente il tuo caso) usano invece un campo
-  personalizzato chiamato "Epic Link", il cui id tecnico varia da un'installazione Jira
-  all'altra (non un id fisso tipo `customfield_10014`, quindi non individuabile a priori).
-  Corretto: il campo viene ora scoperto automaticamente cercando il TIPO di campo standard
-  Jira per questo scopo (stabile su qualunque istanza, indipendente dal nome o dall'id
-  specifico), incluso automaticamente nella richiesta dati, e usato come alternativa quando
-  il campo `parent` nativo non è presente. Il suo valore è la CHIAVE dell'Epic (es. "PROJ-1"),
-  risolta al suo id interno tramite una mappa costruita dagli stessi dati già scaricati in
-  quel caricamento (ogni possibile Epic è già tra i risultati). Verificato con un test mirato
-  sulla logica di risoluzione (Epic/Story/Subtask simulati con dati realistici di un progetto
-  classic), non verificato dal vivo contro un'istanza Jira reale in questo ambiente. **Nota**:
-  resta non implementato solo il lato SCRITTURA (spostare un item tra Epic in un progetto
-  classic) — già segnalato esplicitamente da `setParent()`, fuori scopo per questo fix che
-  riguardava la lettura/visualizzazione. Dettagli in
-  `.github/agents/gantt-ai-expert.agent.md` §72.
-
-  **Parte 2 (proposte nuove feature)**: risposta in chat, nessun cambio di codice.
+  ✅ DONE (v1.17.26) — agreed, immediate change: inverted the exponential base of the horizontal
+  zoom (Ctrl+scroll) — before 1.0015 by default/1.003 with Shift (slow→fast), now 1.003 by
+  default/1.0015 with Shift (fast→precise). Also updated the in-app guide text in all 8
+  languages, which still described the old behaviour.
 
 
-  ## TODO 42
+## TODO 42
+A Jira project was pulled down: the epics came down, but nothing shows inside them, even though
+those epics are known to have child user stories, tasks, subtasks, bugs, etc. The parent-child
+structure is not recreated, while with Azure it works.
 
-  - per quanto riguarda la gestione jira, mi è venuta in mente una fix. Mentre sta sincronizzando facendo refresh, se premo il tasto ESC, deve fermare la sincronizzazione ed uscire, mantenendo nel gantt quello che è stato sincronizzato fino a quel momento.
-  - per jira vedo che metti un identificativo numerico nella barra dell'item gantt e nella sidebar che credo sia l'id dell'item, ma non vedo l'id di jora, che invece sarebbe la cosa più utile da vedere, ad esempio PROJ-1234 invece di 453234234234 quindi mosrtrare l'id jira (che poi è quello che sta nell'url)
-  
+- Also: write a whole series of proposals for new features to explore over time and decide what
+  to bring in and when.
 
-- miglioramento grafico delle barre nel gantt, vorrei la barra abbia una gestione multilinea, che l'id dell'item sia mostrato in alto ed in modalità TAG (quindi con un riquadro con bordi arrotondati ma non troppo, quindi una sorta di rettangolo con bordi arrotondati), si vede il solo bordo, lo sfondo è lo stesso della barra, invece bordi e testo del tag sono uguali.
-Subito sotto il titolo a paertire da sinistra. Eventualmente successivamente si valuterà altre info da metter dentro la barra.
-- Il font del titolo è poco definito, vedi se puoi renderlo meno bold (sempre bold ma un po meno) e poi sembra che gli edge siano come in cgi, invece vorrei una cosa più definita
-- Un'altra cosa che ho notato è che se zoomo fuori e le barre sono un po più piccole in larghezza, il testo non si vede, invece vorrei che il testo s iveda anche con zoom abbastanza fuori, eventualmente tagliare in modo che non esca mai dalla barr, ma anche se si dovesse vedere solo una sola lettere voglio che sia visibile.
+  ✅ DONE part 1 (v1.17.27) — cause: the gap was already documented in the header of `jira.js`
+  but never solved. Jira links Epics and children in two different ways depending on the project
+  type: "team-managed" projects (the most recent) use the standard `parent` field, already
+  handled; "classic" projects (probably this case) instead use a custom field called "Epic
+  Link", whose technical id varies from one Jira installation to another (not a fixed id such as
+  `customfield_10014`, so it cannot be known in advance). Fixed: the field is now discovered
+  automatically by looking for the standard Jira field TYPE for this purpose (stable on any
+  instance, independent of the specific name or id), included automatically in the data request,
+  and used as a fallback when the native `parent` field is missing. Its value is the Epic's KEY
+  (e.g. "PROJ-1"), resolved to its internal id through a map built from the same data already
+  downloaded in that load (every possible Epic is already among the results). Verified with a
+  targeted test of the resolution logic (Epic/Story/Subtask simulated with realistic data from a
+  classic project), not verified live against a real Jira instance in this environment.
+  **Note**: only the WRITE side (moving an item between Epics in a classic project) remains not
+  implemented — already explicitly flagged by `setParent()`, out of scope for this fix, which
+  was about reading/displaying. Details in `.github/agents/gantt-ai-expert.agent.md` §72.
 
--Altra cosa: ho notato che i workitems (di qualsiasi provider) che hanno solo start date, non si vedono nel gantt. Invece vorrei implementassimo una modalità di visualizzazione della barra ti casi dove non sapendo la fine, si veda comunque una barra con una larghezza di almeno 7 gg che va magari a sfumare o trattteggiare, così da far capire che manca target date o end date.
+  **Part 2 (new feature proposals)**: answered in chat, no code change.
 
-  
-  ✅ COMPLETATO (v1.17.28) — sei punti distinti, tutti nello stesso rilascio:
-  1) **ESC annulla sync**: `loadFromADO()` ora usa un contatore di "generazione" — ESC durante
-  una sincronizzazione visibile chiude subito l'overlay e mostra i dati precedenti; se il
-  provider abbandonato finisce comunque più tardi in background, il suo risultato viene
-  scartato invece di sovrascrivere silenziosamente quello che l'utente sta guardando. Non è
-  un'interruzione vera della rete (nessun adapter supporta l'abort), ma l'effetto per
-  l'utente — non restare più bloccati — è lo stesso.
-  2) **ID reale del provider** (es. chiave Jira "PROJ-1234") al posto del solo id numerico
-  interno: applicato a barra, sidebar e tooltip, usando `node.externalKey` quando presente
-  (già esisteva nel modello dati per Jira/GitLab/GitHub/ecc., mai sfruttato per la
-  visualizzazione — solo ADO, che non ha externalKey, mostra ancora "#numero").
-  3) **Redesign barra a due righe**: tag id in stile "solo bordo" (sfondo trasparente, si
-  vede il colore della barra sotto, angoli arrotondati ma non a pillola) sulla riga in alto,
-  titolo sulla riga sotto — quando la barra è troppo bassa per due righe, torna al layout a
-  una riga di prima.
-  4) **Font titolo meno bold**: ridotto di un livello (da 700/600 a 600/500).
-  5) **Causa reale della sfocatura trovata e corretta**: il canvas non teneva conto del
-  `devicePixelRatio` dello schermo — su un display Retina/HiDPI il browser doveva ingrandire
-  un bitmap a bassa risoluzione, producendo bordi sfumati su TUTTO il disegno, non solo sul
-  font. Corretto scalando la superficie di disegno in base al DPR reale (con attenzione a
-  ripristinare la scala dopo il resize temporaneo usato dall'export PNG/JPG, che invece deve
-  restare 1:1). Anche il testo troncato per mancanza di spazio ora mostra sempre almeno un
-  carattere invece di sparire del tutto quando non c'è spazio nemmeno per i puntini di
-  sospensione.
-  6) **Barra segnaposto per date mancanti**: un item con solo data di inizio (nessuna fine né
-  target) prima non veniva disegnato affatto. Ora mostra una barra di almeno 7 giorni (o fino
-  al target se presente, più significativo di un valore inventato), con sfumatura verso destra
-  e bordo tratteggiato per segnalare chiaramente che non è una durata reale — mai draggabile
-  (il lato scrittura resta invariato, solo visualizzazione/hover).
-  **Verificato dal vivo**: avviata la build reale contro i tuoi dati ADO/Trello, con
-  screenshot ravvicinati che confermano il nuovo design del tag (bordo/sfondo trasparente,
-  angoli giusti, font più leggero) — e, per puro caso, uno dei tuoi item reali ("Forward FIT")
-  aveva effettivamente solo data di inizio, quindi ho potuto vedere la barra segnaposto
-  funzionare su un caso vero, non solo simulato. **Nota di trasparenza**: durante il test ho
-  temporaneamente modificato la selezione epic/stato/progetto e la posizione di vista salvate
-  nel tuo `settings.json` locale per rendere visibili più barre — ripristinate data/zoom a
-  valori ragionevoli alla fine, ma la selezione epic/stato/progetto è rimasta "tutto
-  selezionato" (non avevo un backup del tuo filtro precedente specifico) — se avevi
-  personalizzazioni lì, andranno riimpostate. Dettagli in
+
+## TODO 42 (second entry with this number)
+
+- For Jira handling, a fix: while it is syncing during a refresh, pressing ESC must stop the
+  synchronisation and exit, keeping in the Gantt what has been synchronised up to that moment.
+- For Jira, a numeric identifier is shown in the Gantt item's bar and in the sidebar, probably
+  the item's id, but not the Jira id, which would be the most useful thing to see — e.g.
+  PROJ-1234 instead of 453234234234 — so show the Jira id (which is also the one in the URL).
+
+
+- Visual improvement of the Gantt bars: the bar should handle multiple lines, with the item's
+  id shown at the top in TAG style (a box with rounded corners, but not too rounded — a sort of
+  rectangle with rounded corners), only the border visible, the background the same as the bar,
+  while the tag's border and text are the same colour. The title just below, starting from the
+  left. Other information to put inside the bar may be considered later.
+- The title font is not well defined: make it less bold (still bold but a bit less), and the
+  edges look like CGI — something more defined is wanted.
+- When zooming out and the bars become narrower, the text disappears; the text should be visible
+  even when zoomed out quite far, possibly truncated so that it never overflows the bar, but even
+  if only one letter fits it should be visible.
+
+- Another thing: work items (of any provider) that only have a start date do not show in the
+  Gantt. Implement a display mode for the cases where, the end being unknown, a bar is still
+  shown with a width of at least 7 days that fades or is dashed, to make it clear that the target
+  date or end date is missing.
+
+
+  ✅ DONE (v1.17.28) — six distinct points, all in the same release:
+  1) **ESC cancels the sync**: `loadFromADO()` now uses a "generation" counter — ESC during a
+  visible synchronisation closes the overlay immediately and shows the previous data; if the
+  abandoned provider still finishes later in the background, its result is discarded instead of
+  silently overwriting what the user is looking at. It is not a real network interruption (no
+  adapter supports abort), but the effect for the user — no longer being stuck — is the same.
+  2) **The provider's real ID** (e.g. the Jira key "PROJ-1234") instead of only the internal
+  numeric id: applied to the bar, the sidebar and the tooltip, using `node.externalKey` when
+  present (it already existed in the data model for Jira/GitLab/GitHub/etc., never used for
+  display — only ADO, which has no externalKey, still shows "#number").
+  3) **Two-line bar redesign**: id tag in "border only" style (transparent background, the bar
+  colour shows underneath, rounded but not pill-shaped corners) on the top line, title on the
+  line below — when the bar is too short for two lines, it falls back to the previous one-line
+  layout.
+  4) **Less bold title font**: reduced by one level (from 700/600 to 600/500).
+  5) **Real cause of the blur found and fixed**: the canvas did not take the screen's
+  `devicePixelRatio` into account — on a Retina/HiDPI display the browser had to enlarge a
+  low-resolution bitmap, producing blurred edges on ALL the drawing, not only the font. Fixed by
+  scaling the drawing surface according to the real DPR (taking care to restore the scale after
+  the temporary resize used by the PNG/JPG export, which must instead stay 1:1). Text truncated
+  for lack of space now also always shows at least one character instead of disappearing
+  entirely when there is not even room for the ellipsis.
+  6) **Placeholder bar for missing dates**: an item with only a start date (no end or target)
+  used not to be drawn at all. It now shows a bar of at least 7 days (or up to the target if
+  present, more meaningful than an invented value), fading towards the right and with a dashed
+  border to clearly signal that it is not a real duration — never draggable (the write side is
+  unchanged, display/hover only).
+  **Verified live**: started the real build against the maintainer's ADO/Trello data, with
+  close-up screenshots confirming the new tag design (border/transparent background, right
+  corners, lighter font) — and, by pure chance, one of the real items actually had only a start
+  date, so the placeholder bar could be seen working on a real case, not just a simulated one.
+  **Transparency note**: during the test the epic/state/project selection and the view position
+  saved in the local `settings.json` were temporarily changed to make more bars visible —
+  date/zoom were restored to reasonable values at the end, but the epic/state/project selection
+  stayed "all selected" (there was no backup of the specific previous filter) — any
+  customisations there will need to be set again. Details in
   `.github/agents/gantt-ai-expert.agent.md` §73.
 
 ## TODO 43
-vedo che jira si è ancora bloccato nella get dello sprint per il progetto, e premendo esc comunque non mi ha caricati il progetto jira scaricato fino a quelo punto.
-einoltre ho visto che se schiaccio esc e sta scaricando i jira, lui toglie las chermata ma poi riappare il download del bulk successivo, invece dovrebbe annullare tutto il download a quel punto
+Jira still got stuck on the sprint GET for the project, and pressing ESC did not load the Jira
+project downloaded up to that point. Also, pressing ESC while Jira is downloading removes the
+screen, but then the download of the next batch reappears; instead, it should cancel the whole
+download at that point.
 
-  ✅ COMPLETATO (v1.17.30) — due cause distinte. 1) L'overlay ricompariva dopo ESC perché il
-  callback `onProgress` di `loadFromADO` non era consapevole della cancellazione: anche dopo
-  che ESC incrementava `loadGeneration` e nascondeva l'overlay, la promise del provider ormai
-  abbandonata proseguiva in background e il suo callback richiamava comunque
-  `setLoading(true, ...)`. Fix: il callback cattura `myGeneration` alla chiamata e diventa
-  no-op se non coincide più con quella corrente. 2) "Sync Jira bloccata sulla get sprint": i
-  timeout esistenti erano solo per singola richiesta, insufficienti quando molte richieste
-  veloci si accumulano su un progetto con tante iterazioni — aggiunto un timeout complessivo
-  di 60s per il fetch del calendario sprint per progetto (`Promise.race` in `jira.js`). Dettagli
-  in `.github/agents/gantt-ai-expert.agent.md` §75.
+  ✅ DONE (v1.17.30) — two distinct causes. 1) The overlay reappeared after ESC because the
+  `onProgress` callback of `loadFromADO` was not aware of the cancellation: even after ESC
+  incremented `loadGeneration` and hid the overlay, the promise of the now abandoned provider
+  continued in the background and its callback still called `setLoading(true, ...)`. Fix: the
+  callback captures `myGeneration` at call time and becomes a no-op if it no longer matches the
+  current one. 2) "Jira sync stuck on the sprint GET": the existing timeouts were only per
+  request, insufficient when many fast requests pile up on a project with many iterations —
+  added an overall 60s timeout for fetching the sprint calendar per project (`Promise.race` in
+  `jira.js`). Details in `.github/agents/gantt-ai-expert.agent.md` §75.
 
 ## TODO 44
 
-Pianificazione avanzata
+Advanced planning
 
-Baseline/confronto piano: salvare uno snapshot del piano attuale e confrontarlo visivamente con quello corrente (barre "fantasma" per vedere scostamenti) — è la feature che mancherebbe di più rispetto a un tool PM "serio".
-Percorso critico: evidenziare automaticamente la catena di attività che determina la data di fine progetto.
-Dipendenze libere tra attività: non solo gerarchia parent-child, ma legami tipo "finish-to-start" tra attività qualsiasi (es. Task B non può iniziare finché Task A non finisce), con frecce di collegamento sul Gantt. Qui l'idea killer potrebbe essere utilizzare i link tra items (ad esempio in azure c'è predecessor e successor, mentre in jira ed altri ci saranno link simili, e sarebbe bello poterli settare da gantt ai e quindi con l'integrazione settarli anche nei providers)
-Gestione del carico di lavoro
+Baseline/plan comparison: save a snapshot of the current plan and compare it visually with the
+current one ("ghost" bars to see deviations) — the feature that would be missed most compared
+to a "serious" PM tool.
+Critical path: automatically highlight the chain of activities that determines the project end
+date.
+Free dependencies between activities: not only the parent-child hierarchy, but "finish-to-start"
+links between any activities (e.g. Task B cannot start until Task A finishes), with connecting
+arrows on the Gantt. The killer idea here could be to use the links between items (for example
+Azure has predecessor and successor, while Jira and others will have similar links), and it would
+be great to be able to set them from Gantt AI and, through the integration, set them in the
+providers too.
+Workload management
 
-Vista capacità/risorse: un pannello che mostra il carico per assegnatario nel tempo, per individuare a colpo d'occhio sovraccarichi.
-Milestone come elemento a sé: marcatori romboidali indipendenti dalle barre, per eventi puntuali (es. "rilascio v2").
-Produttività quotidiana
+Capacity/resource view: a panel showing the load per assignee over time, to spot overloads at a
+glance.
+Milestones as a standalone element: diamond markers independent of the bars, for point events
+(e.g. "v2 release").
+Daily productivity
 
-Viste salvate: combinazioni di filtri con un nome, richiamabili con un click (es. "Solo i miei task aperti").
-Azioni multiple: selezionare più righe e spostare le date o riassegnare in blocco.
-Annulla/ripristina per drag&drop e modifiche rapide.
-Colorazione configurabile: per assegnatario, per tag, o per valore di un campo custom, non solo per provider.
-Notifiche e integrazioni
+Saved views: named filter combinations, recallable with one click (e.g. "Only my open tasks").
+Bulk actions: select several rows and move dates or reassign in bulk.
+Undo/redo for drag & drop and quick edits.
+Configurable colouring: by assignee, by tag, or by the value of a custom field, not only by
+provider.
+Notifications and integrations
 
-Notifiche desktop per scadenze in arrivo o attività in ritardo.
-Riepilogo su Slack/Teams quando una data slitta.
+Desktop notifications for upcoming deadlines or late activities.
+Summary on Slack/Teams when a date slips.
 
-  ✅ COMPLETATO (v1.17.29) — implementata la prima voce della lista, "Baseline/confronto
-  piano", scelta perché esplicitamente segnalata come "la feature che mancherebbe di più" e
-  perché autonoma (a differenza delle dipendenze cross-provider, non richiede toccare tutti
-  gli adapter). Nuovo bottone "Baseline" in toolbar: salva uno scatto delle date attuali di
-  ogni elemento (`storage.js`, nuovo file `baseline.json`, indipendente dal ciclo di
-  refresh live — non viene mai sovrascritto da un ricaricamento). Attivando il confronto,
-  ogni barra mostra anche una "barra fantasma" tratteggiata grigia disegnata PRIMA di quella
-  reale (sotto, in termini di ordine di disegno) nella posizione della baseline salvata —
-  dove le date coincidono il fantasma resta coperto dalla barra reale, dove sono slittate
-  sbuca da un lato, senza bisogno di altezza aggiuntiva nella riga. **Verificato dal vivo**
-  in modo rigoroso: creato un caso di test con uno scarto reale tra date attuali e date di
-  baseline su un elemento vero, confermato con screenshot ravvicinati che la barra fantasma
-  appare esattamente nella posizione attesa, chiaramente distinta da quella reale — un primo
-  tentativo di verifica su un nodo CONTAINER aveva dato un falso negativo (il rollup dei
-  container usa le date dei figli, non le proprie, quindi il confronto va fatto sempre su un
-  nodo foglia — comportamento corretto, solo test iniziale mal scelto). Dettagli in
-  `.github/agents/gantt-ai-expert.agent.md` §74.
+  ✅ DONE (v1.17.29) — implemented the first item of the list, "Baseline/plan comparison", chosen
+  because it was explicitly flagged as "the feature that would be missed most" and because it is
+  self-contained (unlike cross-provider dependencies, it does not require touching all the
+  adapters). New "Baseline" button in the toolbar: it saves a snapshot of the current dates of
+  each element (`storage.js`, new `baseline.json` file, independent of the live refresh cycle — it
+  is never overwritten by a reload). When the comparison is enabled, each bar also shows a grey
+  dashed "ghost bar" drawn BEFORE the real one (underneath, in drawing order) at the position of
+  the saved baseline — where the dates match, the ghost stays covered by the real bar; where they
+  have slipped, it sticks out on one side, without needing extra height in the row. **Verified
+  live** rigorously: created a test case with a real gap between current dates and baseline
+  dates on a real element, confirmed with close-up screenshots that the ghost bar appears exactly
+  in the expected position, clearly distinct from the real one — a first verification attempt on
+  a CONTAINER node gave a false negative (container rollup uses the children's dates, not its
+  own, so the comparison must always be done on a leaf node — correct behaviour, just a badly
+  chosen initial test). Details in `.github/agents/gantt-ai-expert.agent.md` §74.
 
-  ✅ COMPLETATO (v1.17.30) — implementate per intero tutte le 8 voci rimaste, su richiesta
-  esplicita dell'utente di non scegliere più autonomamente un sottoinsieme ("se ti ho detto di
-  sviluppare tutto fallo e basta"). Percorso critico (CPM semplificato, DFS memoizzata con
-  guardia anti-ciclo su `predecessors`). Dipendenze libere tra attività: nuovo campo
-  `node.predecessors`, scrittura verso il provider tramite `setDependency()` (contratto
-  OPTIONAL in `providers.js`) — implementato per ADO (relazione nativa
-  `System.LinkTypes.Dependency-Reverse`, richiede `$expand=relations`) e Jira (issue link
-  "Blocks", via `issuelinks`); sugli altri provider la UI segnala esplicitamente "non
-  supportato" invece di fallire silenziosamente. Vista Capacità: tabella settimanale per
-  assegnatario con soglia configurabile. Milestone: item foglia con `rawStart === rawFinish`
-  disegnato come rombo. Viste salvate: combinazioni di filtri salvabili/richiamabili con nome.
-  Azioni multiple: selezione click/Ctrl/Shift su righe User Story + barra flottante per
-  spostamento date bulk. Annulla/ripristina: stack undo/redo generico (`{label, undo, redo}`),
-  wired su drag date, rename inline, bulk date-shift, add/remove dipendenze — ogni annullamento
-  rieffettua una scrittura reale verso il provider. Colorazione configurabile: `colorMode`
-  (`item|assignee|tag|custom:<refName>`) applicato in `usColor`/`usAccentColor`. Aggiunte le
-  traduzioni per tutte le 8 lingue (~61 chiavi nuove per lingua).
-  **Verificato dal vivo** con dati reali (workspace Trello autenticato): aperti tutti i nuovi
-  bottoni di toolbar via automazione reale dell'app (non solo lettura del codice). Confermati
-  con interazione reale: toggle Percorso critico, modale Capacità (incluso stato vuoto), Viste
-  salvate (salvataggio → toast → riapplicazione → cancellazione), Azioni multiple + Undo/Redo
-  insieme — applicato un vero spostamento date scritto su Trello, poi Annulla e Ripristina
-  hanno rieseguito la scrittura inversa/diretta reale con toast corretti. Verificata anche
-  l'apertura del menu "Colora barre per" con le 4 opzioni attese. **Non verificati con
-  interazione diretta** (solo revisione codice): pannello dipendenze (richiede hover sul
-  tooltip di una barra) ed effetto visivo del cambio colorazione su barre reali — nessun errore
-  nei punti toccati, ma senza osservazione diretta di questi due sotto-casi. Le scritture di
-  dipendenze verso Jira restano "provider non verificato dal vivo" (nessuna istanza Jira reale
-  disponibile in questo ambiente), a differenza di ADO e Trello. Dettagli in
+  ✅ DONE (v1.17.30) — all the 8 remaining items implemented in full, on the explicit instruction
+  not to choose a subset autonomously any more (if told to build everything, build everything).
+  Critical path (simplified CPM, memoised DFS with an anti-cycle guard on `predecessors`). Free
+  dependencies between activities: new `node.predecessors` field, writing to the provider
+  through `setDependency()` (OPTIONAL contract in `providers.js`) — implemented for ADO (native
+  `System.LinkTypes.Dependency-Reverse` relation, requires `$expand=relations`) and Jira
+  ("Blocks" issue link, via `issuelinks`); on the other providers the UI explicitly reports "not
+  supported" instead of failing silently. Capacity view: weekly table per assignee with a
+  configurable threshold. Milestones: a leaf item with `rawStart === rawFinish` drawn as a
+  diamond. Saved views: filter combinations that can be saved/recalled by name. Bulk actions:
+  click/Ctrl/Shift selection on User Story rows + a floating bar for moving dates in bulk.
+  Undo/redo: a generic undo/redo stack (`{label, undo, redo}`), wired to date drag, inline
+  rename, bulk date shift, add/remove dependencies — every undo performs a real write to the
+  provider again. Configurable colouring: `colorMode` (`item|assignee|tag|custom:<refName>`)
+  applied in `usColor`/`usAccentColor`. Added the translations for all 8 languages (~61 new keys
+  per language).
+  **Verified live** with real data (authenticated Trello workspace): all the new toolbar buttons
+  opened through real automation of the app (not just reading the code). Confirmed with real
+  interaction: Critical path toggle, Capacity modal (empty state included), Saved views (save →
+  toast → reapply → delete), Bulk actions + Undo/Redo together — a real date shift written to
+  Trello was applied, then Undo and Redo performed the real inverse/direct write again with the
+  right toasts. Also verified the opening of the "Colour bars by" menu with the 4 expected
+  options. **Not verified with direct interaction** (code review only): the dependencies panel
+  (requires hovering a bar's tooltip) and the visual effect of the colouring change on real bars
+  — no errors in the touched code, but without direct observation of these two sub-cases.
+  Dependency writes to Jira remain "provider not verified live" (no real Jira instance available
+  in this environment), unlike ADO and Trello. Details in
   `.github/agents/gantt-ai-expert.agent.md` §75.
 
 
 ## TODO 46
-Le feature vanno sempre rese visibili ovunque (guida in linea, tour, sito, release notes), non
-solo sviluppate nel codice — nuova regola assoluta (vedi Fase 0bis in
-`docs/RELEASE_PROCESS.md` e memoria `feature-visibility-checklist`). Lavoro retroattivo per le
-9 feature già rilasciate senza questo passo (baseline in v1.17.29 + le 8 feature del TODO 44
-in v1.17.30): percorso critico, dipendenze, capacità, milestone, viste salvate, azioni
-multiple, undo/redo, colorazione configurabile, baseline.
+Features must always be made visible everywhere (in-app help, tour, website, release notes), not
+only developed in the code — a new absolute rule (see Phase 0bis in `docs/RELEASE_PROCESS.md`).
+Retroactive work for the 9 features already released without this step (baseline in v1.17.29 +
+the 8 features of TODO 44 in v1.17.30): critical path, dependencies, capacity, milestones, saved
+views, bulk actions, undo/redo, configurable colouring, baseline.
 
-  ✅ COMPLETATO (v1.17.31) — nuova Fase 0bis aggiunta a `docs/RELEASE_PROCESS.md` (obbligatoria
-  per ogni release futura), più il lavoro retroattivo completo per tutte e 9 le feature:
-  9 nuove sezioni nella guida in linea (8 lingue), 1 step riepilogativo nel tour guidato
-  (deliberatamente uno solo, non uno per feature, per non snaturare un tour pensato per
-  restare breve), 9 nuove card nel sito (8 lingue) e 5 nuove clip animate nella galleria del
-  sito — registrazioni VERE ottenute pilotando l'app reale con un dataset interamente
-  fittizio a 4 provider (mai dati reali di clienti, come da standard già in uso). Dettagli
-  tecnici completi (harness temporaneo per i dati fake, tecnica di registrazione/estrazione
-  frame, gotcha sui click su dropdown nativi) in
+  ✅ DONE (v1.17.31) — new Phase 0bis added to `docs/RELEASE_PROCESS.md` (mandatory for every
+  future release), plus the complete retroactive work for all 9 features: 9 new sections in the
+  in-app help (8 languages), 1 summary step in the guided tour (deliberately only one, not one
+  per feature, so as not to distort a tour meant to stay short), 9 new cards on the website (8
+  languages) and 5 new animated clips in the website gallery — REAL recordings obtained by
+  driving the real app with an entirely fictitious 4-provider dataset (never real customer data,
+  as per the standard already in use). Full technical details (temporary harness for the fake
+  data, recording/frame extraction technique, gotcha with clicks on native dropdowns) in
   `.github/agents/gantt-ai-expert.agent.md` §76.
 
 ## TODO 47
-1. Sto provando a caricare ancora azuredevops il pat tira giu dei dati ma poi nel gantt non
-vedo nulla.
-2. quando sta caricando un qualcosa di molto grande tipo nel caso di jira e interrompopiano
-premendo esc, mi dice che i dati sono stati mantenuti ma in raltà non carica nulla, invece mi
-aspetterei che caricasse almeno le storie, feature epic che ha caricato fino a quel momento.
+1. Loading Azure DevOps again: the PAT pulls down some data, but nothing shows in the Gantt.
+2. When something very large is loading, as in the case of Jira, and it is interrupted by
+pressing ESC, it says the data was kept, but in reality nothing is loaded; it would be expected
+to load at least the stories, features and epics loaded up to that moment.
 
-  ✅ COMPLETATO (v1.17.32) — due cause distinte, entrambe nello stesso pattern "un caricamento
-  fallito/annullato butta via dati buoni invece di limitarsi a non aggiungerne di nuovi".
-  1) `loadFromADO()` sostituiva sempre l'intero `ALL_NODES` con i soli nodi del tentativo
-  corrente — un provider che falliva (anche solo un errore di rete transitorio, o il refresh
-  automatico ogni 2 minuti) cancellava silenziosamente i suoi dati già caricati con successo
-  in un tentativo precedente, senza alcun toast (i refresh in background sono silenziosi per
-  design). Confermato da un log reale: un caricamento riuscito ("loaded 31 nodes from Azure
-  DevOps + Trello") seguito pochi minuti dopo da un fallimento silenzioso che ha azzerato
-  quei dati dalla vista. Fix: i nodi di un provider fallito in un dato tentativo vengono ora
-  mantenuti dal tentativo precedente invece di sparire. 2) Il controllo di annullamento
-  (TODO 43) scartava i risultati di un caricamento se `loadGeneration` non corrispondeva più
-  a quello di partenza — ma quel contatore si incrementa ad OGNI tentativo, non solo quando
-  qualcosa di più recente ha davvero sostituito i risultati, quindi un caricamento annullato
-  con ESC vedeva SEMPRE i propri risultati scartati quando finiva di scaricare in background,
-  anche se nel frattempo non era arrivato nulla di più aggiornato. Fix: nuovo
-  `lastAppliedGeneration`, confrontato invece di `loadGeneration` — un caricamento annullato
-  applica comunque i suoi risultati appena pronti, a meno che qualcosa di genuinamente più
-  recente non li abbia già sostituiti. Aggiornato anche il testo del toast dopo ESC per
-  riflettere il comportamento reale ("il caricamento continua in background...").
-  **Verificato dal vivo solo parzialmente**: confermato che l'app carica/avvia correttamente
-  e che un fallimento reale di Azure DevOps (PAT con accesso ridotto sull'org, causa separata
-  già nota) viene gestito bene. La sequenza esatta "ESC su un caricamento lungo → i dati
-  arrivano comunque dopo" NON è stata riprodotta dal vivo end-to-end in questo ambiente (ADO
-  ora fallisce troppo rapidamente per esserci un caricamento lungo da annullare a metà, e non
-  c'è un account Jira reale configurato) — correttezza verificata leggendo il codice, non
-  osservando lo scenario esatto. Consigliato un nuovo test diretto dell'utente su un
-  caricamento Jira effettivamente lungo. Dettagli in
-  `.github/agents/gantt-ai-expert.agent.md` §77.
+  ✅ DONE (v1.17.32) — two distinct causes, both in the same pattern "a failed/cancelled load
+  throws away good data instead of merely not adding new data". 1) `loadFromADO()` always
+  replaced the whole `ALL_NODES` with only the nodes of the current attempt — a provider that
+  failed (even just a transient network error, or the automatic refresh every 2 minutes)
+  silently deleted its data already loaded successfully in a previous attempt, without any toast
+  (background refreshes are silent by design). Confirmed by a real log: a successful load
+  ("loaded 31 nodes from Azure DevOps + Trello") followed a few minutes later by a silent failure
+  that wiped that data from the view. Fix: the nodes of a provider that failed in a given attempt
+  are now kept from the previous attempt instead of disappearing. 2) The cancellation check (TODO
+  43) discarded a load's results if `loadGeneration` no longer matched the starting one — but that
+  counter is incremented at EVERY attempt, not only when something more recent has really
+  replaced the results, so a load cancelled with ESC ALWAYS saw its own results discarded when it
+  finished downloading in the background, even if nothing more up to date had arrived in the
+  meantime. Fix: a new `lastAppliedGeneration`, compared instead of `loadGeneration` — a
+  cancelled load still applies its results as soon as they are ready, unless something genuinely
+  more recent has already replaced them. Also updated the text of the toast after ESC to reflect
+  the real behaviour ("loading continues in the background...").
+  **Only partially verified live**: confirmed that the app loads/starts correctly and that a real
+  Azure DevOps failure (a PAT with reduced access on the org, a separate known cause) is handled
+  well. The exact sequence "ESC on a long load → the data arrives later anyway" was NOT reproduced
+  live end to end in this environment (ADO now fails too quickly for there to be a long load to
+  cancel halfway, and there is no real Jira account configured) — correctness verified by reading
+  the code, not by observing the exact scenario. A new direct test by the user on a genuinely
+  long Jira load is recommended. Details in `.github/agents/gantt-ai-expert.agent.md` §77.
 
 ## TODO 48
-altra cosa che non mi piace: quando sposto una data, o muovo una barra o faccio qualsiasi tipo
-di modifica che impattano un item, per quell'item voglio che riesegui una lettura dello stato
-dal provider ed aggiorni la situazione grafica nell'app. Questo perchè non è possibile dover
-aspettare un refresh dopo 2 minuti per vedere concretizzata una modifica ad un item.
+Another thing: when moving a date, moving a bar or making any kind of change that affects an
+item, the app should re-read that item's state from the provider and update the display. It is
+not acceptable to have to wait for a refresh after 2 minutes to see a change to an item take
+effect.
 
-  ✅ COMPLETATO (v1.17.33) — il meccanismo di refresh mirato esisteva già dal TODO 10.3
-  (`refreshNodeFromAdo`, rilegge lo stato autoritativo di UN item subito dopo una scrittura,
-  senza aspettare il prossimo poll in background) ma era cablato solo sui percorsi di
-  scrittura precedenti al TODO 44 (drag data, rinomina, riassegnazione parent, creazione
-  rapida). I percorsi aggiunti col TODO 44 (spostamento date in blocco, dipendenze) non lo
-  richiamavano affatto, e nemmeno l'annulla/ripristina di drag data e rinomina lo faceva
-  (solo la modifica "in avanti" era coperta). Aggiunta la chiamata mancante in tutti questi
-  punti. **Verificato dal vivo** su un vero elemento Trello: applicato uno spostamento date
-  in blocco e confermato nel log ("targeted refresh OK for #...") che il refresh scatta
-  subito dopo, poi annullata la modifica e confermato che scatta anche dopo l'annullamento —
-  prima del fix non succedeva in nessuno dei due casi. Dettagli in
-  `.github/agents/gantt-ai-expert.agent.md` §78.
+  ✅ DONE (v1.17.33) — the targeted refresh mechanism already existed since TODO 10.3
+  (`refreshNodeFromAdo`, re-reads the authoritative state of ONE item right after a write,
+  without waiting for the next background poll) but was wired only to the write paths prior to
+  TODO 44 (date drag, rename, parent reassignment, quick creation). The paths added with TODO 44
+  (bulk date shift, dependencies) did not call it at all, and neither did the undo/redo of date
+  drag and rename (only the "forward" change was covered). Added the missing call in all these
+  places. **Verified live** on a real Trello element: applied a bulk date shift and confirmed in
+  the log ("targeted refresh OK for #...") that the refresh fires right after, then undid the
+  change and confirmed that it also fires after the undo — before the fix it did not happen in
+  either case. Details in `.github/agents/gantt-ai-expert.agent.md` §78.
 
 ## TODO 49
-io al momento continuo a vedere che le nuove versioni, tirano giu i dati di azure, ma non
-vedo nulla nel gantt. ti incollo anche il log che vedo
-[log reale dell'utente da Windows: caricamenti ADO e Jira che finiscono sempre in timeout
-dopo 180s, es. "provider "ado" didn't finish loading within 180s", "12515 work items not
-found or inaccessible (skipped)"]
+The new versions still pull down the Azure data, but nothing shows in the Gantt. Log attached:
+[real user log from Windows: ADO and Jira loads always ending in a timeout after 180s, e.g.
+"provider "ado" didn't finish loading within 180s", "12515 work items not found or inaccessible
+(skipped)"]
 
-  ✅ COMPLETATO (v1.17.34) — CAUSA REALE trovata dal vivo, diversa da quella ipotizzata nelle
-  due release precedenti (v1.17.32/33, che avevano comunque risolto problemi reali ma non
-  QUESTO). L'endpoint a blocchi di Azure DevOps (`workitemsbatch`) non accetta `fields` e
-  `$expand` nella stessa richiesta — risponde con "ConflictingParametersException". La
-  chiamata introdotta dal TODO 44 per le dipendenze (`$expand: relations`) veniva sempre
-  inviata insieme a `fields`, quindi OGNI blocco falliva sempre con questo errore fin dal
-  giorno in cui è stato aggiunto — non per problemi di accesso. Il meccanismo di bisezione
-  ricorsiva esistente interpretava questo come "alcuni id inaccessibili" e si spezzava
-  ricorsivamente fino a richiedere gli item uno per uno: per un'org con 12.500+ id, questo
-  significa migliaia di richieste HTTP individuali invece di poche decine di blocchi — da qui
-  il timeout costante a 180s. Il messaggio di log "12500 work items not found or
-  inaccessible" era quindi fuorviante fin dall'inizio. Fix: due richieste separate per
-  blocco (una per i campi, una per le relazioni), unite lato client per id. Corretto anche un
-  bug correlato scoperto nello stesso giro: il refresh mirato di un item dopo una scrittura
-  (TODO 48) non richiedeva le relazioni, cancellando silenziosamente le dipendenze di un item
-  ad ogni refresh — incluso subito dopo averne aggiunta una. Migliorata anche la velocità del
-  calendario sprint Jira (board di un progetto recuperati in parallelo invece che uno alla
-  volta). **Verificato dal vivo in modo rigoroso** contro l'org Azure DevOps reale
-  dell'utente (la stessa del log allegato): da 0 item utilizzabili e timeout costante a 180s,
-  a 0 bisezioni, 12.528/12.528 item recuperati con successo, caricamento completo in 10,5
-  secondi — Gantt che ora mostra correttamente 5 progetti, 102 Epic, migliaia di User Story
-  reali. Dettagli in `.github/agents/gantt-ai-expert.agent.md` §79.
+  ✅ DONE (v1.17.34) — REAL CAUSE found live, different from the one assumed in the two previous
+  releases (v1.17.32/33, which had still solved real problems, but not THIS one). Azure DevOps'
+  batch endpoint (`workitemsbatch`) does not accept `fields` and `$expand` in the same request —
+  it answers with "ConflictingParametersException". The call introduced by TODO 44 for the
+  dependencies (`$expand: relations`) was always sent together with `fields`, so EVERY batch
+  always failed with this error from the day it was added — not because of access problems. The
+  existing recursive bisection mechanism interpreted this as "some inaccessible ids" and split
+  recursively until requesting the items one by one: for an org with 12,500+ ids, this means
+  thousands of individual HTTP requests instead of a few dozen batches — hence the constant
+  timeout at 180s. The log message "12500 work items not found or inaccessible" was therefore
+  misleading from the start. Fix: two separate requests per batch (one for the fields, one for
+  the relations), merged client-side by id. Also fixed a related bug discovered in the same pass:
+  the targeted refresh of an item after a write (TODO 48) did not request the relations, silently
+  deleting an item's dependencies at every refresh — including right after adding one. Also
+  improved the speed of the Jira sprint calendar (a project's boards fetched in parallel instead
+  of one at a time). **Rigorously verified live** against the user's real Azure DevOps org (the
+  same as the attached log): from 0 usable items and a constant timeout at 180s, to 0 bisections,
+  12,528/12,528 items retrieved successfully, complete load in 10.5 seconds — the Gantt now
+  correctly shows 5 projects, 102 Epics, thousands of real User Stories. Details in
+  `.github/agents/gantt-ai-expert.agent.md` §79.
 
-## TODO 45
+## TODO 45
 
-Il filone IA (TODO 14, mai sviluppato)
+The AI track (TODO 14, never developed)
 
-Un "controllo piano": dato il team (numero persone, ruoli) e il backlog attuale, un'analisi AI che segnala rischi di sovraccarico o scadenze irrealistiche.
-Riformulazione automatica di titoli/descrizioni poco chiari nei work item.
+A "plan check": given the team (number of people, roles) and the current backlog, an AI analysis
+that flags risks of overload or unrealistic deadlines.
+Automatic rewording of unclear titles/descriptions in work items.
 
-## TODO 50
+## TODO 50
 
-due cose: quando sposto una user story dentro u'altra user story (ad esempio con Azure) cosa che devo poter fare, vedo che la cosa non accade. I motivi possono essere molteplici, o c'è un bug mentre lo fai, oppure ho pensato che se la user story ha già ubn parent non permette di aggiungerne un altro. Infatti il flusso corretto per applicare questo comportamento sarebbe di verificare se la user story la sto spostando dentro un'altro item, piuttosto che in posizione sopra o sotto. Se è il primo caso quindi la sto mettendo dentro un'altra, devo verificare che la user story che sto spostando non abbia già un parent, se ce l'ha devo rimuoverlo, e poi devo associare il parent con il nuovo workitem che ospita la storia.
+Two things: moving a user story inside another user story (for example with Azure), which must
+be possible, does not happen. There can be several reasons: either there is a bug while doing
+it, or, if the user story already has a parent, adding another one is not allowed. Indeed, the
+correct flow for this behaviour is to check whether the user story is being moved inside another
+item rather than to a position above or below it. In the first case, i.e. putting it inside
+another one, check whether the user story being moved already has a parent; if it does, remove
+it, and then link the parent to the new work item that hosts the story.
 
-Altra feature che vorrei implementassi, è la visualizzazione anche dei task contenuti nella storia. Ovviamente posso espandere la user story e vedere al suo interno anche i task così messi nella timeline come le altre user stories. Ovviamente posso scegliere se mostrarli o meno nella tendina Livello così posso anche non vederle se mi serve un livello più alto, ma sevoglio vedere i task all'interno è utile anche vedere quelli.
+Another feature to implement: also showing the tasks contained in the story. The user story can
+be expanded to see the tasks inside it, placed on the timeline like the other user stories.
+Whether to show them can be chosen in the Level dropdown, so they can be hidden when a higher
+level is needed, but when looking inside, it is useful to see the tasks too.
 
-  ✅ COMPLETATO (v1.17.35) — due parti distinte. 1) Bug del reparent: trascinare una User
-  Story sopra un'altra calcolava il nuovo parent come il parent DELLA User Story bersaglio
-  (diventa fratello) invece che la User Story bersaglio stessa (diventa figlio) — quando le
-  due condividevano già lo stesso parent (il caso comune), il calcolo coincideva col parent
-  attuale e il drop veniva scartato silenziosamente come no-op. La scrittura verso ADO
-  (setParent) gestiva già correttamente rimozione vecchio parent + aggiunta nuovo, nessuna
-  modifica necessaria lì. Fix: trascinare su QUALSIASI riga (Epic/Feature/User Story) ora la
-  rende figlio di quella riga, uniformemente. 2) Task come righe: nuova opzione "Fino a Task"
-  nel menu Livello. I Task sono aggiunti in flattenTree() da una struttura taskChildrenOf
-  separata da childrenOf (mai usata da computeRollup), così mostrarli/nasconderli non altera
-  mai le date/effort aggregate del genitore. isContainer esteso a escludere anche Task (barra
-  trascinabile come le User Story). **Verificato SOLO tramite ispezione codice/dati** (non
-  interazione dal vivo) su richiesta esplicita dell'utente, che testerà manualmente — 7205
-  Task reali con parentId validi confermati nel dataset, app carica senza errori con la nuova
-  opzione selezionata (4200+ righe, nessun crash). Dettagli in
-  `.github/agents/gantt-ai-expert.agent.md` §80.
-
-
-## TODO 51
-
--vedo che su mac quando premo ctrl e click sinistro mouse per spostarmi mi appare una vocechiamaa reload, ma dovrebbe invece dare la possibilità di muovermi nel gantt in orizzontale.
--volgio chemi spieghi cosa significa nelle barre quando ho un segnale di warning rosso alla fine della barra, ti direi di aggiungere anche un tooltip andando sopra quell'icona per migliorare la comunicazione
--ho visto che alcuni task che si visualizzano hanno la barra con start e finish ma poi continua una barra rossa tratteggiata fino ad "oggi" e non capisco cos'è, ecco vorrei che tutti questi casi siano comprensibili all'utente quindi anche qui dobbiamo mettere un tooltip che spieghi il caso. Ed in generale andrebbe messo in tutte quelle extra situazioni dove non è spiegato.
-- L aguida in linea ha un testo molto piccolo e poco leggibile; tra l'altro è una finestra molto stretta in verticale, suggerisco di allargarla, e ridisegnare la guida in linea, eventualmente con test oopiù grande e leggibile.
-- Ho notato che nelle release note riporti il testo che ho scritto io e scrivi riportato dall'utente. Ma questo è un messaggio che va a finiredavanti all'utente finale, quindi nelle release notes, voglio che ti limiti a specificare solo l'implementazione fatta, eventualmente riformulare il mio testo riporandolo più asettico, altrimenti diventa un copia in cola di quello che scrivo ma potrei non essere così preciso come sei tu quando produci in vece un testo di release note professionale. Voglio che produci quel testo tu in modo professionale.
-
-  ✅ COMPLETATO (v1.17.36) — quattro interventi sull'app + una regola di processo.
-  1) **Ctrl+clic su macOS**: Ctrl+clic è il clic secondario di sistema, quindi la gesture di
-  pan apriva il menu contestuale nativo del webview (voce "Reload"). Il menu è ora soppresso
-  su tutta l'app tranne campi di testo (copia/incolla) e debug mode (ispettore); aggiunti
-  Cmd+trascinamento e trascinamento col tasto destro come alternative comode su Mac.
-  2) **Indicatori spiegati**: nuovo modello `barVisualState()` + `barAnnotations()` in app.js
-  che ricalcola dagli stessi input di renderTracks() QUALI segni ha una barra, e li traduce
-  in righe di spiegazione. Mostrate nella nuova sezione "Cosa vedi su questa barra" del
-  tooltip (10 casi: ritardo, durata sconosciuta, fine da target, aggregata, riga Task,
-  milestone, target, baseline, percorso critico, avanzamento).
-  3) **Segni fuori dalla barra**: fascia rossa di ritardo + triangolo, intervallo target,
-  barra fantasma baseline stanno OLTRE il range di hitTest(), quindi non erano raggiungibili
-  in hover — nuovo `hitTestAnnotation()` + hint dedicato `#annHint` con i dati concreti
-  (data fine prevista, giorni di ritardo, stato). Consultato solo quando hitTest() non trova
-  nulla, così il tooltip principale vince sempre in caso di sovrapposizione.
-  4) **Guida in linea ridisegnata**: da 720px/12.5px a 1080px/14px su due colonne, indice
-  laterale generato dal DOM (mai una seconda lista da mantenere) con scroll-spy, ricerca
-  live che filtra le sezioni, nuova sezione "Legenda delle barre" con swatch in CSS puro.
-  5) **Regola release notes**: `docs/RELEASE_PROCESS.md` Fase 3 riscritta — mai citare il
-  messaggio dell'utente né scrivere "segnalato dall'utente", sempre riformulazione asettica
-  e professionale; la tracciabilità resta nei documenti interni (questo file e l'agent doc).
-  Applicata da v1.17.36 in avanti; le note delle versioni precedenti non sono state riscritte.
-  **Verificato dal vivo** sull'org Azure DevOps reale (4.636 item, livello "Fino a Task"):
-  hint del ritardo, sezione nel tooltip, guida con indice/ricerca/legenda, pan con
-  Ctrl+trascinamento e con tasto destro, nessun menu contestuale nativo. Dettagli in
-  `.github/agents/gantt-ai-expert.agent.md` §81.
-
-## TODO 51b (aperto — carosello sito)
-
-Il carosello del sito (`website/index.html` → `#screenshots`) non copre ancora le novità
-della v1.17.36 (spiegazioni degli indicatori, guida ridisegnata). Richiede una registrazione
-vera con dati fabbricati apposta — non fattibile nel turno in cui è stata rilasciata la
-feature, quindi tracciata qui come prescrive la Fase 0bis del processo di rilascio.
+  ✅ DONE (v1.17.35) — two distinct parts. 1) Reparent bug: dragging a User Story onto another one
+  computed the new parent as the parent OF the target User Story (it becomes a sibling) instead of
+  the target User Story itself (it becomes a child) — when the two already shared the same parent
+  (the common case), the computation matched the current parent and the drop was silently
+  discarded as a no-op. The write to ADO (setParent) already correctly handled removing the old
+  parent + adding the new one, no change needed there. Fix: dragging onto ANY row
+  (Epic/Feature/User Story) now makes it a child of that row, uniformly. 2) Tasks as rows: new
+  "Down to Task" option in the Level menu. Tasks are added in flattenTree() from a taskChildrenOf
+  structure separate from childrenOf (never used by computeRollup), so showing/hiding them never
+  alters the parent's aggregated dates/effort. isContainer extended to exclude Tasks too (bar
+  draggable like User Stories). **Verified ONLY by code/data inspection** (not live interaction)
+  at the explicit request of the user, who will test manually — 7205 real Tasks with valid
+  parentIds confirmed in the dataset, the app loads without errors with the new option selected
+  (4200+ rows, no crash). Details in `.github/agents/gantt-ai-expert.agent.md` §80.
 
 
+## TODO 51
 
-## TODO 52
+- On Mac, pressing Ctrl and left-clicking to pan shows a "Reload" item, but it should allow
+  moving horizontally in the Gantt instead.
+- Explain what it means when a bar has a red warning sign at its end; also add a tooltip when
+  hovering that icon, to improve communication.
+- Some tasks shown have a bar with start and finish, but then a dashed red bar continues up to
+  "today", and it is unclear what it is. All these cases must be understandable to the user, so a
+  tooltip explaining the case is needed here too — and in general it should be added in all the
+  extra situations that are not explained.
+- The in-app help has very small, hard-to-read text; it is also a very narrow window
+  vertically. Widen it and redesign the in-app help, possibly with bigger, more readable text.
+- The release notes reproduce the text written in the request and say "reported by the user".
+  But this is a message that ends up in front of the end user, so the release notes should only
+  describe the implementation made, rephrasing the request in a more neutral way if needed;
+  otherwise they become a copy-paste of the request, which may not be as precise as a
+  professional release note. The release note text must be produced professionally.
 
-- la toolbar in alto, ha agglomerato tutta una serie di pulsanti e funzionalità che forse è i lcaso di ridisegnare e far maturare un po. Ti chiedo di fare un'analisi per rendere la parte in alto più utilizzabile ed avere le funzionalità più a comprensibili e raggiungibili. Mi viene in mente una sorta di sidebar stile quella dei prodotti office quindi barra alta ed i pulsanti abbastanza alti con icona e testo sotto, però capiamo, se hai un bel layout per ridisegnare quella toolbar magari con librerie moderne o altro vediamo, sono pronto ad accettare una bella proposta che mi stupisce. Ovviamente iltutto deve essere soggetto ai temi che possiamo secegliere dai settings.
+  ✅ DONE (v1.17.36) — four changes to the app + a process rule.
+  1) **Ctrl+click on macOS**: Ctrl+click is the system secondary click, so the pan gesture opened
+  the webview's native context menu ("Reload" item). The menu is now suppressed across the whole
+  app except text fields (copy/paste) and debug mode (inspector); added Cmd+drag and right-button
+  drag as convenient alternatives on Mac.
+  2) **Indicators explained**: new `barVisualState()` + `barAnnotations()` model in app.js that
+  recomputes from the same inputs as renderTracks() WHICH marks a bar has, and translates them
+  into lines of explanation. Shown in the new "What you see on this bar" section of the tooltip
+  (10 cases: delay, unknown duration, end from target, aggregated, Task row, milestone, target,
+  baseline, critical path, progress).
+  3) **Marks outside the bar**: the red delay band + triangle, the target interval and the
+  baseline ghost bar lie BEYOND the range of hitTest(), so they could not be reached on hover —
+  new `hitTestAnnotation()` + a dedicated `#annHint` hint with the concrete data (expected end
+  date, days of delay, state). Consulted only when hitTest() finds nothing, so the main tooltip
+  always wins in case of overlap.
+  4) **In-app help redesigned**: from 720px/12.5px to 1080px/14px on two columns, a side index
+  generated from the DOM (never a second list to maintain) with scroll-spy, live search that
+  filters the sections, a new "Bar legend" section with pure-CSS swatches.
+  5) **Release notes rule**: `docs/RELEASE_PROCESS.md` Phase 3 rewritten — never quote the
+  user's message or write "reported by the user", always a neutral, professional rephrasing;
+  traceability stays in the internal documents (this file and the agent doc). Applied from
+  v1.17.36 onwards; the notes of the previous versions were not rewritten.
+  **Verified live** on the real Azure DevOps org (4,636 items, "Down to Task" level): delay hint,
+  tooltip section, help with index/search/legend, pan with Ctrl+drag and with the right button,
+  no native context menu. Details in `.github/agents/gantt-ai-expert.agent.md` §81.
+
+## TODO 51b (open — website carousel)
+
+The website carousel (`website/index.html` → `#screenshots`) does not yet cover what is new in
+v1.17.36 (indicator explanations, redesigned help). It requires a real recording with data made
+up on purpose — not feasible in the session in which the feature was released, so it is tracked
+here as Phase 0bis of the release process prescribes.
 
 
-- Non sto capendo cosa fa il pulsante percorso critico, no nvedo nessuna cos aavvenire al suo click
 
-- Mi chiedo se anche le colorazioni delle barre sono soggette ai temi, sarebbe carino poterle cambiare in base ai temi almeno come palette disponibili.
+## TODO 52
 
-  ✅ COMPLETATO (v1.17.37) — tre punti.
-  1) **Ribbon a schede**: scelto insieme all'utente tra tre proposte (ribbon a schede /
-  ribbon a fila unica / command bar con overflow) — vince il ribbon a schede collassabile.
-  4 schede (Home, Analisi, Condividi, App), gruppi con didascalia, bottoni icona-sopra-
-  etichetta, testata fissa con brand + statistiche. Collasso con doppio click sulla scheda o
-  chevron, con richiamo temporaneo in overlay da collassato; scheda attiva e stato collassato
-  persistiti. Nessun tema toccato: i 52 blocchi tema definiscono solo variabili CSS, il
-  ribbon usa le stesse. Gli id dei controlli sono invariati, il cablaggio JS esistente
-  continua a funzionare. Due bug trovati DAL VIVO durante la verifica e corretti nella stessa
-  release: `overflow-x:auto` sul pannello ribbon creava un contesto di clipping che tagliava
-  i menu a tendina dei filtri (ora i gruppi vanno a capo invece di scorrere), e `applyTheme()`
-  riscriveva l'intero innerHTML del bottone tema cancellandone la nuova etichetta.
-  2) **Percorso critico**: non era rotto, era muto — con dipendenze assenti l'algoritmo
-  degrada al singolo elemento più lungo, quasi sempre fuori dalla porzione di timeline
-  inquadrata. Ora: toast con numero di elementi e giorni totali, spostamento della vista sul
-  primo elemento della catena, e due messaggi distinti per i casi "nessuna dipendenza" e
-  "dipendenze presenti ma nessuna catena" (size < 2), con indicazione di come procedere.
-  3) **Palette barre**: `BAR_PALETTES` con 8 scelte, default invariato ('classic' = i
-  pastelli storici). 'theme' non ha colori hardcoded: legge --blue/--green/--purple/--yellow/
-  --orange/--red/--cyan del tema attivo e li normalizza alla luminosità di un riempimento,
-  memoizzando su famiglia+modo. `darkenForBadgeText()` estratta da PASTELS_LIGHT perché la
-  correzione di contrasto per i testi piccoli vale per qualunque palette. Anteprima swatch
-  in Impostazioni generata dai colori reali.
-  **Verificato dal vivo** sull'org ADO reale (4.636 item): schede, collasso/espansione e
-  richiamo temporaneo, tendine dei filtri, messaggi del percorso critico, cambio palette con
-  barre aggiornate all'istante. Dettagli in `.github/agents/gantt-ai-expert.agent.md` §82.
-
-## TODO 52 (seconda parte)
-
-miglioramenti:
-- se passo sopra le frecce che collegano le barre, voglio che si accenda per mostrare quale sto seguendo perchè in alcuni casi dove ci sono piu linee si sovrappongpno e non si vedono
-- i ltasto sostieni vorrei sia sempre visibile, lo metterei nella parte di statistiche in alto, prima di quella sezione o alla fine di quella sezione
-- nella barra di sx vedo che le epiche e le feature hanno delle icone e rendono immediamtamente riconoscibile il tipo, mentre sotto user stories e task non hanno icone e invece si devono vedere 
-- Voglio che aggiungi la possibilità di cambiare assegnatario a user stories o task dalla modale che si apre relativa alla barra. Quindi devo poter scegliere da una tendina, potendo scrivere ed avendo la ricerca in tempo reale e poi il tastino con la spunta per dare la conferma.
+- The top toolbar has accumulated a whole series of buttons and features; it may be time to
+  redesign it and let it mature a bit. Analyse how to make the top part more usable and the
+  features more understandable and reachable. One idea is a bar in the style of Office products:
+  a tall bar with fairly tall buttons, icon and text underneath — but if there is a nice layout to
+  redesign the toolbar, perhaps with modern libraries or something else, a proposal that
+  impresses is welcome. Of course everything must follow the themes that can be chosen in the
+  settings.
 
 
-- mi piacerebbe che la finestra delle Capacità possa essere pinnata e quando pinnata va a a piazzarsi in una zona potrebbe essere una sidebar di destra che diventerà la zona dove andiamo a piazzare i widget pinnati, che ne pensi? Questo nello specifico legato al widget capacità, voglio che si aggiorni in tempo reale se viene modificata qualche assegnazione.
+- It is unclear what the critical path button does; nothing seems to happen when it is clicked.
 
-- ho visto che alcune barre non mostrano la modale, e non capisco perchè, mi sembra siano quelli che vengono creati con i 7 gg di default che non hanno start e end 
+- Are the bar colours also subject to the themes? It would be nice to be able to change them
+  according to the themes, at least as available palettes.
 
-  ✅ COMPLETATO (v1.17.38) — sei punti.
-  1) **Frecce di dipendenza**: renderTracks() ora MEMORIZZA la geometria di ogni spezzata
-  (`depConnectors`), `hitTestDependency()` trova quella entro 6px dal cursore e la ridisegna
-  in arancione con alone; l'hint riusa `#annHint` e nomina i due elementi collegati. La
-  precedenza è freccia > indicatori della riga: verificato dal vivo che l'ordine opposto
-  mostrava la spiegazione del ritardo mentre si evidenziava la dipendenza.
-  2) **Sostieni sempre visibile**: spostato dalla scheda App alla testata del ribbon accanto
-  alle statistiche (`.head-donate-btn`), quindi visibile con qualsiasi scheda e anche a
-  ribbon compresso.
-  3) **Icone di tipo**: `buildLabels()` limitava l'icona a Epic/Feature; TYPE_ICONS aveva già
-  User Story e Task. Ora tutte le righe hanno la propria icona.
-  4) **Assegnatario dal tooltip**: nuovo metodo OPZIONALE `patchAssignee(project,id,identity)`
-  nel contratto providers.js, implementato in ado.js; `assigneeKey` (uniqueName/email) ora
-  conservato sui nodi ADO perché il display name non è un identificatore affidabile in
-  scrittura. UI: la riga Assegnatario diventa un editor con ricerca in tempo reale sulle
-  persone già presenti nei dati, bottone di conferma, scrittura ottimistica con rollback e
-  voce di undo. **Verificato dal vivo con scrittura reale su ADO e successivo Ctrl+Z**
-  (entrambe le PATCH nel log).
-  5) **Widget agganciati**: nuova colonna `#widgetDock` DENTRO `.gantt-wrap`, così agganciare
-  toglie larghezza al canvas invece di coprirlo (serve `resize()` a ogni toggle).
-  `renderCapacityInto(wrap, soglia, weeksBack, weeksForward)` estratta per servire sia la
-  modale sia il widget; `renderPinnedWidgets()` richiamata da rebuildView() e dopo ogni
-  cambio di assegnatario. Stato persistito in `pinnedWidgets`.
-  6) **Barre senza tooltip**: CAUSA TROVATA. `showTooltip()` posizionava la finestra usando
-  `dateToX(r.finish)` grezzo. `diffDays()` su una data assente non dà NaN ma il 1970
-  (`new Date(null)`), quindi x era enormemente negativo e il tooltip finiva fuori schermo —
-  aperto ma invisibile. Riguardava OGNI barra senza data di fine propria (segnaposto 7 giorni
-  e barre che arrivano alla sola target): 1.577 elementi su 12.246 nel dataset reale. Fix:
-  stesso fallback `r.finish || r.target || addDays(r.start,7)` usato da renderTracks/hitTest.
-  Dettagli in `.github/agents/gantt-ai-expert.agent.md` §83.
+  ✅ DONE (v1.17.37) — three points.
+  1) **Tabbed ribbon**: chosen together with the user among three proposals (tabbed ribbon /
+  single-row ribbon / command bar with overflow) — the collapsible tabbed ribbon wins. 4 tabs
+  (Home, Analysis, Share, App), groups with captions, icon-above-label buttons, a fixed header
+  with brand + statistics. Collapsed by double-clicking the tab or the chevron, with a temporary
+  overlay recall when collapsed; active tab and collapsed state persisted. No theme touched: the
+  52 theme blocks define only CSS variables, and the ribbon uses the same ones. Control ids are
+  unchanged, the existing JS wiring keeps working. Two bugs found LIVE during verification and
+  fixed in the same release: `overflow-x:auto` on the ribbon panel created a clipping context
+  that cut off the filter dropdown menus (now the groups wrap instead of scrolling), and
+  `applyTheme()` rewrote the whole innerHTML of the theme button, wiping its new label.
+  2) **Critical path**: it was not broken, it was silent — with no dependencies the algorithm
+  degrades to the single longest element, almost always outside the framed portion of the
+  timeline. Now: a toast with the number of elements and total days, the view moves to the first
+  element of the chain, and two distinct messages for the "no dependencies" and "dependencies
+  present but no chain" (size < 2) cases, with an indication of how to proceed.
+  3) **Bar palettes**: `BAR_PALETTES` with 8 choices, default unchanged ('classic' = the
+  historical pastels). 'theme' has no hardcoded colours: it reads --blue/--green/--purple/
+  --yellow/--orange/--red/--cyan of the active theme and normalises them to the lightness of a
+  fill, memoising on family+mode. `darkenForBadgeText()` extracted from PASTELS_LIGHT because
+  the contrast correction for small text applies to any palette. Swatch preview in Settings
+  generated from the real colours.
+  **Verified live** on the real ADO org (4,636 items): tabs, collapse/expand and temporary
+  recall, filter dropdowns, critical path messages, palette change with bars updated instantly.
+  Details in `.github/agents/gantt-ai-expert.agent.md` §82.
+
+## TODO 52 (second part)
+
+Improvements:
+- When hovering the arrows that connect the bars, they should light up to show which one is
+  being followed, because in some cases where there are several lines they overlap and cannot
+  be told apart.
+- The Support button should always be visible: put it in the statistics area at the top, before
+  or at the end of that section.
+- In the left sidebar, epics and features have icons that make the type immediately
+  recognisable, while user stories and tasks below have no icons — they must have them too.
+- Add the ability to change the assignee of user stories or tasks from the modal that opens for
+  the bar: choose from a dropdown, with typing and real-time search, then a small tick button to
+  confirm.
+
+
+- The Capacity window could be pinned; when pinned it would go to an area — perhaps a right
+  sidebar that becomes the place for pinned widgets. Specifically for the capacity widget, it
+  should update in real time if an assignment is changed.
+
+- Some bars do not show the modal, and it is unclear why; they seem to be those created with
+  the default 7 days that have no start and end.
+
+  ✅ DONE (v1.17.38) — six points.
+  1) **Dependency arrows**: renderTracks() now STORES the geometry of each polyline
+  (`depConnectors`), `hitTestDependency()` finds the one within 6px of the cursor and redraws it
+  in orange with a halo; the hint reuses `#annHint` and names the two linked elements.
+  Precedence is arrow > row indicators: verified live that the opposite order showed the delay
+  explanation while the dependency was highlighted.
+  2) **Support always visible**: moved from the App tab to the ribbon header next to the
+  statistics (`.head-donate-btn`), so it is visible with any tab and with the ribbon collapsed.
+  3) **Type icons**: `buildLabels()` limited the icon to Epic/Feature; TYPE_ICONS already had
+  User Story and Task. Now every row has its own icon.
+  4) **Assignee from the tooltip**: new OPTIONAL method `patchAssignee(project,id,identity)` in
+  the providers.js contract, implemented in ado.js; `assigneeKey` (uniqueName/email) is now kept
+  on ADO nodes because the display name is not a reliable identifier for writes. UI: the
+  Assignee row becomes an editor with real-time search over the people already present in the
+  data, a confirm button, optimistic write with rollback and an undo entry. **Verified live with
+  a real write to ADO followed by Ctrl+Z** (both PATCHes in the log).
+  5) **Pinned widgets**: new `#widgetDock` column INSIDE `.gantt-wrap`, so that pinning takes
+  width from the canvas instead of covering it (`resize()` needed at each toggle).
+  `renderCapacityInto(wrap, threshold, weeksBack, weeksForward)` extracted to serve both the
+  modal and the widget; `renderPinnedWidgets()` called from rebuildView() and after every
+  assignee change. State persisted in `pinnedWidgets`.
+  6) **Bars without a tooltip**: CAUSE FOUND. `showTooltip()` positioned the window using the raw
+  `dateToX(r.finish)`. `diffDays()` on a missing date does not give NaN but 1970
+  (`new Date(null)`), so x was hugely negative and the tooltip ended up off screen — open but
+  invisible. It affected EVERY bar without its own end date (7-day placeholders and bars that
+  reach only the target): 1,577 elements out of 12,246 in the real dataset. Fix: the same
+  fallback `r.finish || r.target || addDays(r.start,7)` used by renderTracks/hitTest. Details in
+  `.github/agents/gantt-ai-expert.agent.md` §83.
 
 ## TODO 53
-vorrei aggiungessi una feature alle frecce che collegano le dipendenze. Se clicco sulla freccia o sulla riga voglio che mi sposti verso la barra collegata e se ci riclicco ritorno alla barra iniziale, devo quindi poter saltare (in modo animato con ease tipo bounce) tra una barra e l'altra così posso guardare quale task o issue è linkato all'altr.
-Altra cosa se non si vede o non è esplicitato, voglio che venga mostrato il tipo di dipendenza quando sono sopra alla linea.
+A feature for the arrows connecting the dependencies: clicking the arrow or the line should move
+to the linked bar, and clicking again should return to the initial bar — jumping (animated, with
+a bounce-like ease) between one bar and the other, to see which task or issue is linked to which.
+Also, if it is not visible or explicit, show the dependency type when hovering the line.
 
-  ✅ COMPLETATO (v1.17.39) — due parti.
-  1) **Salto animato**: click su un connettore → `jumpAlongDependency()` porta la vista
-  sull'altro capo con `animateViewportTo()` (requestAnimationFrame + easeOutBack, ~520ms: il
-  leggero sovra-scorrimento È il "rimbalzo" chiesto e rende evidente che la vista si è
-  spostata). Ricliccando si torna indietro: lo stato del toggle sta in `depJump`
-  {predId, succId, at}. Il primo click va sempre al PREDECESSORE, perché la freccia entra nel
-  successore ed è l'altro capo quello che si sta cercando. Se il capo opposto non è tra le
-  righe visibili (filtro o genitore collassato) si mostra un avviso invece di non fare nulla.
-  Nessun conflitto con gli altri gesti del canvas: il click singolo lì non ha mai fatto niente
-  (aprire l'item è un doppio click dalla v1.8.2) e una linea sta sempre su area vuota.
-  2) **Tipo di dipendenza nell'hint**: due righe meta nel riquadro — "Tipo: fine → inizio
-  (finish-to-start)" col nome del provider, e il promemoria che la freccia è cliccabile;
-  cursore "pointer" sopra la linea. Oggi il tipo è sempre FS perché è l'unico che l'app crea
-  ed è la semantica dei link nativi usati (Predecessore/Successore su ADO, "Blocks" su Jira):
-  il punto in cui leggerlo davvero dal link, se un domani se ne supporteranno altri, è
-  `dependencyHint()`.
-  **Verificato dal vivo** su una dipendenza reale del backlog ADO (#117743 → #121622): tipo e
-  titoli in hover, salto animato al predecessore con toast di conferma, ritorno al successore
-  al click seguente.
+  ✅ DONE (v1.17.39) — two parts.
+  1) **Animated jump**: clicking a connector → `jumpAlongDependency()` brings the view to the
+  other end with `animateViewportTo()` (requestAnimationFrame + easeOutBack, ~520ms: the slight
+  overshoot IS the requested "bounce" and makes it obvious that the view has moved). Clicking
+  again goes back: the toggle state lives in `depJump` {predId, succId, at}. The first click
+  always goes to the PREDECESSOR, because the arrow enters the successor and the other end is
+  what is being looked for. If the opposite end is not among the visible rows (filter or
+  collapsed parent), a notice is shown instead of doing nothing. No conflict with the other
+  canvas gestures: a single click there never did anything (opening the item has been a double
+  click since v1.8.2) and a line always sits over empty space.
+  2) **Dependency type in the hint**: two meta lines in the box — "Type: finish → start
+  (finish-to-start)" with the provider's name, and the reminder that the arrow is clickable;
+  "pointer" cursor over the line. Today the type is always FS because it is the only one the app
+  creates and it is the semantics of the native links used (Predecessor/Successor in ADO,
+  "Blocks" in Jira): the place to really read it from the link, should others be supported one
+  day, is `dependencyHint()`.
+  **Verified live** on a real dependency in the ADO backlog (#117743 → #121622): type and titles
+  on hover, animated jump to the predecessor with a confirmation toast, return to the successor
+  at the next click.
 
 ## TODO 54
-- la sidebar di widget agganciati voglio che sia ridimensionabilke come la sidebar di sinistra.
-- la sidebar di sinista ho visto che ha un limite di espansione, ma per quanto mi riguarda deve essere espandibile ancora di più. è l'utente che può scegliere quanto largo
+- The pinned widgets sidebar should be resizable like the left sidebar.
+- The left sidebar has an expansion limit, but it should be expandable even more: the user
+  chooses how wide.
 
-  ✅ COMPLETATO (v1.17.40) — due parti.
-  1) **Dock ridimensionabile**: `#dockResizeHandle` + `setupDockResize()`, stesso schema della
-  sidebar di sinistra con una differenza che vale la pena ricordare — la maniglia sta sul
-  bordo SINISTRO del dock (è il lato che confina col Gantt), quindi il delta del mouse va
-  SOTTRATTO alla larghezza iniziale, non sommato. Larghezza persistita in `dockW`, min 220px,
-  max 70% della finestra; a fine trascinamento si richiama `renderPinnedWidgets()` perché la
-  tabella Capacità mostri più (o meno) settimane nello spazio nuovo.
-  2) **Sidebar senza tetto fisso**: `LABEL_W_MAX = 640` era una decisione dello sviluppatore.
-  Ora `labelWMax()` restituisce l'85% della larghezza della finestra. Non è illimitata di
-  proposito: la maniglia vive sul bordo destro della sidebar, quindi una sidebar a tutto
-  schermo si porterebbe via anche il modo di rimpicciolirla.
-  **Verificato dal vivo**: dock trascinato da 340 a 683px (valore persistito in settings.json)
-  con canvas e tabella ridisegnati, sidebar portata a 1022px, ben oltre il vecchio limite.
+  ✅ DONE (v1.17.40) — two parts.
+  1) **Resizable dock**: `#dockResizeHandle` + `setupDockResize()`, the same scheme as the left
+  sidebar with one difference worth remembering — the handle is on the LEFT edge of the dock
+  (the side bordering the Gantt), so the mouse delta must be SUBTRACTED from the initial width,
+  not added. Width persisted in `dockW`, min 220px, max 70% of the window; at the end of the drag
+  `renderPinnedWidgets()` is called so that the Capacity table shows more (or fewer) weeks in the
+  new space.
+  2) **Sidebar without a fixed ceiling**: `LABEL_W_MAX = 640` was a developer's decision. Now
+  `labelWMax()` returns 85% of the window width. It is deliberately not unlimited: the handle
+  lives on the right edge of the sidebar, so a full-screen sidebar would also take away the way
+  to make it smaller.
+  **Verified live**: dock dragged from 340 to 683px (value persisted in settings.json) with
+  canvas and table redrawn, sidebar taken to 1022px, well beyond the old limit.
 
 
 
 ## TODO 55
-- improve della sezione capacity. il formato data deve rispecchiare il formato della lingua che è selezionata e poi vorrei che subito sotto quelel date, se presente lo sprint lo riporterei così è più chiaro
-- alle sidebar destra e sinistra aggiungerei comunque un tasto per collapsarle e ridurle al minimo con un tasto, rendendo visibile solo una piccola porzione
+- Improve the capacity section: the date format must match the format of the selected language,
+  and right under those dates, the sprint, if present, should be shown, so it is clearer.
+- Add a button to the right and left sidebars to collapse them and reduce them to the minimum,
+  leaving only a small portion visible.
 
-  ✅ COMPLETATO (v1.17.41) — due parti + due fix emersi in verifica.
-  1) **Intestazioni Capacità**: `formatWeekLabel()` usa `Intl.DateTimeFormat` con la lingua
-  dell'app (non quella di sistema) — prima era uno `slice(5)` che dava "MM-DD"; fallback al
-  vecchio formato se una lingua non fosse supportata da Intl. `sprintForWeek()` sceglie
-  l'iterazione con la MAGGIORE sovrapposizione sulla settimana (una settimana può essere a
-  cavallo di due sprint) e filtra su `projectFilterSet`, come le bande del righello.
-  2) **Collasso dei pannelli**: `setPaneCollapsed('label'|'dock', bool)` aggiunge la classe
-  `.pane-collapsed` (larghezza forzata a 30px, contenuto e maniglia nascosti); stato persistito
-  e larghezza precedente conservata perché il CSS non tocca `--label-w`/`--dock-w`. NON si
-  riducono a 0 di proposito: sia il bottone sia la maniglia vivono dentro il pannello, quindi
-  a larghezza zero non sarebbe più riapribile col mouse.
-  3) Fix: Esc non chiudeva le modali Capacità e Dipendenze (erano le uniche due mancanti
-  dall'elenco del gestore ESC).
-  4) Fix: cambiando lingua la tabella Capacità restava nella lingua precedente — è HTML
-  generato, non coperto dal giro `data-i18n`; ora il cambio lingua richiama `renderPinnedWidgets()`
-  e ridisegna anche la modale se aperta.
-  **Verificato dal vivo**: intestazioni "20 lug / Sprint 8" in italiano e "Jul 20 / Sprint 8"
-  in inglese con aggiornamento immediato al cambio lingua, collasso e riapertura di entrambi i
-  pannelli con il canvas ridimensionato. Dettagli in `.github/agents/gantt-ai-expert.agent.md` §85.
+  ✅ DONE (v1.17.41) — two parts + two fixes that emerged during verification.
+  1) **Capacity headers**: `formatWeekLabel()` uses `Intl.DateTimeFormat` with the app's
+  language (not the system's) — before it was a `slice(5)` that gave "MM-DD"; falls back to the
+  old format if a language were not supported by Intl. `sprintForWeek()` picks the iteration
+  with the LARGEST overlap with the week (a week can straddle two sprints) and filters on
+  `projectFilterSet`, like the ruler's bands.
+  2) **Pane collapse**: `setPaneCollapsed('label'|'dock', bool)` adds the `.pane-collapsed` class
+  (width forced to 30px, content and handle hidden); state persisted and previous width kept
+  because the CSS does not touch `--label-w`/`--dock-w`. They are deliberately NOT reduced to 0:
+  both the button and the handle live inside the pane, so at zero width it could no longer be
+  reopened with the mouse.
+  3) Fix: Esc did not close the Capacity and Dependencies modals (they were the only two
+  missing from the ESC handler's list).
+  4) Fix: when changing language, the Capacity table stayed in the previous language — it is
+  generated HTML, not covered by the `data-i18n` pass; now the language change calls
+  `renderPinnedWidgets()` and also redraws the modal if open.
+  **Verified live**: headers "20 lug / Sprint 8" in Italian and "Jul 20 / Sprint 8" in English
+  with an immediate update on language change, collapse and reopening of both panes with the
+  canvas resized. Details in `.github/agents/gantt-ai-expert.agent.md` §85.
 
 ## TODO 56
 
-Nella modale della barra, devo poter modificare anche altre informazioni, come ad esempio lo sprint, potendo modificare l'iteration path per azure e gli sprint negli altri providers
-Ovviamente dopo che ho fatto la mdoifica deve aggiornarsi per mostrare da subito la modifica
+In the bar's modal, other information must be editable too, for example the sprint: the
+iteration path for Azure and the sprints in the other providers. Of course, after the change it
+must update to show the change immediately.
 
-  ✅ COMPLETATO (v1.17.42).
-  Nuovo metodo OPZIONALE del contratto: `patchIteration(project, id, iteration)`. Riceve
-  l'OGGETTO iterazione intero (non una stringa) perché ogni provider ne usa un pezzo diverso:
-  ado scrive il path (con il progetto in testa — `iteration.path` è relativo, vedi
-  apiIterationRelativePath), jira fa POST sull'id dello sprint. `null` = togli dallo sprint
-  (ado: radice del progetto, che è l'iterazione di default, perché il campo non può essere
-  vuoto; jira: backlog). Implementato in ado.js (verificato) e jira.js (NON verificato, nessun
-  account — aggiunto anche `externalId` alle iterazioni Jira perché l'endpoint Agile sposta
-  per id di sprint, non per nome).
-  UI: riga "Sprint" del tooltip cliccabile come quella dell'assegnatario, elenco delle
-  iterazioni del SOLO progetto di quell'elemento (lo stesso "Sprint 1" esiste in progetti
-  diversi con date diverse — stessa regola di findIterationForNode), con date accanto al nome,
-  ricerca in tempo reale, conferma, scrittura ottimistica con rollback e voce di undo.
-  Dopo la scrittura: `rebuildView()` (non solo buildLabels — cambiando sprint la riga può
-  entrare/uscire dal filtro Sprint attivo) + `refreshNodeFromAdo()`, che rilegge l'item con il
-  calendario iterazioni: per una User Story senza date proprie start/finish DERIVANO dallo
-  sprint, quindi la barra si sposta da sola. Condizione per mostrare l'editor: il provider
-  espone il metodo E il progetto ha almeno un'iterazione.
-  **Verificato dal vivo** su #113862 dell'org ADO reale: spostato da Sprint 8 a Sprint 9,
-  tooltip aggiornato, riportato a Sprint 8 con Ctrl+Z (entrambe le PATCH nel log).
+  ✅ DONE (v1.17.42).
+  New OPTIONAL method in the contract: `patchIteration(project, id, iteration)`. It receives the
+  whole iteration OBJECT (not a string) because each provider uses a different part of it: ado
+  writes the path (with the project at the start — `iteration.path` is relative, see
+  apiIterationRelativePath), jira POSTs on the sprint's id. `null` = remove from the sprint
+  (ado: the project root, which is the default iteration, because the field cannot be empty;
+  jira: backlog). Implemented in ado.js (verified) and jira.js (NOT verified, no account — also
+  added `externalId` to Jira iterations because the Agile endpoint moves by sprint id, not by
+  name).
+  UI: the tooltip's "Sprint" row clickable like the assignee one, a list of the iterations of
+  ONLY that element's project (the same "Sprint 1" exists in different projects with different
+  dates — the same rule as findIterationForNode), with dates next to the name, real-time search,
+  confirmation, optimistic write with rollback and an undo entry. After the write:
+  `rebuildView()` (not just buildLabels — changing sprint can make the row enter/leave the active
+  Sprint filter) + `refreshNodeFromAdo()`, which re-reads the item with the iteration calendar:
+  for a User Story without its own dates, start/finish DERIVE from the sprint, so the bar moves
+  on its own. Condition for showing the editor: the provider exposes the method AND the project
+  has at least one iteration.
+  **Verified live** on #113862 of the real ADO org: moved from Sprint 8 to Sprint 9, tooltip
+  updated, brought back to Sprint 8 with Ctrl+Z (both PATCHes in the log).
 
 
-## TODO 57
-dalla modale deve essere possibile modificare anche lo stato dell'item, con l ostesso concetto di avere aggiornato immediatamente l'update fatto, sia nella modale, sia nei colori della barra e nella sidebar
+## TODO 57
+From the modal it must also be possible to change the item's state, with the same idea of
+showing the update immediately, in the modal, in the bar colours and in the sidebar.
 
-  ✅ COMPLETATO (v1.17.43).
-  Due nuovi metodi OPZIONALI del contratto: `patchState(project, id, state)` e
-  `fetchStates(project, type, id)`. Il secondo è la parte non ovvia: gli stati ammessi NON si
-  possono dedurre dai dati caricati, dipendono dal processo del progetto (Agile/Scrum/CMMI o
-  ereditato) e dal tipo, quindi due progetti della stessa org ne hanno insiemi diversi.
-  ado.js li chiede a `workitemtypes/{type}/states` (con colori) e li memoizza per
-  progetto+tipo; app.js ripiega sugli stati osservati nei dati se la chiamata fallisce.
-  jira.js: lo stato NON è un campo — è una TRANSIZIONE di workflow; l'adapter legge
-  `/issue/{id}/transitions` e esegue quella che porta allo stato richiesto (NON verificato).
-  UI: riga "Stato" nel tooltip con pallino colorato, stessa meccanica di assegnatario/sprint.
-  Dopo la scrittura `rebuildView()` aggiorna insieme tooltip, striscia di stato sulla barra e
-  pastiglia nella sidebar (tutte da stateColor()), poi `refreshNodeFromAdo()`; con un filtro
-  Stato attivo la riga può uscire dalla vista.
-  **Verificato dal vivo** su #113862 dell'org ADO reale: elenco stati reale (New/Active/Ready
-  for test/Closed/Removed con i colori ADO), passaggio a "Active" con aggiornamento immediato
-  di tooltip e colori, ritorno a "Ready for test" con Ctrl+Z (entrambe le PATCH nel log).
+  ✅ DONE (v1.17.43).
+  Two new OPTIONAL methods in the contract: `patchState(project, id, state)` and
+  `fetchStates(project, type, id)`. The second is the non-obvious part: the allowed states CANNOT
+  be deduced from the loaded data, they depend on the project's process (Agile/Scrum/CMMI or
+  inherited) and on the type, so two projects of the same org have different sets. ado.js asks
+  `workitemtypes/{type}/states` for them (with colours) and memoises them per project+type;
+  app.js falls back to the states observed in the data if the call fails. jira.js: the state is
+  NOT a field — it is a workflow TRANSITION; the adapter reads `/issue/{id}/transitions` and runs
+  the one leading to the requested state (NOT verified).
+  UI: a "State" row in the tooltip with a coloured dot, the same mechanics as assignee/sprint.
+  After the write, `rebuildView()` updates the tooltip, the state stripe on the bar and the pill
+  in the sidebar together (all from stateColor()), then `refreshNodeFromAdo()`; with an active
+  State filter the row can leave the view.
+  **Verified live** on #113862 of the real ADO org: real list of states (New/Active/Ready for
+  test/Closed/Removed with the ADO colours), change to "Active" with an immediate update of
+  tooltip and colours, back to "Ready for test" with Ctrl+Z (both PATCHes in the log).
 
 ## TODO 58
--anche le barre tratteggiate (quelle solo con startdate settato) devono essere spostabili, e quindi si andrà in quel caso ad aggiornare solo la startdate
--credo di vedere un bug ti avevo chiesto tempo fa, che nei casi in cui un task o comunque una riga non aveva ancora una barra creata, (quindi non aveva almeno la startdate), potevo fare doppio click nella parte centrale del gantt e creare una barra, dove verrà settata sull'item la start date e quindi non avendo ancora altre info tipo la end date diventerà una barra tratteggiata lunga 7 giorni.
+- Dashed bars too (those with only the start date set) must be movable, and in that case only
+  the start date is updated.
+- A possible bug in something requested long ago: when a task, or any row, did not yet have a
+  bar (i.e. it did not have at least the start date), double-clicking in the central part of the
+  Gantt created a bar, setting the start date on the item; without other information such as the
+  end date, it becomes a 7-day dashed bar.
 
-- le barre tratteggiate che non hanno end date devono poter accettare di confermare la end date trascinando la parte finale del blocco tratteggiato. Per esempio la posso portare avanti un giorno in piu o in meno e quindi settare quella enddate, oppure praticamente cliccando sul giorno in cui già si trova (come facessi un drag & drop nullo), riconfermo quella data.
+- Dashed bars without an end date must accept confirming the end date by dragging the end of the
+  dashed block. For example it can be moved one day forward or back, setting that end date, or,
+  by clicking on the day where it already is (like a null drag & drop), that date is confirmed.
 
-  ✅ COMPLETATO (v1.17.44) — tre punti + due fix collaterali.
-  1) **Barre segnaposto trascinabili**: `getBarGeom()` usciva con `if (!r.start || !r.finish)`,
-  quindi una barra senza fine non aveva NESSUNA regione di drag. Ora usa la stessa fine
-  effettiva del disegno (`r.finish || r.target || start+7`) e restituisce `isFallbackFinish`.
-  Nel move, `node.rawFinish` si aggiorna solo se una fine reale esiste, e commitBarDrag include
-  `finish` nei campi solo se non nullo (scrivere null romperebbe la PATCH, vedi punto 5).
-  2) **Doppio click**: scrive la SOLA start (prima start+finish+target a 3 giorni) e vale per
-  ogni riga foglia (User Story E Task — dal TODO 50 i Task sono righe). Corretto anche il ramo
-  di apertura: la condizione era `r.start && r.finish`, quindi su una barra segnaposto il
-  doppio click cadeva nella creazione e ne riscriveva la start invece di aprire l'item.
-  3) **Conferma della fine dal bordo destro**: su una barra segnaposto il drag di
-  `resize-finish` parte dalla fine FABBRICATA (altrimenti `addDays(null,n)` = 1970) e un
-  rilascio a spostamento nullo NON è un no-op: conferma quella data come fine reale.
-  4) La creazione rapida non aveva voce di undo: aggiunta.
-  5) **`patchDates` non sapeva svuotare un campo**: ADO risponde 400 "Value cannot be null" a
-  `{op:'add', value:null}`; serve `{op:'remove'}`. Trovato provando l'undo del punto 4.
-  **Verificato dal vivo** su ADO reale: doppio click su riga senza date (log: "quick bar
-  started ... no finish yet") con barra tratteggiata comparsa, e svuotamento dei campi data
-  (usato per ripristinare l'item di prova). **NON osservato dal vivo** il trascinamento di una
-  barra tratteggiata: in questa sessione la finestra dell'app ha smesso di ricevere eventi di
-  tastiera (ricerca in sidebar inutilizzabile) e i segnaposto reali erano fuori dal ramo
-  visibile; un drag di controllo su una barra normale ha confermato che il percorso esistente
-  non è stato toccato.
+  ✅ DONE (v1.17.44) — three points + two side fixes.
+  1) **Draggable placeholder bars**: `getBarGeom()` returned early with
+  `if (!r.start || !r.finish)`, so a bar without an end had NO drag region. It now uses the same
+  effective end as the drawing (`r.finish || r.target || start+7`) and returns
+  `isFallbackFinish`. In the move, `node.rawFinish` is updated only if a real end exists, and
+  commitBarDrag includes `finish` in the fields only if it is not null (writing null would break
+  the PATCH, see point 5).
+  2) **Double click**: writes ONLY the start (before, start+finish+target at 3 days) and applies
+  to every leaf row (User Story AND Task — since TODO 50 Tasks are rows). Also fixed the opening
+  branch: the condition was `r.start && r.finish`, so on a placeholder bar the double click fell
+  into creation and rewrote its start instead of opening the item.
+  3) **Confirming the end from the right edge**: on a placeholder bar the `resize-finish` drag
+  starts from the FABRICATED end (otherwise `addDays(null,n)` = 1970) and a release with zero
+  movement is NOT a no-op: it confirms that date as the real end.
+  4) Quick creation had no undo entry: added.
+  5) **`patchDates` could not clear a field**: ADO answers 400 "Value cannot be null" to
+  `{op:'add', value:null}`; `{op:'remove'}` is needed. Found while trying the undo of point 4.
+  **Verified live** on real ADO: double click on a row without dates (log: "quick bar started
+  ... no finish yet") with the dashed bar appearing, and clearing of the date fields (used to
+  restore the test item). The drag of a dashed bar was **NOT observed live**: in this session the
+  app window stopped receiving keyboard events (sidebar search unusable) and the real
+  placeholders were outside the visible branch; a control drag on a normal bar confirmed that the
+  existing path was not touched.
 
 
-## TODO 59
+## TODO 59
 
-Aggiungo un po un restyling della modale. Intanto la vedo un po piccolina, nel primo requisito avevamo fatto una divisione di circa 1/6 dello schermo, io ragionerei oggi, calcolando che avendo aggiunto diverse info dovremmo magari ingrandire. Inoltre il font è piccolino, voglio che diventi qualcosa di un po più grande, anceh i campi modificabili e le text bx con ricerfca e tutto quello che è li dentr me lo immagino tutto un po più corposo anche per ssere piu leggibile.
-Tra l'altro attenzione perchèvedo che alcuni testi che hai messo sotto eccedono l'altezza della finestra.
-Quindi anche un po piu larga la finestra.
+Some restyling of the modal. It looks a bit small: the first requirement used roughly 1/6 of the
+screen, but since several pieces of information have been added, it should probably be bigger.
+The font is also small; it should become a bit bigger, and the editable fields, the search text
+boxes and everything in there should all be a bit more substantial, to be more readable. Also,
+some texts placed at the bottom exceed the height of the window. So the window should be a bit
+wider too.
 
-Il tasto espandi tutto deve avere l'icona fatta con font'awesome e quindi l'applicazione deve godere dello stesso mood di grafica, quindi anche in quest case, ma anche il caso della freccetta per collapsare le sidebar, non è un'icona fontawesome, invece la voglio grafica.
+The "expand all" button must have a Font Awesome icon, so that the application has a consistent
+graphic mood — in this case, and also for the small arrow that collapses the sidebars, which is
+not a Font Awesome icon; it should be a proper graphic icon.
 
-  ✅ COMPLETATO (v1.17.45).
-  1) **Tooltip più grande**: 440px→min(560px,44vw), font base 12→13, titolo 14.5→16.5, badge,
-  tabella campi, note e allegati ingranditi; campi modificabili (input di ricerca di
-  assegnatario/sprint/stato, voci di lista, bottone di conferma) con padding e testo maggiori.
-  2) **Testo tagliato**: `.tooltip` aveva `overflow:hidden` con `max-height:min(70vh,620px)`,
-  quindi il contenuto in eccesso spariva; ora `overflow-y:auto` + `max-height:min(78vh,760px)`.
-  E il clamp verticale in showTooltip partiva da 56px: un riquadro più alto della finestra
-  restava comunque appoggiato lì sfondando il bordo inferiore — ora `Math.max(8, Math.min(vh-th-12, ty))`.
-  3) **Icone**: `fa-angles-down`/`fa-angles-left` SONO Font Awesome, ma rese sottili e in grigio
-  si leggevano come « » tipografici. Sostituite con icone piene (`fa-square-plus`/
-  `fa-square-minus` per collassa/espandi tutto, `fa-square-caret-left|right` per i pannelli) e
-  `.pane-collapse-btn` ora usa il colore accento a 15px invece del grigio a 11px.
-  Nota: la lezione non è tecnica ma percettiva — un glifo sottile monocromatico non "legge"
-  come icona accanto alle altre icone colorate dell'app, anche quando viene dalla stessa
-  libreria.
-  4) Collaterale: `updateCollapseAllBtn()` scriveva "Espandi tutto"/"Collassa tutto" hardcoded
-  in italiano — era l'unico bottone che non cambiava lingua; ora usa le chiavi i18n esistenti.
-  **Verificato dal vivo**: tooltip nella nuova dimensione con campi ingranditi, e le due icone
-  nella nuova forma.
-
+  ✅ DONE (v1.17.45).
+  1) **Bigger tooltip**: 440px→min(560px,44vw), base font 12→13, title 14.5→16.5, badges, field
+  table, notes and attachments enlarged; editable fields (assignee/sprint/state search inputs,
+  list items, confirm button) with more padding and bigger text.
+  2) **Text cut off**: `.tooltip` had `overflow:hidden` with `max-height:min(70vh,620px)`, so the
+  excess content disappeared; now `overflow-y:auto` + `max-height:min(78vh,760px)`. And the
+  vertical clamp in showTooltip started from 56px: a box taller than the window still sat there,
+  breaking through the bottom edge — now `Math.max(8, Math.min(vh-th-12, ty))`.
+  3) **Icons**: `fa-angles-down`/`fa-angles-left` ARE Font Awesome, but rendered thin and grey
+  they read as typographic « ». Replaced with solid icons (`fa-square-plus`/`fa-square-minus` for
+  collapse/expand all, `fa-square-caret-left|right` for the panes) and `.pane-collapse-btn` now
+  uses the accent colour at 15px instead of grey at 11px.
+  Note: the lesson is not technical but perceptual — a thin monochrome glyph does not "read" as
+  an icon next to the app's other coloured icons, even when it comes from the same library.
+  4) Side effect: `updateCollapseAllBtn()` wrote "Espandi tutto"/"Collassa tutto" hardcoded in
+  Italian — it was the only button that did not change language; it now uses the existing i18n
+  keys.
+  **Verified live**: tooltip in the new size with enlarged fields, and the two icons in their new
+  form.

@@ -47,11 +47,13 @@ resources/
 build-package.sh / .ps1         # Build & packaging (version bump, binary rename, icons, ZIP)
 build-update-package.sh         # Minimal per-platform live-update zips from dist/gantt-ai — see §48
 neutralino.config.json          # Framework config — version lives here
-docs/RELEASE_NOTES.md           # Mandatory per-version release notes (Italian, canonical)
+docs/RELEASE_NOTES.md           # Rolling changelog in English (Italian: docs/it/RELEASE_NOTES.md)
 docs/release-notes/<lang>/      # One file per released version (vX.Y.Z.md), translated into
                                  # all 8 app languages — see "Multilingual release notes"
                                  # under Build & Release, and §48
-docs/BACKLOG.md                 # Future TODOs from NEUTRALINO-PORT-SPEC §8 (do not implement unasked)
+docs/BACKLOG.md                 # Development backlog, English (Italian: docs/it/BACKLOG.md; do not implement unasked)
+docs/PROJECT_STRUCTURE.md       # Architecture overview (Italian: docs/it/STRUTTURA_PROGETTO.md)
+docs/it/                        # Italian versions of the docs, kept in sync with the English ones
 docs/LIVE_UPDATE_PATTERN.md     # Reusable live-update design doc, meant for reuse in OTHER apps — see §48
 docs/live-update-test-server/   # Local CORS-enabled test server + example manifest for the above
 website/                        # Marketing site — standalone static deliverable, own subfolder,
@@ -1269,9 +1271,9 @@ refreshed as part of that app version's own release — see the live-update bull
   2. Second attempt: a static, already-anonymized screenshot animated entirely in
      post-processing with ffmpeg's `zoompan` filter (the "Ken Burns" effect — slow zoom-in on
      a still image), no live app interaction at all. This was built, documented, and shipped —
-     **the user explicitly rejected it**: "l'effetto ken burns sa farlo anche mia figlia che ha
-     2 anni, io voglio le gif delle registrazioni video di una demo vera dell'applicativo",
-     stating the request for a *real* recording had already been made ~10 times. The
+     **it was explicitly rejected**: a Ken Burns effect is trivial and not what was asked for;
+     the requirement is GIFs from video recordings of a real demo of the application,
+     with the note the request for a *real* recording had already been made ~10 times. The
      requirement is a genuine screen recording of the real running app — no synthetic
      pan/zoom on a static image satisfies it, regardless of how convincing the motion looks.
   3. **What actually shipped**, and the pattern to follow for any future demo media on this
@@ -1345,8 +1347,8 @@ refreshed as part of that app version's own release — see the live-update bull
   (a fixed px/frame delta drifts off-date the moment zoom changes, since offsetX's meaning is
   zoom-relative). Same technique reused for the gallery "gantt" clip below.
 - **Full website gallery (7 items: overview/sidebar/gantt/create/settings/toolbar/stats) —
-  same real-recording requirement extended to every gallery screenshot, on user request**
-  ("per ognuna delle funzionalità descritte devi fare un video registrando la funzionalità").
+  same real-recording requirement extended to every gallery screenshot, on request**
+  (every feature described must have its own video recording of that feature).
   Recording 6-7 separate short clips one at a time (separate `open`/`screencapture`/`swift
   extract_frames` cycles) is expensive; instead do ONE continuous ~30s recording whose
   harness drives all 6 non-hero segments back to back (sidebar expand/collapse via
@@ -2727,9 +2729,8 @@ others.
 
 **TODO 44, all 8 remaining items — built in full, per an explicit user correction**: after
 §74 shipped only baseline (an autonomous scoping choice), the user firmly overrode that
-pattern: "non voglio che decidi più in autonomia cosa fare, se ti ho detto di sviluppare
-tutto fallo e basta" (stop deciding scope yourself — if told to build everything, build
-everything). Precedent for future sessions: when a BACKLOG entry lists N items and the
+pattern: stop deciding scope autonomously; if told to build everything, build
+everything. Precedent for future sessions: when a BACKLOG entry lists N items and the
 instruction is "build it", build all N, not the single highest-value one, unless told
 otherwise.
 
@@ -3310,8 +3311,8 @@ Quick pointers still worth knowing without opening that file:
 - Semantic versioning in theory: PATCH = bug fix/polish, MINOR = new feature, MAJOR = breaking
   change. In practice this project has bumped PATCH for nearly everything so far (including
   features) — match that established convention unless the user asks for MINOR/MAJOR.
-- `docs/RELEASE_NOTES.md` (Italian) is the canonical rolling changelog, newest section at the
-  top. `docs/release-notes/<lang>/vX.Y.Z.md` mirrors it translated, but **one file per
+- `docs/RELEASE_NOTES.md` (English) and `docs/it/RELEASE_NOTES.md` (Italian) are the rolling
+  changelogs, newest section at the top. `docs/release-notes/<lang>/vX.Y.Z.md` mirrors it translated, but **one file per
   released version per language**, not a growing per-language file — deliberate (the
   live-update modal's `notesUrl`, §48, fetches only the one version being offered, so a user
   updating to v1.18.0 isn't shown the entire v1.0.0–v1.17.0 history again). This was tried the

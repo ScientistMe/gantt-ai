@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gantt AI</title>
+<link rel="icon" href="icons/appIcon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+
+<!-- Ribbon a schede (spec TODO 52) — sostituisce la vecchia toolbar a fila unica: ~20
+     controlli piatti senza gerarchia, che andavano a capo già sotto i 1600px. Struttura:
+     una testata sempre visibile (brand + schede + statistiche) e una fascia comandi che
+     mostra SOLO il gruppo della scheda attiva, con bottoni icona-sopra-etichetta. Tutti gli
+     id dei controlli sono invariati: il cablaggio JS esistente continua a funzionare, cambia
+     solo dove i bottoni vivono nel DOM. La fascia è collassabile (stato persistito). -->
+<div class="ribbon" id="ribbon">
+  <div class="ribbon-head">
+    <div class="toolbar-brand"><img src="icons/appIcon.png" alt=""><span>Gantt AI</span><span class="brand-version" id="brandVersion"></span></div>
+    <div class="ribbon-tabs" id="ribbonTabs" role="tablist">
+      <button class="ribbon-tab active" data-tab="home" role="tab" data-i18n="ribbon.tabHome">Home</button>
+      <button class="ribbon-tab" data-tab="analysis" role="tab" data-i18n="ribbon.tabAnalysis">Analisi</button>
+      <button class="ribbon-tab" data-tab="share" role="tab" data-i18n="ribbon.tabShare">Condividi</button>
+      <button class="ribbon-tab" data-tab="app" role="tab" data-i18n="ribbon.tabApp">App</button>
+    </div>
+    <div class="ribbon-head-right">
+  <div class="stats-panel" id="statsPanel">
+    <div class="stat-chip" data-i18n-title="stats.usTitle" title="User Story che soddisfano i filtri correnti (Progetto, Epic, Stato, Sprint, Ricerca) rispetto al totale delle User Story caricate dall'organizzazione. Indipendente dal collassa/espandi delle righe in sidebar: collassare una riga è solo una comodità visiva, non nasconde quella User Story dal conteggio.">
+      <i class="fas fa-book-open stat-ic"></i>
+      <span class="stat-value" id="statUsCount">0/0</span>
+    </div>
+    <div class="stat-chip" data-i18n-title="stats.plannedTitle" title="Effort stimato totale delle User Story sopra (filtrate/totale). Per ogni User Story: il proprio campo Effort (Custom.Effortestimate, o Microsoft.VSTS.Scheduling.Effort se il primo non è valorizzato per quel tipo di work item); se nessuno dei due è impostato, la somma dell'Original Estimate dei Task figli diretti.">
+      <i class="fas fa-ruler-combined stat-ic"></i>
+      <span class="stat-label" data-i18n="stats.plannedLabel">Stimato</span>
+      <span class="stat-value" id="statEffortPlanned">—</span>
+    </div>
+    <div class="stat-chip" data-i18n-title="stats.completedTitle" title="Ore effettivamente consuntivate: somma del Completed Work (Microsoft.VSTS.Scheduling.CompletedWork) di tutti i Task figli diretti delle User Story sopra (filtrate/totale).">
+      <i class="fas fa-receipt stat-ic"></i>
+      <span class="stat-label" data-i18n="stats.completedLabel">Consuntivo</span>
+      <span class="stat-value" id="statEffortCompleted">—</span>
+    </div>
+    <div class="stat-chip" id="statRatioChip" data-i18n-title="stats.ratioTitle" title="Percentuale di avanzamento = Consuntivo ÷ Stimato × 100. Verde sotto il 75%, arancio dal 75% al 100%, rosso oltre il 100% (il consuntivato supera la stima) — stessa soglia colore della mini barra di progresso sulle barre del Gantt. Mostra '—' se non c'è ancora nessun effort stimato tra le User Story visibili.">
+      <i class="fas fa-gauge-high stat-ic"></i>
+      <span class="stat-value" id="statRatio">—</span>
+    </div>
+  </div>
+      <!-- Sostieni: in testata e non in una scheda (spec TODO 52) — è l'unico modo perché
+           resti visibile qualunque scheda sia attiva e anche a ribbon compresso. -->
+      <button class="head-donate-btn" id="donateBtn" data-i18n-title="donate.buttonTitle" title="Sostieni Gantt AI"><i class="fas fa-heart"></i><span data-i18n="ribbon.donate">Sostieni</span></button>
+      <span id="patBadge" class="pat-badge"><i class="fas fa-key"></i></span>
+      <span id="lastUpdated" style="font-size:11px;color:var(--muted)"></span>
+      <button class="ribbon-collapse-btn" id="ribbonCollapseBtn" data-i18n-title="ribbon.collapseTitle" title="Comprimi la barra multifunzione"><i class="fas fa-chevron-up"></i></button>
+    </div>
+  </div>
+
+  <div class="ribbon-body" id="ribbonBody">
+    <!-- ── Home ── -->
+    <section class="ribbon-panel active" data-tab="home">
+      <div class="rb-group">
+        <div class="rb-group-items">
+          <div class="epic-dropdown-wrap" id="projectDropdownWrap">
+            <button class="rb-btn" id="projectDropdownBtn"><i class="fas fa-folder"></i><span class="rb-label" data-i18n="toolbar.projects">Progetti</span><span class="rb-sub" id="projectCountLabel">(0/0)</span></button>
+            <div class="epic-dropdown-panel" id="projectDropdownPanel">
+              <div class="epic-dropdown-actions">
+                <button class="tb-btn" id="projectSelectAllBtn" data-i18n="toolbar.selectAllM">Tutti</button>
+                <button class="tb-btn" id="projectSelectNoneBtn" data-i18n="toolbar.selectNoneM">Nessuno</button>
+              </div>
+              <div id="projectCheckboxList"></div>
+            </div>
+          </div>
+          <div class="epic-dropdown-wrap" id="epicDropdownWrap">
+            <button class="rb-btn" id="epicDropdownBtn"><i class="fas fa-sitemap"></i><span class="rb-label" data-i18n="toolbar.epics">Epics</span><span class="rb-sub" id="epicCountLabel">(0/0)</span></button>
+            <div class="epic-dropdown-panel" id="epicDropdownPanel">
+              <input type="text" id="epicSearchInput" class="epic-search-input" data-i18n-placeholder="toolbar.epicSearchPlaceholder" placeholder="Cerca epic per titolo o #ID..." autocomplete="off">
+              <div class="epic-dropdown-actions">
+                <button class="tb-btn" id="epicSelectAllBtn" data-i18n="toolbar.selectAllF">Tutte</button>
+                <button class="tb-btn" id="epicSelectNoneBtn" data-i18n="toolbar.selectNoneF">Nessuna</button>
+              </div>
+              <div id="epicCheckboxList"></div>
+              <div id="epicNoResults" class="epic-no-results" style="display:none" data-i18n="toolbar.epicNoResults">Nessuna epic corrisponde alla ricerca</div>
+            </div>
+          </div>
+          <div class="epic-dropdown-wrap" id="stateDropdownWrap">
+            <button class="rb-btn" id="stateDropdownBtn"><i class="fas fa-bullseye"></i><span class="rb-label" data-i18n="toolbar.state">Stato</span><span class="rb-sub" id="stateCountLabel">(0/0)</span></button>
+            <div class="epic-dropdown-panel" id="stateDropdownPanel">
+              <div class="epic-dropdown-actions">
+                <button class="tb-btn" id="stateSelectAllBtn" data-i18n="toolbar.selectAllM">Tutti</button>
+                <button class="tb-btn" id="stateSelectNoneBtn" data-i18n="toolbar.selectNoneM">Nessuno</button>
+              </div>
+              <div id="stateCheckboxList"></div>
+            </div>
+          </div>
+        </div>
+        <div class="rb-group-label" data-i18n="ribbon.groupFilters">Filtri dati</div>
+      </div>
+
+      <div class="rb-group">
+        <div class="rb-group-items rb-stack">
+          <label class="rb-field">
+            <span class="rb-field-label" data-i18n="toolbar.level">Livello</span>
+            <select class="tb-select" id="typeLevelFilter" data-i18n-title="toolbar.levelTitle" title="Mostra la gerarchia fino a questo livello (i livelli nascosti restano comunque conteggiati nel rollup date/effort della barra genitore)">
+              <option value="0" data-i18n="toolbar.levelEpicOnly">Solo Epic</option>
+              <option value="1" data-i18n="toolbar.levelUpToFeature">Fino a Feature</option>
+              <option value="2" selected data-i18n="toolbar.levelUpToUserStory">Fino a User Story</option>
+              <option value="3" data-i18n="toolbar.levelUpToTask">Fino a Task</option>
+            </select>
+          </label>
+          <label class="rb-field">
+            <span class="rb-field-label" data-i18n="toolbar.sprint">Sprint</span>
+            <select class="tb-select" id="sprintFilter"></select>
+          </label>
+        </div>
+        <div class="rb-group-label" data-i18n="ribbon.groupHierarchy">Gerarchia</div>
+      </div>
+
+      <div class="rb-group">
+        <div class="rb-group-items">
+          <button class="rb-btn" id="todayBtn"><i class="fas fa-calendar-day"></i><span class="rb-label" data-i18n="toolbar.today">Oggi</span></button>
+          <button class="rb-btn" id="refreshBtn" data-i18n-title="toolbar.liveTitle" title="Ricarica dati live dai provider configurati"><i class="fas fa-rotate"></i><span class="rb-label" data-i18n="toolbar.live">Live</span></button>
+        </div>
+        <div class="rb-group-label" data-i18n="ribbon.groupNavigation">Navigazione</div>
+      </div>
+
+      <div class="rb-group">
+        <div class="rb-group-items">
+          <button class="rb-btn" id="undoBtn" data-i18n-title="undo.buttonTitle" title="Annulla l'ultima modifica (Ctrl+Z)"><i class="fas fa-rotate-left"></i><span class="rb-label" data-i18n="ribbon.undo">Annulla</span></button>
+          <button class="rb-btn" id="redoBtn" data-i18n-title="undo.redoButtonTitle" title="Ripristina (Ctrl+Shift+Z)"><i class="fas fa-rotate-right"></i><span class="rb-label" data-i18n="ribbon.redo">Ripristina</span></button>
+        </div>
+        <div class="rb-group-label" data-i18n="ribbon.groupEdit">Modifica</div>
+      </div>
+    </section>
+
+    <!-- ── Analisi ── -->
+    <section class="ribbon-panel" data-tab="analysis">
+      <div class="rb-group">
+        <div class="rb-group-items">
+          <button class="rb-btn" id="criticalPathBtn" data-i18n-title="criticalPath.buttonTitle" title="Evidenzia il percorso critico (richiede dipendenze impostate tra le attività)"><i class="fas fa-route"></i><span class="rb-label" data-i18n="criticalPath.button">Percorso critico</span></button>
+          <button class="rb-btn" id="capacityBtn" data-i18n-title="capacity.buttonTitle" title="Carico di lavoro per assegnatario nel tempo"><i class="fas fa-chart-simple"></i><span class="rb-label" data-i18n="capacity.button">Capacità</span></button>
+        </div>
+        <div class="rb-group-label" data-i18n="ribbon.groupAnalysis">Analisi</div>
+      </div>
+      <div class="rb-group">
+        <div class="rb-group-items">
+          <div class="epic-dropdown-wrap" id="baselineDropdownWrap">
+            <button class="rb-btn" id="baselineDropdownBtn" data-i18n-title="baseline.buttonTitle" title="Confronta il piano con una baseline salvata"><i class="fas fa-code-compare"></i><span class="rb-label" data-i18n="baseline.button">Baseline</span></button>
+            <div class="epic-dropdown-panel export-dropdown-panel" id="baselineDropdownPanel">
+              <div class="baseline-status" id="baselineStatus" data-i18n="baseline.none">Nessuna baseline salvata</div>
+              <button class="tb-btn export-option-btn" id="baselineSaveBtn"><i class="fas fa-camera"></i> <span data-i18n="baseline.save">Salva baseline attuale</span></button>
+              <button class="tb-btn export-option-btn" id="baselineToggleBtn" style="display:none"><i class="fas fa-eye"></i> <span id="baselineToggleLabel" data-i18n="baseline.show">Mostra confronto</span></button>
+              <button class="tb-btn export-option-btn" id="baselineClearBtn" style="display:none"><i class="fas fa-trash"></i> <span data-i18n="baseline.clear">Cancella baseline</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="rb-group-label" data-i18n="ribbon.groupPlan">Piano</div>
+      </div>
+    </section>
+
+    <!-- ── Condividi ── -->
+    <section class="ribbon-panel" data-tab="share">
+      <div class="rb-group">
+        <div class="rb-group-items">
+          <div class="epic-dropdown-wrap" id="exportDropdownWrap">
+            <button class="rb-btn" id="exportDropdownBtn" data-i18n-title="export.buttonTitle" title="Esporta il Gantt"><i class="fas fa-file-export"></i><span class="rb-label" data-i18n="export.button">Esporta</span></button>
+            <div class="epic-dropdown-panel export-dropdown-panel" id="exportDropdownPanel">
+              <button class="tb-btn export-option-btn" id="exportPngBtn"><i class="fas fa-image"></i> <span data-i18n="export.png">Immagine PNG</span></button>
+              <button class="tb-btn export-option-btn" id="exportJpgBtn"><i class="fas fa-image"></i> <span data-i18n="export.jpg">Immagine JPG</span></button>
+              <button class="tb-btn export-option-btn" id="exportExcelBtn"><i class="fas fa-file-excel"></i> <span data-i18n="export.excel">Excel</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="rb-group-label" data-i18n="ribbon.groupExport">Esporta</div>
+      </div>
+      <div class="rb-group">
+        <div class="rb-group-items">
+          <div class="epic-dropdown-wrap" id="viewsDropdownWrap">
+            <button class="rb-btn" id="viewsDropdownBtn" data-i18n-title="views.buttonTitle" title="Viste salvate (combinazioni di filtri)"><i class="fas fa-bookmark"></i><span class="rb-label" data-i18n="views.button">Viste</span></button>
+            <div class="epic-dropdown-panel export-dropdown-panel" id="viewsDropdownPanel" style="min-width:240px">
+              <div class="saved-views-list" id="savedViewsList"></div>
+              <div style="display:flex;gap:6px;margin-top:4px">
+                <input type="text" id="newViewNameInput" data-i18n-placeholder="views.namePlaceholder" placeholder="Nome vista..." style="flex:1;min-width:0">
+                <button class="tb-btn" id="saveViewBtn" data-i18n-title="views.saveTitle" title="Salva i filtri attuali come vista"><i class="fas fa-plus"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rb-group-label" data-i18n="ribbon.groupViews">Viste salvate</div>
+      </div>
+    </section>
+
+    <!-- ── App ── -->
+    <section class="ribbon-panel" data-tab="app">
+      <div class="rb-group">
+        <div class="rb-group-items">
+          <button class="rb-btn" id="themeBtn" data-i18n-title="toolbar.themeTitle" title="Tema chiaro/scuro"><i class="fas fa-moon"></i><span class="rb-label" data-i18n="ribbon.theme">Tema</span></button>
+          <button class="rb-btn" id="settingsBtn" data-i18n-title="toolbar.settingsTitle" title="Impostazioni"><i class="fas fa-gear"></i><span class="rb-label" data-i18n="ribbon.settings">Impostazioni</span></button>
+        </div>
+        <div class="rb-group-label" data-i18n="ribbon.groupAppearance">Aspetto</div>
+      </div>
+      <div class="rb-group">
+        <div class="rb-group-items">
+          <button class="rb-btn" id="helpBtn" data-i18n-title="help.title" title="Guida a Gantt AI"><i class="fas fa-circle-question"></i><span class="rb-label" data-i18n="ribbon.help">Guida</span></button>
+        </div>
+        <div class="rb-group-label" data-i18n="ribbon.groupSupport">Aiuto</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="bulk-action-bar" id="bulkActionBar" style="display:none">
+  <span id="bulkActionCount"></span>
+  <span class="tb-sep"></span>
+  <label for="bulkShiftDays" data-i18n="bulk.shiftLabel">Sposta le date di</label>
+  <input type="number" id="bulkShiftDays" value="1" style="width:64px">
+  <span data-i18n="bulk.days">giorni</span>
+  <button class="tb-btn primary" id="bulkShiftApplyBtn"><i class="fas fa-arrows-left-right"></i> <span data-i18n="bulk.apply">Applica</span></button>
+  <button class="tb-btn" id="bulkClearSelectionBtn"><i class="fas fa-xmark"></i> <span data-i18n="bulk.clear">Deseleziona</span></button>
+</div>
+
+<div class="gantt-wrap">
+  <div class="track-labels" id="trackLabels">
+    <div class="label-header"><span data-i18n="sidebar.header">Epic / Feature / User Story</span><button class="tb-btn" id="collapseAllBtn" data-i18n-title="sidebar.collapseAllTitle" title="Collassa/espandi tutte le Epic e Feature"><i class="fas fa-square-minus"></i> <span data-i18n="sidebar.collapseAll">Tutto</span></button><button class="pane-collapse-btn" id="labelPaneToggle" data-i18n-title="pane.collapse" title="Riduci il pannello"><i class="fas fa-square-caret-left"></i></button></div>
+    <div class="label-search-row">
+      <i class="fas fa-magnifying-glass label-search-icon"></i>
+      <input type="text" id="workItemSearchInput" class="label-search-input" data-i18n-placeholder="sidebar.searchPlaceholder" placeholder="Cerca work item (titolo o assegnatario)..." autocomplete="off">
+      <button class="label-search-clear" id="workItemSearchClear" data-i18n-title="sidebar.searchClearTitle" title="Cancella ricerca" style="display:none"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="labels-inner" id="labelsInner"></div>
+    <div class="label-resize-handle" id="labelResizeHandle" data-i18n-title="sidebar.resizeTitle" title="Trascina per ridimensionare"></div>
+  </div>
+  <div class="canvas-area" id="canvasArea">
+    <canvas id="bg"></canvas>
+    <canvas id="tracks"></canvas>
+    <canvas id="ui"></canvas>
+    <div class="empty-state" id="emptyState">
+      <div class="es-icon"><i class="fas fa-inbox"></i></div>
+      <div class="es-title" data-i18n="emptyState.title">Nessun dato caricato</div>
+      <div class="es-sub" data-i18n="emptyState.sub">Configura un PAT Azure DevOps per recuperare Epic, Feature e User Story in tempo reale. La gerarchia viene ricostruita ad ogni caricamento: Azure DevOps resta sempre la fonte di verità, la cache locale è solo un acceleratore.</div>
+    </div>
+  </div>
+  <!-- Dock dei widget agganciati (spec TODO 52) — colonna destra che ospita i pannelli
+       "pinnati" (oggi: Capacità). Vive DENTRO .gantt-wrap, così toglie larghezza al canvas
+       invece di coprirlo, e il Gantt si ridimensiona di conseguenza. -->
+  <aside class="widget-dock" id="widgetDock" style="display:none">
+    <div class="dock-resize-handle" id="dockResizeHandle" data-i18n-title="sidebar.resizeTitle" title="Trascina per ridimensionare"></div>
+    <div class="dock-head">
+      <button class="pane-collapse-btn" id="dockPaneToggle" data-i18n-title="pane.collapse" title="Riduci il pannello"><i class="fas fa-square-caret-right"></i></button>
+      <span class="dock-title"><i class="fas fa-thumbtack"></i> <span data-i18n="dock.title">Widget agganciati</span></span>
+    </div>
+    <div class="dock-body">
+      <section class="dock-widget" id="dockCapacityWidget" style="display:none">
+        <div class="dock-widget-head">
+          <span><i class="fas fa-chart-simple"></i> <span data-i18n="capacity.title">Capacità per assegnatario</span></span>
+          <button class="dock-widget-btn" id="capacityUnpinBtn" data-i18n-title="dock.unpin" title="Sgancia"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div class="dock-widget-sub">
+          <label for="capacityDockThreshold" data-i18n="capacity.thresholdShort">Soglia</label>
+          <input type="number" id="capacityDockThreshold" min="1" step="1" value="40">
+        </div>
+        <div class="dock-widget-body" id="capacityDockWrap"></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<div class="tooltip" id="tooltip" style="display:none"></div>
+<!-- Hint for the marks drawn outside a bar's body (overrun hatch, target range, baseline
+     ghost) — non-interactive, glance-and-go, unlike the main tooltip (spec TODO 51) -->
+<div class="ann-hint" id="annHint" style="display:none"></div>
+<div class="attachment-preview" id="attachmentPreview" style="display:none"></div>
+<div class="toast" id="toast"></div>
+
+<!-- Settings modal (Generale / Provider & PAT / Campi Custom) -->
+<div class="modal-overlay" id="patModal" style="display:none">
+  <div class="modal modal-tabbed">
+    <div class="settings-tabs" id="settingsTabs">
+      <button class="settings-tab active" id="settingsTabGeneralBtn" data-tab="general"><i class="fas fa-sliders"></i> <span data-i18n="settings.tabGeneral">Generale</span></button>
+      <button class="settings-tab" id="settingsTabProvidersBtn" data-tab="providers"><i class="fas fa-key"></i> <span data-i18n="settings.tabProviders">Provider & PAT</span></button>
+      <button class="settings-tab" id="settingsTabCustomFieldsBtn" data-tab="customfields"><i class="fas fa-puzzle-piece"></i> <span data-i18n="settings.tabCustomFields">Campi Custom</span></button>
+    </div>
+
+    <div class="settings-tab-panel" id="settingsPanelGeneral">
+      <p class="custom-fields-hint" data-i18n="settings.generalHint">Preferenze generali dell'applicazione — si applicano subito.</p>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="langSelect" data-i18n="settings.langLabel">Lingua</label>
+          <select class="tb-select" id="langSelect" style="width:100%"></select>
+        </div>
+        <div class="form-field">
+          <label for="themeFamilySelect" data-i18n="settings.themeLabel">Tema</label>
+          <select class="tb-select" id="themeFamilySelect" style="width:100%"></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="themeModeSelect" data-i18n="settings.themeModeLabel">Variante</label>
+          <select class="tb-select" id="themeModeSelect" style="width:100%">
+            <option value="dark" data-i18n="settings.themeDark">Scuro</option>
+            <option value="light" data-i18n="settings.themeLight">Chiaro</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="colorModeSelect" data-i18n="settings.colorModeLabel">Colora barre per</label>
+          <select class="tb-select" id="colorModeSelect" style="width:100%">
+            <option value="item" data-i18n="settings.colorModeItem">Elemento (default)</option>
+            <option value="assignee" data-i18n="settings.colorModeAssignee">Assegnatario</option>
+            <option value="tag" data-i18n="settings.colorModeTag">Tag</option>
+            <option value="custom" data-i18n="settings.colorModeCustom">Campo custom...</option>
+          </select>
+        </div>
+        <div class="form-field" id="colorModeCustomFieldWrap" style="display:none">
+          <label for="colorModeCustomFieldSelect" data-i18n="settings.colorModeCustomFieldLabel">Campo custom</label>
+          <select class="tb-select" id="colorModeCustomFieldSelect" style="width:100%"></select>
+        </div>
+      </div>
+      <!-- Palette delle barre (spec TODO 52) — l'anteprima è generata da JS dagli stessi
+           colori che verranno davvero disegnati, mai da una lista scritta a mano qui. -->
+      <div class="form-row">
+        <div class="form-field">
+          <label for="barPaletteSelect" data-i18n="settings.barPaletteLabel">Palette delle barre</label>
+          <select class="tb-select" id="barPaletteSelect" style="width:100%">
+            <option value="classic" data-i18n="settings.barPaletteClassic">Pastelli classici (default)</option>
+            <option value="theme" data-i18n="settings.barPaletteTheme">Automatica (colori del tema)</option>
+            <option value="vivid" data-i18n="settings.barPaletteVivid">Vivace</option>
+            <option value="muted" data-i18n="settings.barPaletteMuted">Tenue</option>
+            <option value="ocean" data-i18n="settings.barPaletteOcean">Oceano</option>
+            <option value="sunset" data-i18n="settings.barPaletteSunset">Tramonto</option>
+            <option value="forest" data-i18n="settings.barPaletteForest">Foresta</option>
+            <option value="mono" data-i18n="settings.barPaletteMono">Monocromatica</option>
+          </select>
+          <div class="palette-preview" id="barPalettePreview"></div>
+        </div>
+      </div>
+      <p class="custom-fields-hint" data-i18n="settings.barPaletteHint">"Automatica" ricava i colori delle barre dalle tinte del tema attivo, quindi cambiando tema cambiano anche le barre. Le altre palette restano identiche su ogni tema.</p>
+      <div class="form-row">
+        <div class="form-field" style="flex:1">
+          <label for="updateUrlInput" data-i18n="settings.updateUrlLabel">URL controllo aggiornamenti (opzionale)</label>
+          <input type="text" id="updateUrlInput" data-i18n-placeholder="settings.updateUrlPlaceholder" placeholder="https://.../update.json" autocomplete="off">
+        </div>
+      </div>
+      <p class="custom-fields-hint" data-i18n="settings.updateUrlHint">Se impostato, Gantt AI controlla questo indirizzo all'avvio e mostra una notifica se è disponibile una versione più recente.</p>
+      <div class="form-row">
+        <button class="tb-btn" id="checkUpdateNowBtn"><i class="fas fa-rotate"></i> <span data-i18n="settings.checkUpdateNow">Controlla ora</span></button>
+        <span id="updateCheckStatus" style="font-size:12px;color:var(--muted);align-self:center"></span>
+      </div>
+      <p class="custom-fields-hint" data-i18n="settings.analyticsHint">Ad ogni avvio, Gantt AI invia un conteggio anonimo (versione e sistema operativo, nessun dato personale) a un'analytics self-hosted gestita direttamente da questo progetto — nessun tracciamento di terze parti.</p>
+    </div>
+
+    <div class="settings-tab-panel" id="settingsPanelProviders" style="display:none">
+      <h3><i class="fas fa-key"></i> <span data-i18n="settings.patTitle">Configura Azure DevOps Live</span></h3>
+      <p data-i18n="settings.patHint1">Inserisci un <strong>Personal Access Token (PAT)</strong> con scope <code>Work Items (Read)</code>.</p>
+      <p data-i18n="settings.patHint2">Genera il token su <code>dev.azure.com/{organizzazione} → User Settings → Personal Access Tokens</code>, dove {organizzazione} è il nome che inserisci qui sotto.</p>
+      <p data-i18n="settings.patHint3">Il token viene salvato <strong>solo su questo computer</strong>, in un file dedicato e offuscato nella cartella dati di Gantt AI — non lascia mai il tuo dispositivo.</p>
+      <p><i class="fas fa-triangle-exclamation warn-ic"></i> <span data-i18n="settings.patHint4">Se dopo un po' di tempo il caricamento fallisce con <code>HTTP 401</code>, il PAT è probabilmente <strong>scaduto</strong> (non "dimenticato") — generane uno nuovo.</span></p>
+      <p><i class="fas fa-triangle-exclamation warn-ic"></i> <span data-i18n="settings.patHint5">Per trascinare le barre (start/finish/target date) il PAT deve avere anche lo scope <code>Work Items (Read &amp; Write)</code>, non solo Read.</span></p>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="adoOrgInput" data-i18n="settings.adoOrgLabel">Organizzazione Azure DevOps</label>
+          <input type="text" id="adoOrgInput" data-i18n-placeholder="settings.adoOrgPlaceholder" placeholder="es. tuaazienda" autocomplete="off">
+        </div>
+        <div class="form-field">
+          <label for="adoProjectInput" data-i18n="settings.adoProjectLabel">Progetto di fallback (opzionale)</label>
+          <input type="text" id="adoProjectInput" data-i18n-placeholder="settings.adoProjectPlaceholder" placeholder="usato solo se un work item non ha progetto" autocomplete="off">
+        </div>
+      </div>
+      <input type="password" id="patInput" data-i18n-placeholder="settings.patPlaceholder" placeholder="Incolla il PAT qui..." autocomplete="off">
+      <p id="patStatusHint" style="font-size:11px;margin-top:-8px;margin-bottom:12px"></p>
+      <div class="modal-btns">
+        <button class="tb-btn" id="patCancelBtn" data-i18n="settings.patCancel">Annulla</button>
+        <button class="tb-btn danger" id="patClearBtn"><i class="fas fa-trash"></i> <span data-i18n="settings.patClear">Rimuovi PAT</span></button>
+        <button class="tb-btn primary" id="patSaveBtn"><i class="fas fa-floppy-disk"></i> <span data-i18n="settings.patSave">Salva &amp; Carica</span></button>
+      </div>
+      <div class="other-providers" id="otherProvidersList"></div>
+    </div>
+
+    <div class="settings-tab-panel" id="settingsPanelCustomFields" style="display:none">
+      <h3><i class="fas fa-puzzle-piece"></i> <span data-i18n="settings.customFieldsTitle">Campi custom nel popup</span></h3>
+      <p class="custom-fields-hint" data-i18n="settings.customFieldsHint">Seleziona quali campi personalizzati Azure DevOps mostrare nel tooltip di ogni work item. Dopo aver cambiato la selezione, premi <strong><i class="fas fa-rotate"></i> Live</strong> in alto per ricaricare i dati e vedere i nuovi campi.</p>
+      <div class="modal-btns" style="justify-content:flex-start;margin-bottom:6px">
+        <button class="tb-btn" id="loadCustomFieldsBtn" type="button"><i class="fas fa-rotate"></i> <span data-i18n="settings.loadCustomFields">Carica campi da ADO</span></button>
+      </div>
+      <input type="text" id="customFieldsSearchInput" class="epic-search-input" data-i18n-placeholder="settings.customFieldsSearchPlaceholder" placeholder="Filtra campi custom..." autocomplete="off" style="display:none">
+      <div class="custom-fields-count" id="customFieldsCount" style="display:none"></div>
+      <div id="customFieldsList" class="custom-fields-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- First-run wizard: shown INSTEAD of the Gantt view when no PAT is configured -->
+<div class="wizard-overlay" id="wizardOverlay" style="display:none">
+  <div class="wizard-panel">
+    <div class="wizard-header">
+      <img src="icons/appIcon.png" alt="">
+      <div>
+        <div class="wizard-title" data-i18n="wizard.welcomeTitle">Benvenuto in Gantt AI</div>
+        <div class="wizard-sub" data-i18n="wizard.welcomeBody">Per iniziare, collega la tua organizzazione Azure DevOps. Ti guidiamo passo passo.</div>
+      </div>
+    </div>
+    <div class="wizard-step">
+      <div class="wizard-step-title" data-i18n="wizard.step1Title">1. Cos'è un PAT?</div>
+      <div class="wizard-step-body" data-i18n="wizard.step1Body">Un Personal Access Token (PAT) è una chiave che permette a Gantt AI di leggere (e, se vuoi, scrivere) i work item della tua organizzazione Azure DevOps al posto tuo, senza mai conoscere la tua password.</div>
+    </div>
+    <div class="wizard-step">
+      <div class="wizard-step-title" data-i18n="wizard.step2Title">2. Crea il tuo PAT</div>
+      <div class="wizard-step-body" data-i18n="wizard.step2Body">Apri la pagina dei token nel tuo browser, accedi con il tuo account aziendale, e crea un nuovo token con scope <strong>Work Items → Read</strong> (aggiungi anche <strong>Write</strong> se vuoi poter trascinare le barre per modificare le date).</div>
+      <div class="wizard-org-row">
+        <div class="form-field" style="flex:1;margin-bottom:0">
+          <label for="wizardOrgInput" data-i18n="wizard.orgLabel">Organizzazione Azure DevOps</label>
+          <input type="text" id="wizardOrgInput" data-i18n-placeholder="settings.adoOrgPlaceholder" placeholder="es. tuaazienda" autocomplete="off">
+        </div>
+        <button class="tb-btn primary" id="wizardOpenPatPageBtn" type="button"><i class="fas fa-arrow-up-right-from-square"></i> <span data-i18n="wizard.step2Btn">Apri pagina creazione PAT</span></button>
+      </div>
+    </div>
+    <div class="wizard-step">
+      <div class="wizard-step-title" data-i18n="wizard.step3Title">3. Incolla il PAT qui sotto</div>
+      <div class="wizard-step-body" data-i18n="wizard.step3Body">Una volta creato, copia il token (si vede una sola volta!) e incollalo qui.</div>
+      <input type="password" id="wizardPatInput" data-i18n-placeholder="settings.patPlaceholder" placeholder="Incolla il PAT qui..." autocomplete="off">
+      <p id="wizardStatusHint" style="font-size:11px;min-height:14px"></p>
+    </div>
+    <div class="modal-btns" style="margin-top:6px">
+      <button class="tb-btn" id="wizardSkipBtn" data-i18n="wizard.skip">Salta per ora</button>
+      <button class="tb-btn primary" id="wizardSaveBtn"><i class="fas fa-floppy-disk"></i> <span data-i18n="wizard.save">Salva e continua</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Guided tour (spec TODO 11) — shown once on first run; vanilla JS, no tour library
+     (this app takes no frontend frameworks/npm packages, see agent doc Technology Stack) -->
+<div class="tour-overlay" id="tourOverlay" style="display:none">
+  <div class="tour-spotlight" id="tourSpotlight"></div>
+  <div class="tour-popup" id="tourPopup">
+    <div class="tour-popup-step" id="tourStepCount"></div>
+    <h4 id="tourStepTitle"></h4>
+    <p id="tourStepBody"></p>
+    <div class="tour-popup-btns">
+      <button class="tb-btn" id="tourSkipBtn" data-i18n="tour.skip">Salta tour</button>
+      <button class="tb-btn primary" id="tourNextBtn"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Donation modal (spec TODO 11) — PayPal.Me, no SDK/keys, just a deep link with the
+     amount preset in the URL. Shown automatically once (2nd app launch) and reachable
+     any time after via the toolbar heart button. -->
+<div class="modal-overlay" id="donationModal" style="display:none">
+  <div class="modal donation-modal">
+    <h3><i class="fas fa-heart" style="color:var(--red)"></i> <span data-i18n="donate.title">Ti piace Gantt AI?</span></h3>
+    <p data-i18n="donate.body">Gantt AI è gratuito e lo resterà sempre. Se ti è utile, una piccola donazione aiuta a mantenerlo aggiornato — completamente facoltativa.</p>
+    <div class="donation-amounts" id="donationAmounts">
+      <button class="tb-btn donation-amount" data-amount="1">1€</button>
+      <button class="tb-btn donation-amount" data-amount="2">2€</button>
+      <button class="tb-btn donation-amount" data-amount="5">5€</button>
+      <button class="tb-btn donation-amount" data-amount="10">10€</button>
+      <button class="tb-btn donation-amount" data-amount="20">20€</button>
+      <button class="tb-btn donation-amount" data-amount="50">50€</button>
+    </div>
+    <div class="modal-btns" style="margin-top:14px">
+      <button class="tb-btn" id="donationCloseBtn" data-i18n="donate.notNow">Non ora</button>
+      <button class="tb-btn primary" id="donationCustomBtn"><i class="fas fa-arrow-up-right-from-square"></i> <span data-i18n="donate.other">Altro importo su PayPal</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Update modal (spec TODO 11.8) -->
+<div class="modal-overlay" id="updateModal" style="display:none">
+  <div class="modal help-modal">
+    <div class="help-modal-head">
+      <h3><i class="fas fa-arrow-up-from-bracket"></i> <span data-i18n="update.title">Aggiornamento disponibile</span></h3>
+      <button class="tb-btn" id="updateCloseBtn"><i class="fas fa-xmark"></i></button>
+    </div>
+    <p id="updateVersionLine" style="margin:0 20px 10px"></p>
+    <div class="help-modal-body" id="updateNotesBody"></div>
+    <div class="modal-btns" style="margin:0 20px 20px">
+      <button class="tb-btn" id="updateLaterBtn" data-i18n="update.later">Più tardi</button>
+      <button class="tb-btn primary" id="updateNowBtn"><i class="fas fa-download"></i> <span data-i18n="update.now">Aggiorna ora</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Export saved confirmation modal (spec TODO 13.1) -->
+<div class="modal-overlay" id="exportSavedModal" style="display:none">
+  <div class="modal">
+    <h3><i class="fas fa-circle-check" style="color:var(--green)"></i> <span data-i18n="export.savedTitle">Esportazione completata</span></h3>
+    <p id="exportSavedBody" data-i18n="export.savedBody">Il file è stato salvato in:</p>
+    <p id="exportSavedPath" class="export-saved-path"></p>
+    <div class="modal-btns">
+      <button class="tb-btn" id="exportSavedCloseBtn"><i class="fas fa-xmark"></i></button>
+      <button class="tb-btn" id="exportOpenFolderBtn"><i class="fas fa-folder-open"></i> <span data-i18n="export.openFolderBtn">Apri cartella</span></button>
+      <button class="tb-btn primary" id="exportOpenFileBtn"><i class="fas fa-file-arrow-up"></i> <span data-i18n="export.openFileBtn">Apri file</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Help modal (spec TODO 11) -->
+<div class="modal-overlay" id="helpModal" style="display:none">
+  <div class="modal help-modal">
+    <div class="help-modal-head">
+      <h3><i class="fas fa-circle-question"></i> <span data-i18n="help.title">Guida a Gantt AI</span></h3>
+      <div class="help-search">
+        <i class="fas fa-magnifying-glass"></i>
+        <input type="text" id="helpSearchInput" autocomplete="off" data-i18n-placeholder="help.searchPlaceholder" placeholder="Cerca nella guida...">
+        <button class="help-search-clear" id="helpSearchClear" style="display:none"><i class="fas fa-xmark"></i></button>
+      </div>
+      <button class="tb-btn" id="helpCloseBtn"><i class="fas fa-xmark"></i></button>
+    </div>
+    <!-- Two columns (spec TODO 51): a sticky index on the left, the readable column on the
+         right. With ~20 sections a single long scroll gave no sense of what the guide even
+         contained, and no way back to a section once scrolled past it. -->
+    <div class="help-modal-layout">
+      <nav class="help-nav" id="helpNav"></nav>
+      <div class="help-modal-body" id="helpModalBody">
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-rocket"></i></div>
+        <div><h4 data-i18n="help.welcome.title">Cos'è Gantt AI</h4><p data-i18n="help.welcome.body"></p>
+          <img class="help-shot" src="icons/help/overview.png" alt="">
+        </div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-sliders"></i></div>
+        <div><h4 data-i18n="help.toolbar.title">Barra degli strumenti e filtri</h4><p data-i18n="help.toolbar.body"></p>
+          <img class="help-shot" src="icons/help/toolbar.png" alt="">
+        </div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-table-columns"></i></div>
+        <div><h4 data-i18n="help.ribbon.title">La barra multifunzione</h4><p data-i18n="help.ribbon.body"></p></div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-list"></i></div>
+        <div><h4 data-i18n="help.sidebar.title">Barra laterale</h4><p data-i18n="help.sidebar.body"></p>
+          <img class="help-shot" src="icons/help/sidebar.png" alt="">
+        </div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-chart-gantt"></i></div>
+        <div><h4 data-i18n="help.gantt.title">Il diagramma di Gantt</h4><p data-i18n="help.gantt.body"></p>
+          <img class="help-shot" src="icons/help/gantt.png" alt="">
+        </div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-map"></i></div>
+        <div><h4 data-i18n="help.legend.title">Legenda delle barre</h4><p data-i18n="help.legend.body"></p>
+          <!-- Static legend (spec TODO 51): the same marks the Gantt draws, named. Swatches
+               are pure CSS, so they stay in sync with the theme instead of being a screenshot. -->
+          <div class="help-legend">
+            <div class="hl-item"><span class="hl-swatch hl-bar"></span><span data-i18n="help.legend.bar"></span></div>
+            <div class="hl-item"><span class="hl-swatch hl-container"></span><span data-i18n="help.legend.container"></span></div>
+            <div class="hl-item"><span class="hl-swatch hl-overrun"><i class="fas fa-triangle-exclamation"></i></span><span data-i18n="help.legend.overrun"></span></div>
+            <div class="hl-item"><span class="hl-swatch hl-placeholder"></span><span data-i18n="help.legend.placeholder"></span></div>
+            <div class="hl-item"><span class="hl-swatch hl-target"><i class="fas fa-gem"></i></span><span data-i18n="help.legend.target"></span></div>
+            <div class="hl-item"><span class="hl-swatch hl-milestone"><i class="fas fa-diamond"></i></span><span data-i18n="help.legend.milestone"></span></div>
+            <div class="hl-item"><span class="hl-swatch hl-baseline"></span><span data-i18n="help.legend.baseline"></span></div>
+            <div class="hl-item"><span class="hl-swatch hl-critical"></span><span data-i18n="help.legend.critical"></span></div>
+            <div class="hl-item"><span class="hl-swatch hl-progress"></span><span data-i18n="help.legend.progress"></span></div>
+            <div class="hl-item"><span class="hl-swatch hl-dep"><i class="fas fa-arrow-right-long"></i></span><span data-i18n="help.legend.dependency"></span></div>
+          </div>
+          <p class="help-legend-note" data-i18n="help.legend.hint"></p>
+        </div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-comment"></i></div>
+        <div><h4 data-i18n="help.tooltip.title">Tooltip informativo</h4><p data-i18n="help.tooltip.body"></p></div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-plus"></i></div>
+        <div><h4 data-i18n="help.create.title">Creare un nuovo work item</h4><p data-i18n="help.create.body"></p>
+          <img class="help-shot" src="icons/help/create.png" alt="">
+        </div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-gauge-high"></i></div>
+        <div><h4 data-i18n="help.stats.title">Statistiche in toolbar</h4><p data-i18n="help.stats.body"></p>
+          <img class="help-shot" src="icons/help/stats.png" alt="">
+        </div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-gear"></i></div>
+        <div><h4 data-i18n="help.settings.title">Impostazioni</h4><p data-i18n="help.settings.body"></p>
+          <img class="help-shot" src="icons/help/settings.png" alt="">
+        </div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-plug"></i></div>
+        <div><h4 data-i18n="help.providers.title">Provider supportati</h4><p data-i18n="help.providers.body"></p></div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-language"></i></div>
+        <div><h4 data-i18n="help.language.title">Lingua e direzione del testo</h4><p data-i18n="help.language.body"></p></div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-rotate"></i></div>
+        <div><h4 data-i18n="help.refresh.title">Aggiornamento dei dati</h4><p data-i18n="help.refresh.body"></p></div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-keyboard"></i></div>
+        <div><h4 data-i18n="help.shortcuts.title">Scorciatoie da tastiera</h4><p data-i18n="help.shortcuts.body"></p></div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-clone"></i></div>
+        <div><h4 data-i18n="help.baseline.title">Baseline e confronto del piano</h4><p data-i18n="help.baseline.body"></p></div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-route"></i></div>
+        <div><h4 data-i18n="help.criticalPath.title">Percorso critico</h4><p data-i18n="help.criticalPath.body"></p></div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-diagram-project"></i></div>
+        <div><h4 data-i18n="help.dependencies.title">Dipendenze tra attività</h4><p data-i18n="help.dependencies.body"></p></div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-users-gear"></i></div>
+        <div><h4 data-i18n="help.capacity.title">Vista Capacità</h4><p data-i18n="help.capacity.body"></p></div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-thumbtack"></i></div>
+        <div><h4 data-i18n="help.dock.title">Widget agganciati</h4><p data-i18n="help.dock.body"></p></div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-user-pen"></i></div>
+        <div><h4 data-i18n="help.assignee.title">Cambiare assegnatario</h4><p data-i18n="help.assignee.body"></p></div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-calendar-week"></i></div>
+        <div><h4 data-i18n="help.iteration.title">Spostare in un altro sprint</h4><p data-i18n="help.iteration.body"></p></div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-bullseye"></i></div>
+        <div><h4 data-i18n="help.state.title">Cambiare stato</h4><p data-i18n="help.state.body"></p></div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-flag"></i></div>
+        <div><h4 data-i18n="help.milestones.title">Milestone</h4><p data-i18n="help.milestones.body"></p></div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-bookmark"></i></div>
+        <div><h4 data-i18n="help.savedViews.title">Viste salvate</h4><p data-i18n="help.savedViews.body"></p></div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-check-double"></i></div>
+        <div><h4 data-i18n="help.bulk.title">Azioni multiple</h4><p data-i18n="help.bulk.body"></p></div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-arrow-rotate-left"></i></div>
+        <div><h4 data-i18n="help.undoRedo.title">Annulla e ripristina</h4><p data-i18n="help.undoRedo.body"></p></div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-palette"></i></div>
+        <div><h4 data-i18n="help.coloring.title">Colorazione configurabile</h4><p data-i18n="help.coloring.body"></p></div>
+      </section>
+      <section class="help-section">
+        <div class="help-section-icon"><i class="fas fa-swatchbook"></i></div>
+        <div><h4 data-i18n="help.palette.title">Palette delle barre</h4><p data-i18n="help.palette.body"></p></div>
+      </section>
+      <div class="help-no-results" id="helpNoResults" style="display:none"><i class="fas fa-magnifying-glass"></i> <span data-i18n="help.noResults">Nessuna sezione corrisponde alla ricerca</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create work item modal (TODO 1) -->
+<div class="modal-overlay" id="createModal" style="display:none">
+  <div class="modal">
+    <h3 id="createModalTitle"><i class="fas fa-plus"></i> <span data-i18n="createModal.newItem">Nuovo work item</span></h3>
+    <div class="create-context" id="createModalContext"></div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="createTitle" data-i18n="createModal.title">Titolo *</label>
+        <input type="text" id="createTitle" autocomplete="off" data-i18n-placeholder="createModal.titlePlaceholder" placeholder="Titolo del work item...">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="createDescription" data-i18n="createModal.description">Descrizione</label>
+        <textarea id="createDescription" data-i18n-placeholder="createModal.descPlaceholder" placeholder="Descrizione (opzionale)..."></textarea>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="createStart" data-i18n="createModal.startDate">Start Date</label>
+        <input type="date" id="createStart">
+      </div>
+      <div class="form-field">
+        <label for="createFinish" data-i18n="createModal.endDate">End Date (Finish)</label>
+        <input type="date" id="createFinish">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="createTarget" data-i18n="createModal.targetDate">Target Date</label>
+        <input type="date" id="createTarget">
+      </div>
+      <div class="form-field">
+        <label for="createEffort" data-i18n="createModal.effort">Effort (h)</label>
+        <input type="number" id="createEffort" min="0" step="0.5" placeholder="—">
+      </div>
+    </div>
+    <div id="createCustomFieldsWrap"></div>
+    <div class="modal-btns" style="margin-top:14px">
+      <button class="tb-btn" id="createCancelBtn" data-i18n="createModal.cancel">Annulla</button>
+      <button class="tb-btn primary" id="createSaveBtn"><i class="fas fa-plus"></i> <span data-i18n="createModal.create">Crea su Azure DevOps</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Dependency (predecessor) editor modal (spec TODO 44) -->
+<div class="modal-overlay" id="depModal" style="display:none">
+  <div class="modal">
+    <h3><i class="fas fa-diagram-project"></i> <span data-i18n="dep.title">Dipendenze</span></h3>
+    <div class="create-context" id="depModalContext"></div>
+    <div class="form-row">
+      <div class="form-field">
+        <label data-i18n="dep.current">Precedenti attuali (devono finire prima di questo)</label>
+        <div class="dep-current-list" id="depCurrentList"></div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="depSearchInput" data-i18n="dep.addLabel">Aggiungi un precedente</label>
+        <input type="text" id="depSearchInput" autocomplete="off" data-i18n-placeholder="dep.searchPlaceholder" placeholder="Cerca per titolo o id...">
+        <div class="dep-search-results" id="depSearchResults"></div>
+      </div>
+    </div>
+    <div class="modal-btns" style="margin-top:14px">
+      <button class="tb-btn" id="depCloseBtn" data-i18n="dep.close">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Capacity / workload view (spec TODO 44) -->
+<div class="modal-overlay" id="capacityModal" style="display:none">
+  <div class="modal modal-wide">
+    <h3><i class="fas fa-chart-simple"></i> <span data-i18n="capacity.title">Capacità per assegnatario</span></h3>
+    <p class="custom-fields-hint" data-i18n="capacity.hint">Effort stimato per settimana, distribuito sulla durata di ogni attività assegnata (solo elementi che soddisfano i filtri correnti). Le celle più scure indicano un carico più alto rispetto alla soglia impostata.</p>
+    <div class="form-row">
+      <div class="form-field" style="max-width:220px">
+        <label for="capacityThreshold" data-i18n="capacity.thresholdLabel">Soglia settimanale (ore)</label>
+        <input type="number" id="capacityThreshold" min="1" step="1" value="40">
+      </div>
+    </div>
+    <div class="capacity-table-wrap" id="capacityTableWrap"></div>
+    <div class="modal-btns" style="margin-top:14px">
+      <button class="tb-btn" id="capacityPinBtn"><i class="fas fa-thumbtack"></i> <span data-i18n="dock.pin">Aggancia a destra</span></button>
+      <button class="tb-btn" id="capacityCloseBtn" data-i18n="dep.close">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loadingOverlay" style="display:none">
+  <div class="spinner"></div>
+  <div class="loading-msg" id="loadingMsg" data-i18n="loading.title">Caricamento dati da Azure DevOps...</div>
+  <div class="loading-sub" id="loadingSub" data-i18n="loading.sub">Connessione in corso</div>
+</div>
+
+<div class="statusbar">
+  <span class="sb-item" id="sbDate"><b>—</b></span>
+  <span class="sb-item sb-zoom-control"><i class="fas fa-magnifying-glass"></i> <input type="range" id="zoomSlider" min="10" max="500" value="100" step="5"> <b id="zoomLabel">1.0x</b></span>
+  <span class="sb-item" id="sbVZoom">righe: <b>1.0x</b></span>
+  <span class="sb-item" id="sbCount">— User Stories</span>
+  <span class="sb-item sb-debug" id="sbDebug">DEBUG</span>
+  <span class="sb-item" style="margin-left:auto;color:var(--cyan);font-weight:600"><i class="fas fa-left-right"></i> <span data-i18n="statusbar.dragHint">Trascina bordi/corpo barra per le date · diamante = target · Ctrl+scroll zoom · Alt/Cmd+scroll righe · Shift+scroll pan</span></span>
+</div>
+
+<script src="js/neutralino.js"></script>
+<script src="js/logger.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/providers.js"></script>
+<script src="js/nativefetch.js"></script>
+<script src="js/ado.js"></script>
+<script src="js/jira.js"></script>
+<script src="js/trello.js"></script>
+<script src="js/gitlab.js"></script>
+<script src="js/linear.js"></script>
+<script src="js/github.js"></script>
+<script src="js/youtrack.js"></script>
+<script src="js/clickup.js"></script>
+<script src="js/shortcut.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

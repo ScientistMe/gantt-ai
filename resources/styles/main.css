@@ -1,0 +1,1026 @@
+/* Gantt AI — main stylesheet (ported from the Gantt_V3 prototype, DevOps Time family styling) */
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#080d14;--surface:#0d1520;--card:#111c2e;--border:#1e2f45;
+  --text:#cdd6e8;--muted:#4e6380;--blue:#4f91f0;--green:#34d399;
+  --purple:#a78bfa;--yellow:#fbbf24;--orange:#fb923c;--red:#f87171;--cyan:#67e8f9;
+  --ruler-bg:#0a1220;--ruler-text:#4e6380;
+  --today-line:#4f91f0;--sprint-line:#1e3a5f;
+  --track-bg:#0d1828;--label-bg:#0a1220;
+  --tooltip-bg:#0d1520;
+  --row-h:36px;--row-font:11px;--row-font-badge:10px;
+  --label-w:240px;--label-search-h:34px;
+}
+[data-theme="light"]{
+  --bg:#f0f4fa;--surface:#ffffff;--card:#f8fafc;--border:#cbd5e1;
+  --text:#1e293b;--muted:#94a3b8;--blue:#2563eb;--green:#059669;
+  --purple:#7c3aed;--yellow:#d97706;--orange:#ea580c;--red:#dc2626;--cyan:#0891b2;
+  --ruler-bg:#e2e8f0;--ruler-text:#64748b;
+  --today-line:#2563eb;--sprint-line:#cbd5e1;
+  --track-bg:#f1f5f9;--label-bg:#e8edf5;
+  --tooltip-bg:#ffffff;
+}
+
+/* ── design-system-inspired themes (spec TODO 20) ────────────────────
+   Base palettes sourced from real DESIGN.md files (designmd.co) for each named product —
+   the handful of colors each one actually defines (bg/accent/text/muted) are kept faithful;
+   the remaining category/status hues (purple/yellow/orange/red/cyan) are original, chosen to
+   sit comfortably alongside the sourced ones, since a marketing-page DESIGN.md never defines
+   a full app-UI palette. */
+[data-theme="linear-dark"]{
+  --bg:#0a0a10;--surface:#121219;--card:#1b1b24;--border:#2b2b38;
+  --text:#f7f8f8;--muted:#8a8f98;--blue:#5e6ad2;--green:#3dd68c;
+  --purple:#7170ff;--yellow:#e5c667;--orange:#e08a5c;--red:#e5555f;--cyan:#5fc2d6;
+  --ruler-bg:#121219;--ruler-text:#8a8f98;
+  --today-line:#5e6ad2;--sprint-line:#2b2b38;
+  --track-bg:#0e0e14;--label-bg:#0a0a10;
+  --tooltip-bg:#181822;
+}
+[data-theme="vercel-dark"]{
+  --bg:#0c0a0c;--surface:#141214;--card:#1c181c;--border:#302a30;
+  --text:#fafafa;--muted:#8f8f8f;--blue:#0a72ef;--green:#12b76a;
+  --purple:#de1d8d;--yellow:#f5a623;--orange:#ff8a3d;--red:#ff5b4f;--cyan:#3ecfe0;
+  --ruler-bg:#141214;--ruler-text:#8f8f8f;
+  --today-line:#0a72ef;--sprint-line:#302a30;
+  --track-bg:#100e10;--label-bg:#0c0a0c;
+  --tooltip-bg:#1c181c;
+}
+[data-theme="stripe-light"]{
+  --bg:#f7f9fc;--surface:#ffffff;--card:#ffffff;--border:#e5edf5;
+  --text:#061b31;--muted:#64748d;--blue:#533afd;--green:#059669;
+  --purple:#7c5cff;--yellow:#d97706;--orange:#ea580c;--red:#ea2261;--cyan:#0891b2;
+  --ruler-bg:#eef2f8;--ruler-text:#64748d;
+  --today-line:#533afd;--sprint-line:#e5edf5;
+  --track-bg:#f1f5fb;--label-bg:#eef2f8;
+  --tooltip-bg:#ffffff;
+}
+[data-theme="figma-light"]{
+  --bg:#ffffff;--surface:#ffffff;--card:#f5f5f5;--border:#e4e4e4;
+  --text:#000000;--muted:#767676;--blue:#7b61ff;--green:#1abc9c;
+  --purple:#a259ff;--yellow:#ffcd29;--orange:#ff7262;--red:#f24822;--cyan:#0acf83;
+  --ruler-bg:#f5f5f5;--ruler-text:#767676;
+  --today-line:#7b61ff;--sprint-line:#e4e4e4;
+  --track-bg:#fafafa;--label-bg:#f5f5f5;
+  --tooltip-bg:#ffffff;
+}
+[data-theme="claude-light"]{
+  --bg:#f5f4ed;--surface:#faf9f5;--card:#faf9f5;--border:#e8e6dc;
+  --text:#141413;--muted:#87867f;--blue:#c96442;--green:#6a8f5a;
+  --purple:#8b6ba8;--yellow:#c99a3e;--orange:#d97757;--red:#b64d3a;--cyan:#5c8f8a;
+  --ruler-bg:#f0eee6;--ruler-text:#87867f;
+  --today-line:#c96442;--sprint-line:#e8e6dc;
+  --track-bg:#f0eee6;--label-bg:#ebe9e0;
+  --tooltip-bg:#faf9f5;
+}
+[data-theme="notion-light"]{
+  --bg:#ffffff;--surface:#ffffff;--card:#f6f5f4;--border:#e9e7e4;
+  --text:#1b1a19;--muted:#615d59;--blue:#0075de;--green:#448361;
+  --purple:#6940a5;--yellow:#cb912f;--orange:#d9730d;--red:#e03e3e;--cyan:#337ea9;
+  --ruler-bg:#f6f5f4;--ruler-text:#615d59;
+  --today-line:#0075de;--sprint-line:#e9e7e4;
+  --track-bg:#f6f5f4;--label-bg:#f1efec;
+  --tooltip-bg:#ffffff;
+}
+[data-theme="supabase-dark"]{
+  --bg:#0a0f0c;--surface:#0f1613;--card:#16201a;--border:#243830;
+  --text:#fafafa;--muted:#8b9c93;--blue:#3ecf8e;--green:#00c573;
+  --purple:#a78bfa;--yellow:#fbbf24;--orange:#fb923c;--red:#f87171;--cyan:#67e8f9;
+  --ruler-bg:#0f1613;--ruler-text:#8b9c93;
+  --today-line:#3ecf8e;--sprint-line:#243830;
+  --track-bg:#0c1310;--label-bg:#0a0f0c;
+  --tooltip-bg:#16201a;
+}
+[data-theme="apple-dark"]{
+  --bg:#000000;--surface:#0a0a0a;--card:#161617;--border:#2c2c2e;
+  --text:#f5f5f7;--muted:#86868b;--blue:#0071e3;--green:#30d158;
+  --purple:#bf5af2;--yellow:#ffd60a;--orange:#ff9f0a;--red:#ff453a;--cyan:#64d2ff;
+  --ruler-bg:#0a0a0a;--ruler-text:#86868b;
+  --today-line:#0071e3;--sprint-line:#2c2c2e;
+  --track-bg:#050505;--label-bg:#000000;
+  --tooltip-bg:#161617;
+}
+[data-theme="helios-light"]{
+  --bg:#f5f7fa;--surface:#ffffff;--card:#ffffff;--border:#d3dae3;
+  --text:#0c0c0e;--muted:#5c6773;--blue:#1060ff;--green:#008a22;
+  --purple:#7c3aed;--yellow:#c9920b;--orange:#e0621f;--red:#e52228;--cyan:#0891b2;
+  --ruler-bg:#eef1f6;--ruler-text:#5c6773;
+  --today-line:#1060ff;--sprint-line:#d3dae3;
+  --track-bg:#eff2f7;--label-bg:#e9edf3;
+  --tooltip-bg:#ffffff;
+}
+[data-theme="bento-light"]{
+  --bg:#fbfaf7;--surface:#ffffff;--card:#f6f4ef;--border:#e9e4da;
+  --text:#1d1d1f;--muted:#8a857b;--blue:#0071e3;--green:#34c759;
+  --purple:#af52de;--yellow:#ffcc00;--orange:#ff9500;--red:#ff3b30;--cyan:#5ac8fa;
+  --ruler-bg:#f6f4ef;--ruler-text:#8a857b;
+  --today-line:#0071e3;--sprint-line:#e9e4da;
+  --track-bg:#f9f7f2;--label-bg:#f3f0e9;
+  --tooltip-bg:#ffffff;
+}
+
+/* ── remaining families (spec TODO 22): the same design-system-inspired themes above,
+   but now paired with BOTH a dark and light variant (family + mode picked separately in
+   Settings), plus 15 new families to clear the requested count of >=25. The 10 above were
+   hand-tuned per-family (see TODO20/21 history); everything below is generated by the same
+   logic (script kept in this session's scratch dir, not committed) — real sourced accent
+   colors (designmd.co) drive a neutral-ramp tint + hue-rotated category-color set, so each
+   family stays internally coherent across both modes without hand-picking ~19 vars x 2. */
+[data-theme="swiss-dark"]{
+  --bg:#0b0b0d;--surface:#131315;--card:#1b1b1f;--border:#2c2c32;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#ee2b36;--green:#78ee2b;
+  --purple:#ee2be2;--yellow:#ee8c2b;--orange:#ee612b;--red:#ee2b33;--cyan:#452bee;
+  --ruler-bg:#131315;--ruler-text:#8b8b92;
+  --today-line:#ee2b36;--sprint-line:#2c2c32;
+  --track-bg:#080809;--label-bg:#0b0b0d;
+  --tooltip-bg:#1b1b1f;
+}
+[data-theme="swiss-light"]{
+  --bg:#f7f7f8;--surface:#ffffff;--card:#f5f5f7;--border:#e2e2e6;
+  --text:#17171a;--muted:#75757c;--blue:#d8111d;--green:#5fd811;
+  --purple:#d811cc;--yellow:#d87411;--orange:#d84911;--red:#d8111a;--cyan:#2c11d8;
+  --ruler-bg:#ffffff;--ruler-text:#75757c;
+  --today-line:#d8111d;--sprint-line:#e2e2e6;
+  --track-bg:#f9f9fa;--label-bg:#f5f5f7;
+  --tooltip-bg:#ffffff;
+}
+[data-theme="aurora-dark"]{
+  --bg:#0a1119;--surface:#121821;--card:#192331;--border:#283342;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#2b8dee;--green:#2beed1;
+  --purple:#522bee;--yellow:#5cee2b;--orange:#ee2b9a;--red:#ee2b94;--cyan:#2bb7ee;
+  --ruler-bg:#121821;--ruler-text:#8b8b92;
+  --today-line:#2b8dee;--sprint-line:#283342;
+  --track-bg:#080e15;--label-bg:#0a1119;
+  --tooltip-bg:#192331;
+}
+[data-theme="aurora-light"]{
+  --bg:#eef3f8;--surface:#f6fbff;--card:#e7eef7;--border:#d5dde7;
+  --text:#17171a;--muted:#75757c;--blue:#1380ec;--green:#13eccc;
+  --purple:#3f13ec;--yellow:#4aec13;--orange:#ec138f;--red:#ed2692;--cyan:#13afec;
+  --ruler-bg:#f6fbff;--ruler-text:#75757c;
+  --today-line:#1380ec;--sprint-line:#d5dde7;
+  --track-bg:#f0f5fa;--label-bg:#ecf1f7;
+  --tooltip-bg:#f1f8ff;
+}
+[data-theme="grunge-dark"]{
+  --bg:#141310;--surface:#1b1a17;--card:#272622;--border:#373633;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#cbbb4d;--green:#56cb4d;
+  --purple:#cb4d9b;--yellow:#cbb54d;--orange:#cb9a4d;--red:#cd4c4c;--cyan:#4dcb7b;
+  --ruler-bg:#1b1a17;--ruler-text:#8b8b92;
+  --today-line:#cbbb4d;--sprint-line:#373633;
+  --track-bg:#11100c;--label-bg:#141310;
+  --tooltip-bg:#272622;
+}
+[data-theme="grunge-light"]{
+  --bg:#f5f4f2;--surface:#fcfcf8;--card:#f1f1ed;--border:#dfdfdd;
+  --text:#17171a;--muted:#75757c;--blue:#bfae38;--green:#41bf38;
+  --purple:#bf388b;--yellow:#bfa838;--orange:#bf8a38;--red:#8c2727;--cyan:#38bf69;
+  --ruler-bg:#fcfcf8;--ruler-text:#75757c;
+  --today-line:#bfae38;--sprint-line:#dfdfdd;
+  --track-bg:#f7f6f4;--label-bg:#f3f2f1;
+  --tooltip-bg:#fbfaf4;
+}
+[data-theme="artnouveau-dark"]{
+  --bg:#0a1113;--surface:#12181a;--card:#192327;--border:#283338;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#42f0f0;--green:#42f0b7;
+  --purple:#4842f0;--yellow:#d2b947;--orange:#b3f042;--red:#e442f0;--cyan:#42ddf0;
+  --ruler-bg:#12181a;--ruler-text:#8b8b92;
+  --today-line:#42f0f0;--sprint-line:#283338;
+  --track-bg:#080e0f;--label-bg:#0a1113;
+  --tooltip-bg:#192327;
+}
+[data-theme="artnouveau-light"]{
+  --bg:#eef3f4;--surface:#f6fbfb;--card:#e7eef0;--border:#d5dde0;
+  --text:#17171a;--muted:#75757c;--blue:#0c9797;--green:#0c9769;
+  --purple:#110c97;--yellow:#cfb53b;--orange:#66970c;--red:#8d0c97;--cyan:#0c8897;
+  --ruler-bg:#f6fbfb;--ruler-text:#75757c;
+  --today-line:#0c9797;--sprint-line:#d5dde0;
+  --track-bg:#f0f5f6;--label-bg:#ecf1f3;
+  --tooltip-bg:#f1f8f8;
+}
+[data-theme="corporate-dark"]{
+  --bg:#0a1119;--surface:#121821;--card:#192331;--border:#283242;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#2b89ee;--green:#2beed1;
+  --purple:#542bee;--yellow:#5bee2b;--orange:#ee2b99;--red:#ee2bd8;--cyan:#6199d1;
+  --ruler-bg:#121821;--ruler-text:#8b8b92;
+  --today-line:#2b89ee;--sprint-line:#283242;
+  --track-bg:#080e15;--label-bg:#0a1119;
+  --tooltip-bg:#192331;
+}
+[data-theme="corporate-light"]{
+  --bg:#eef3f8;--surface:#f6faff;--card:#e7eef7;--border:#d5dce7;
+  --text:#17171a;--muted:#75757c;--blue:#137cec;--green:#13eccc;
+  --purple:#4113ec;--yellow:#49ec13;--orange:#ec138e;--red:#ec13d4;--cyan:#25527e;
+  --ruler-bg:#f6faff;--ruler-text:#75757c;
+  --today-line:#137cec;--sprint-line:#d5dce7;
+  --track-bg:#f0f5fa;--label-bg:#ecf1f7;
+  --tooltip-bg:#f1f8ff;
+}
+[data-theme="steampunk-dark"]{
+  --bg:#0f0a0c;--surface:#171214;--card:#20191d;--border:#30282e;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#f04242;--green:#82f042;
+  --purple:#f042e3;--yellow:#cbbb4d;--orange:#f07742;--red:#f04246;--cyan:#5f42f0;
+  --ruler-bg:#171214;--ruler-text:#8b8b92;
+  --today-line:#f04242;--sprint-line:#30282e;
+  --track-bg:#0c0809;--label-bg:#0f0a0c;
+  --tooltip-bg:#20191d;
+}
+[data-theme="steampunk-light"]{
+  --bg:#f2eeef;--surface:#f9f6f6;--card:#ece7e9;--border:#dad5d9;
+  --text:#17171a;--muted:#75757c;--blue:#970c0c;--green:#40970c;
+  --purple:#970c8c;--yellow:#bfae38;--orange:#97360c;--red:#970c0f;--cyan:#230c97;
+  --ruler-bg:#f9f6f6;--ruler-text:#75757c;
+  --today-line:#970c0c;--sprint-line:#dad5d9;
+  --track-bg:#f4f0f1;--label-bg:#f0ecee;
+  --tooltip-bg:#f6f1f1;
+}
+[data-theme="destijl-dark"]{
+  --bg:#0a0a19;--surface:#121221;--card:#191931;--border:#282842;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#2b2bee;--green:#2be9ee;
+  --purple:#752bee;--yellow:#ee2b4e;--orange:#ee2b78;--red:#ee2b2b;--cyan:#2b94ee;
+  --ruler-bg:#121221;--ruler-text:#8b8b92;
+  --today-line:#2b2bee;--sprint-line:#282842;
+  --track-bg:#080815;--label-bg:#0a0a19;
+  --tooltip-bg:#191931;
+}
+[data-theme="destijl-light"]{
+  --bg:#eeeef8;--surface:#f6f6ff;--card:#e7e7f7;--border:#d5d5e7;
+  --text:#17171a;--muted:#75757c;--blue:#1313ec;--green:#13e7ec;
+  --purple:#6613ec;--yellow:#ec133a;--orange:#ec1369;--red:#ec1313;--cyan:#1388ec;
+  --ruler-bg:#f6f6ff;--ruler-text:#75757c;
+  --today-line:#1313ec;--sprint-line:#d5d5e7;
+  --track-bg:#f0f0fa;--label-bg:#ececf7;
+  --tooltip-bg:#f1f1ff;
+}
+[data-theme="cybertribal-dark"]{
+  --bg:#0a1719;--surface:#121f21;--card:#192d31;--border:#283d42;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#2beeee;--green:#2beeae;
+  --purple:#ee2bee;--yellow:#7fee2b;--orange:#a9ee2b;--red:#e02bee;--cyan:#2bd8ee;
+  --ruler-bg:#121f21;--ruler-text:#8b8b92;
+  --today-line:#2beeee;--sprint-line:#283d42;
+  --track-bg:#081415;--label-bg:#0a1719;
+  --tooltip-bg:#192d31;
+}
+[data-theme="cybertribal-light"]{
+  --bg:#eef7f8;--surface:#f6ffff;--card:#e7f6f7;--border:#d5e4e7;
+  --text:#17171a;--muted:#75757c;--blue:#13ecec;--green:#13eca5;
+  --purple:#ec13ec;--yellow:#71ec13;--orange:#9fec13;--red:#dd13ec;--cyan:#13d4ec;
+  --ruler-bg:#f6ffff;--ruler-text:#75757c;
+  --today-line:#13ecec;--sprint-line:#d5e4e7;
+  --track-bg:#f0f9fa;--label-bg:#ecf5f7;
+  --tooltip-bg:#f1ffff;
+}
+[data-theme="rococo-dark"]{
+  --bg:#171517;--surface:#1f1d1f;--card:#2d2a2e;--border:#3c3a40;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#ef8a94;--green:#b3ef8a;
+  --purple:#ef8aec;--yellow:#eecf2b;--orange:#efa78a;--red:#ef8a90;--cyan:#978aef;
+  --ruler-bg:#1f1d1f;--ruler-text:#8b8b92;
+  --today-line:#ef8a94;--sprint-line:#3c3a40;
+  --track-bg:#141214;--label-bg:#171517;
+  --tooltip-bg:#2d2a2e;
+}
+[data-theme="rococo-light"]{
+  --bg:#f7f6f7;--surface:#fffefe;--card:#f5f3f6;--border:#e3e2e5;
+  --text:#17171a;--muted:#75757c;--blue:#d81d2f;--green:#69d81d;
+  --purple:#d81dd2;--yellow:#ecca13;--orange:#d8521d;--red:#d81d29;--cyan:#341dd8;
+  --ruler-bg:#fffefe;--ruler-text:#75757c;
+  --today-line:#d81d2f;--sprint-line:#e3e2e5;
+  --track-bg:#f9f8f9;--label-bg:#f5f4f6;
+  --tooltip-bg:#fffdfd;
+}
+[data-theme="swissgrafico-dark"]{
+  --bg:#150d0f;--surface:#1d1416;--card:#2a1c20;--border:#3a2c32;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#db3d3d;--green:#78db3d;
+  --purple:#db3dce;--yellow:#db8f3d;--orange:#db6d3d;--red:#d16161;--cyan:#563ddb;
+  --ruler-bg:#1d1416;--ruler-text:#8b8b92;
+  --today-line:#db3d3d;--sprint-line:#3a2c32;
+  --track-bg:#120a0b;--label-bg:#150d0f;
+  --tooltip-bg:#2a1c20;
+}
+[data-theme="swissgrafico-light"]{
+  --bg:#f6f0f1;--surface:#fef8f8;--card:#f3eaec;--border:#e1d8dc;
+  --text:#17171a;--muted:#75757c;--blue:#d82c2c;--green:#6cd82c;
+  --purple:#d82cca;--yellow:#d8852c;--orange:#d8602c;--red:#7e2525;--cyan:#472cd8;
+  --ruler-bg:#fef8f8;--ruler-text:#75757c;
+  --today-line:#d82c2c;--sprint-line:#e1d8dc;
+  --track-bg:#f8f2f3;--label-bg:#f4eef0;
+  --tooltip-bg:#fdf3f3;
+}
+[data-theme="retrofuture-dark"]{
+  --bg:#170a12;--surface:#1f1219;--card:#2d1925;--border:#3d2837;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#ee2b7f;--green:#91ee2b;
+  --purple:#e02bee;--yellow:#ee732b;--orange:#ee492b;--red:#ee2b4c;--cyan:#2b8dee;
+  --ruler-bg:#1f1219;--ruler-text:#8b8b92;
+  --today-line:#ee2b7f;--sprint-line:#3d2837;
+  --track-bg:#14080e;--label-bg:#170a12;
+  --tooltip-bg:#2d1925;
+}
+[data-theme="retrofuture-light"]{
+  --bg:#f7eef3;--surface:#fff6fa;--card:#f6e7ef;--border:#e4d5df;
+  --text:#17171a;--muted:#75757c;--blue:#ec1371;--green:#85ec13;
+  --purple:#dd13ec;--yellow:#ec6313;--orange:#ec3413;--red:#ec1339;--cyan:#1380ec;
+  --ruler-bg:#fff6fa;--ruler-text:#75757c;
+  --today-line:#ec1371;--sprint-line:#e4d5df;
+  --track-bg:#f9f0f5;--label-bg:#f5ecf2;
+  --tooltip-bg:#fff1f7;
+}
+[data-theme="neubrutalism-dark"]{
+  --bg:#17160f;--surface:#1f1e17;--card:#2d2c21;--border:#3d3b33;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#f0df4a;--green:#54f04a;
+  --purple:#f04aaf;--yellow:#f0d54a;--orange:#f0b14a;--red:#f25f5f;--cyan:#4af088;
+  --ruler-bg:#1f1e17;--ruler-text:#8b8b92;
+  --today-line:#f0df4a;--sprint-line:#3d3b33;
+  --track-bg:#14130c;--label-bg:#17160f;
+  --tooltip-bg:#2d2c21;
+}
+[data-theme="neubrutalism-light"]{
+  --bg:#f7f7f1;--surface:#fffef8;--card:#f6f4ec;--border:#e4e3dc;
+  --text:#17171a;--muted:#75757c;--blue:#eeda2b;--green:#37ee2b;
+  --purple:#ee2ba1;--yellow:#eece2b;--orange:#eea32b;--red:#ee2b2b;--cyan:#2bee73;
+  --ruler-bg:#fffef8;--ruler-text:#75757c;
+  --today-line:#eeda2b;--sprint-line:#e4e3dc;
+  --track-bg:#f9f9f3;--label-bg:#f5f5f0;
+  --tooltip-bg:#fffef4;
+}
+[data-theme="liquidglass-dark"]{
+  --bg:#0a1019;--surface:#121721;--card:#192131;--border:#283142;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#2b79ee;--green:#2beed8;
+  --purple:#592bee;--yellow:#56ee2b;--orange:#ee2b94;--red:#ee2bd3;--cyan:#2bb0ee;
+  --ruler-bg:#121721;--ruler-text:#8b8b92;
+  --today-line:#2b79ee;--sprint-line:#283142;
+  --track-bg:#080d15;--label-bg:#0a1019;
+  --tooltip-bg:#192131;
+}
+[data-theme="liquidglass-light"]{
+  --bg:#eef2f8;--surface:#f6faff;--card:#e7edf7;--border:#d5dbe7;
+  --text:#17171a;--muted:#75757c;--blue:#136aec;--green:#13ecd3;
+  --purple:#4713ec;--yellow:#43ec13;--orange:#ec1388;--red:#ec13ce;--cyan:#13a7ec;
+  --ruler-bg:#f6faff;--ruler-text:#75757c;
+  --today-line:#136aec;--sprint-line:#d5dbe7;
+  --track-bg:#f0f4fa;--label-bg:#ecf0f7;
+  --tooltip-bg:#f1f6ff;
+}
+[data-theme="neumorphism-dark"]{
+  --bg:#141619;--surface:#1c1d20;--card:#292b30;--border:#383a42;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#90c1e9;--green:#90e9db;
+  --purple:#a190e9;--yellow:#a9e990;--orange:#bbe990;--red:#e198b4;--cyan:#90d1e9;
+  --ruler-bg:#1c1d20;--ruler-text:#8b8b92;
+  --today-line:#90c1e9;--sprint-line:#383a42;
+  --track-bg:#121315;--label-bg:#141619;
+  --tooltip-bg:#292b30;
+}
+[data-theme="neumorphism-light"]{
+  --bg:#f5f6f8;--surface:#fdfeff;--card:#f2f4f7;--border:#e1e2e7;
+  --text:#17171a;--muted:#75757c;--blue:#2982cc;--green:#29ccb2;
+  --purple:#4629cc;--yellow:#55cc29;--orange:#77cc29;--red:#be376a;--cyan:#299fcc;
+  --ruler-bg:#fdfeff;--ruler-text:#75757c;
+  --today-line:#2982cc;--sprint-line:#e1e2e7;
+  --track-bg:#f7f8fa;--label-bg:#f3f4f7;
+  --tooltip-bg:#fcfdfe;
+}
+[data-theme="bossanova-dark"]{
+  --bg:#151312;--surface:#1d1a1a;--card:#2a2626;--border:#393637;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#d6a572;--green:#86d672;
+  --purple:#d672bc;--yellow:#d6b872;--orange:#d6a272;--red:#d68272;--cyan:#6193d1;
+  --ruler-bg:#1d1a1a;--ruler-text:#8b8b92;
+  --today-line:#d6a572;--sprint-line:#393637;
+  --track-bg:#12100e;--label-bg:#151312;
+  --tooltip-bg:#2a2626;
+}
+[data-theme="bossanova-light"]{
+  --bg:#f6f4f3;--surface:#fdfcfa;--card:#f3f1f0;--border:#e1dfe0;
+  --text:#17171a;--muted:#75757c;--blue:#cb8e4d;--green:#66cb4d;
+  --purple:#cb4daa;--yellow:#cba54d;--orange:#cb8a4d;--red:#cb614d;--cyan:#254d7e;
+  --ruler-bg:#fdfcfa;--ruler-text:#75757c;
+  --today-line:#cb8e4d;--sprint-line:#e1dfe0;
+  --track-bg:#f8f6f5;--label-bg:#f4f2f2;
+  --tooltip-bg:#fdfaf7;
+}
+
+/* -- missing-mode completions for the original 10 hand-authored families -- */
+[data-theme="linear-light"]{
+  --bg:#f2f2f7;--surface:#f9fafd;--card:#ededf5;--border:#dbdbe5;
+  --text:#17171a;--muted:#75757c;--blue:#4c59cd;--green:#4ccdcc;
+  --purple:#784ccd;--yellow:#cd4c67;--orange:#cd4c83;--red:#cd4cae;--cyan:#4c96cd;
+  --ruler-bg:#f9fafd;--ruler-text:#75757c;
+  --today-line:#4c59cd;--sprint-line:#dbdbe5;
+  --track-bg:#f4f4f9;--label-bg:#f0f0f6;
+  --tooltip-bg:#f6f7fc;
+}
+[data-theme="vercel-light"]{
+  --bg:#eff2f8;--surface:#f6fafe;--card:#e8eef7;--border:#d6dce7;
+  --text:#17171a;--muted:#75757c;--blue:#1373e6;--green:#13e6ca;
+  --purple:#4113e6;--yellow:#46e613;--orange:#e61388;--red:#de1d8d;--cyan:#13a7e6;
+  --ruler-bg:#f6fafe;--ruler-text:#75757c;
+  --today-line:#1373e6;--sprint-line:#d6dce7;
+  --track-bg:#f1f4fa;--label-bg:#edf0f7;
+  --tooltip-bg:#f1f7fe;
+}
+[data-theme="stripe-dark"]{
+  --bg:#0f0d19;--surface:#161521;--card:#1f1d31;--border:#2f2d42;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#5d47f0;--green:#47e4f0;
+  --purple:#8f47f0;--yellow:#f0475d;--orange:#f04783;--red:#eb2d69;--cyan:#479bf0;
+  --ruler-bg:#161521;--ruler-text:#8b8b92;
+  --today-line:#5d47f0;--sprint-line:#2f2d42;
+  --track-bg:#0c0a15;--label-bg:#0f0d19;
+  --tooltip-bg:#1f1d31;
+}
+[data-theme="figma-dark"]{
+  --bg:#110f19;--surface:#181721;--card:#232131;--border:#323042;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#836df3;--green:#6de8f3;
+  --purple:#a76df3;--yellow:#f36d7d;--orange:#f36d9b;--red:#f36dc6;--cyan:#6dadf3;
+  --ruler-bg:#181721;--ruler-text:#8b8b92;
+  --today-line:#836df3;--sprint-line:#323042;
+  --track-bg:#0e0c15;--label-bg:#110f19;
+  --tooltip-bg:#232131;
+}
+[data-theme="claude-dark"]{
+  --bg:#140f10;--surface:#1c1717;--card:#292122;--border:#393033;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#cc6d4d;--green:#71cc4d;
+  --purple:#cc4db6;--yellow:#cc9a4d;--orange:#cc7f4d;--red:#cc554d;--cyan:#4dcc5f;
+  --ruler-bg:#1c1717;--ruler-text:#8b8b92;
+  --today-line:#cc6d4d;--sprint-line:#393033;
+  --track-bg:#120d0c;--label-bg:#140f10;
+  --tooltip-bg:#292122;
+}
+[data-theme="notion-dark"]{
+  --bg:#0a1017;--surface:#12181f;--card:#19222e;--border:#283240;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#2b92ee;--green:#2beecf;
+  --purple:#502bee;--yellow:#5fee2b;--orange:#ee2b9c;--red:#ee2bdb;--cyan:#2bb8ee;
+  --ruler-bg:#12181f;--ruler-text:#8b8b92;
+  --today-line:#2b92ee;--sprint-line:#283240;
+  --track-bg:#080d14;--label-bg:#0a1017;
+  --tooltip-bg:#19222e;
+}
+[data-theme="supabase-light"]{
+  --bg:#f1f6f4;--surface:#f8fdfb;--card:#ebf3f1;--border:#d9e1e1;
+  --text:#17171a;--muted:#75757c;--blue:#3ecf8e;--green:#3ecf89;
+  --purple:#3e51cf;--yellow:#93cf3e;--orange:#b3cf3e;--red:#cfbc3e;--cyan:#3ecfc8;
+  --ruler-bg:#f8fdfb;--ruler-text:#75757c;
+  --today-line:#3ecf8e;--sprint-line:#d9e1e1;
+  --track-bg:#f2f8f6;--label-bg:#eff4f3;
+  --tooltip-bg:#f4fcf9;
+}
+[data-theme="apple-light"]{
+  --bg:#eef2f7;--surface:#f6fafe;--card:#e7eef6;--border:#d5dce6;
+  --text:#17171a;--muted:#75757c;--blue:#1171d2;--green:#11d2b5;
+  --purple:#3911d2;--yellow:#42d211;--orange:#d21180;--red:#d211be;--cyan:#119cd2;
+  --ruler-bg:#f6fafe;--ruler-text:#75757c;
+  --today-line:#1171d2;--sprint-line:#d5dce6;
+  --track-bg:#f0f4f9;--label-bg:#ecf0f6;
+  --tooltip-bg:#f1f7fd;
+}
+[data-theme="helios-dark"]{
+  --bg:#0b0f19;--surface:#131721;--card:#1a2131;--border:#2a3042;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#2b6cee;--green:#42f06d;
+  --purple:#5e2bee;--yellow:#51ee2b;--orange:#ee2b8f;--red:#ee2bce;--cyan:#2babee;
+  --ruler-bg:#131721;--ruler-text:#8b8b92;
+  --today-line:#2b6cee;--sprint-line:#2a3042;
+  --track-bg:#080c15;--label-bg:#0b0f19;
+  --tooltip-bg:#1a2131;
+}
+[data-theme="bento-dark"]{
+  --bg:#0a1018;--surface:#12181f;--card:#19222f;--border:#283240;
+  --text:#f4f4f6;--muted:#8b8b92;--blue:#2b8cee;--green:#49cf6b;
+  --purple:#532bee;--yellow:#5dee2b;--orange:#ee2b9a;--red:#ee2bd9;--cyan:#2bb7ee;
+  --ruler-bg:#12181f;--ruler-text:#8b8b92;
+  --today-line:#2b8cee;--sprint-line:#283240;
+  --track-bg:#080d14;--label-bg:#0a1018;
+  --tooltip-bg:#19222f;
+}
+
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Inter',Roboto,sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column}
+
+/* ── toolbar ─────────────────────────────────────────────────────── */
+/* flex-wrap as a safety net: a toolbar this dense (5 dropdowns + several buttons + the
+   stats panel) can exceed the window width on smaller screens. Without wrap, overflowing
+   flex items don't scroll or clip visibly — they're simply pushed past the window's right
+   edge and become invisible with no way to reach them (this silently ate the stats panel
+   once already). Wrapping to a second row keeps everything reachable instead. */
+/* ── Ribbon a schede (spec TODO 52) ──
+   Testata sempre visibile (brand + schede + statistiche) + fascia comandi della sola scheda
+   attiva. Costruita ESCLUSIVAMENTE sulle variabili di tema (--surface/--card/--border/
+   --blue/--text/--muted): nessuno dei 26 temi ristiliza .tb-btn o .toolbar, definiscono solo
+   variabili, quindi il ribbon eredita automaticamente tutti e 52 i blocchi tema. */
+.ribbon{background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;z-index:100;position:relative;display:flex;flex-direction:column}
+.ribbon-head{display:flex;align-items:center;gap:14px;padding:0 14px;height:44px;flex-shrink:0}
+.ribbon-tabs{display:flex;align-items:flex-end;gap:2px;height:100%;padding-top:8px}
+.ribbon-tab{background:none;border:none;color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:600;padding:8px 15px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap;transition:.15s;position:relative}
+.ribbon-tab:hover{color:var(--text);background:color-mix(in srgb,var(--card) 60%,transparent)}
+.ribbon-tab.active{color:var(--blue);background:var(--card)}
+.ribbon-tab.active::after{content:'';position:absolute;left:10px;right:10px;bottom:0;height:2px;background:var(--blue);border-radius:2px 2px 0 0}
+.ribbon-head-right{margin-left:auto;display:flex;align-items:center;gap:8px;min-width:0}
+.head-donate-btn{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--red) 12%,var(--card));border:1px solid color-mix(in srgb,var(--red) 35%,var(--border));color:var(--text);font-family:inherit;font-size:11px;font-weight:600;padding:4px 10px;border-radius:7px;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:.15s}
+.head-donate-btn i{color:var(--red);font-size:11px}
+.head-donate-btn:hover{background:color-mix(in srgb,var(--red) 22%,var(--card));border-color:var(--red)}
+.ribbon-collapse-btn{background:none;border:1px solid transparent;color:var(--muted);cursor:pointer;padding:5px 8px;border-radius:6px;font-size:11px;flex-shrink:0}
+.ribbon-collapse-btn:hover{background:var(--card);color:var(--text);border-color:var(--border)}
+.ribbon-body{background:var(--card);border-top:1px solid var(--border);flex-shrink:0}
+/* Niente overflow-x:auto qui: qualunque overflow diverso da visible rende il pannello un
+   contesto di clipping, e i menu a tendina dei filtri (position:absolute dentro il
+   gruppo) venivano tagliati al bordo inferiore del ribbon — verificato dal vivo. Su
+   finestre strette i gruppi vanno a capo: stessa regola della vecchia toolbar (meglio
+   una seconda riga che comandi irraggiungibili). */
+.ribbon-panel{display:none;align-items:stretch;gap:0;row-gap:6px;padding:7px 10px 4px;flex-wrap:wrap}
+.ribbon-panel.active{display:flex}
+.rb-group{display:flex;flex-direction:column;justify-content:space-between;padding:0 12px;border-right:1px solid var(--border);flex-shrink:0}
+.rb-group:last-child{border-right:none}
+.rb-group-items{display:flex;align-items:stretch;gap:4px;flex:1}
+.rb-group-label{font-size:10px;color:var(--muted);text-align:center;margin-top:4px;letter-spacing:.2px;white-space:nowrap}
+.rb-btn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:66px;max-width:104px;padding:6px 9px 4px;border-radius:8px;background:transparent;border:1px solid transparent;color:var(--text);font-family:inherit;font-size:11.5px;line-height:1.25;text-align:center;cursor:pointer;transition:.15s}
+.rb-btn i{font-size:16px;color:var(--blue);margin-top:1px}
+.rb-btn .rb-label{white-space:normal;word-break:break-word}
+.rb-btn .rb-sub{font-size:10px;color:var(--muted);font-family:ui-monospace,'JetBrains Mono',monospace}
+.rb-btn:hover{background:var(--surface);border-color:var(--border)}
+.rb-btn.on{background:var(--blue);border-color:var(--blue);color:#fff!important}
+.rb-btn.on i,.rb-btn.on .rb-sub{color:#fff!important}
+.rb-btn:disabled{opacity:.4;cursor:default}
+.rb-btn:disabled:hover{background:transparent;border-color:transparent}
+.rb-stack{flex-direction:column;justify-content:center;gap:7px}
+.rb-field{display:flex;align-items:center;gap:8px;font-size:11.5px}
+.rb-field-label{color:var(--muted);min-width:48px}
+.rb-field .tb-select{flex:1;min-width:110px}
+/* Collassata: resta la sola testata. Cliccando una scheda la fascia riappare in overlay
+   (comportamento Office) senza rubare spazio permanente al Gantt. */
+.ribbon.collapsed .ribbon-body{display:none}
+.ribbon.collapsed.peek .ribbon-body{display:block;position:absolute;top:100%;left:0;right:0;box-shadow:0 14px 34px rgba(0,0,0,.4);z-index:140;border-bottom:1px solid var(--border)}
+.ribbon.collapsed .ribbon-collapse-btn i{transform:rotate(180deg)}
+html.lang-rtl .ribbon-head-right{margin-left:0;margin-right:auto}
+html.lang-rtl .rb-group{border-right:none;border-left:1px solid var(--border)}
+html.lang-rtl .rb-group:last-child{border-left:none}
+.toolbar-brand{font-weight:700;font-size:15px;color:var(--blue);letter-spacing:-0.3px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.toolbar-brand img{width:22px;height:22px;border-radius:5px}
+.brand-version{font-size:10px;font-weight:600;color:var(--muted);background:var(--card);border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-family:ui-monospace,'JetBrains Mono',monospace}
+.tb-sep{width:1px;height:24px;background:var(--border);flex-shrink:0}
+.tb-label{font-size:12px;color:var(--muted);font-weight:500}
+.tb-select{background:var(--card);border:1px solid var(--border);color:var(--text);padding:4px 8px;border-radius:6px;font-size:12px;cursor:pointer;outline:none}
+.tb-select:hover{border-color:var(--blue)}
+input[type=range]{-webkit-appearance:none;width:90px;height:4px;background:var(--border);border-radius:2px;outline:none;vertical-align:middle}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--blue);cursor:pointer}
+.sb-zoom-control{display:inline-flex;align-items:center;gap:6px}
+.tb-btn{background:var(--card);border:1px solid var(--border);color:var(--text);padding:5px 10px;border-radius:6px;font-size:13px;cursor:pointer;transition:.15s;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.tb-btn i{font-size:12px}
+.tb-btn:hover{background:var(--border);border-color:var(--blue)}
+.tb-btn.primary{background:var(--blue);color:#fff!important;border-color:var(--blue)}
+.tb-btn.primary:hover{opacity:.85}
+.tb-btn.on{background:var(--blue);color:#fff!important;border-color:var(--blue)}
+.tb-btn.danger{color:var(--red)!important}
+.tb-spacer{flex:1}
+.stats-panel{display:flex;align-items:center;gap:6px;margin-right:4px}
+.stat-chip{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:7px;padding:4px 9px;font-size:11px;white-space:nowrap}
+.stat-ic{font-size:10px;color:var(--muted)}
+.stat-label{color:var(--muted);font-weight:500}
+.stat-value{color:var(--text);font-weight:700;font-family:ui-monospace,'JetBrains Mono',monospace}
+.stat-chip#statRatioChip{border-color:var(--ratio-color,var(--border))}
+.stat-chip#statRatioChip .stat-ic,.stat-chip#statRatioChip .stat-value{color:var(--ratio-color,var(--muted))}
+.stat-chip#statRatioChip.has-ratio{background:color-mix(in srgb,var(--ratio-color,var(--border)) 12%,var(--card))}
+.pat-badge{font-size:13px;cursor:default;display:none;align-items:center}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:4px;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── collasso dei pannelli laterali (spec TODO 55) ──
+   "Ridotto al minimo" = una striscia da 30px che resta cliccabile per riaprire: azzerarli
+   del tutto li renderebbe irrecuperabili, visto che sia il bottone sia la maniglia di
+   ridimensionamento vivono dentro il pannello stesso. */
+/* Spec TODO 59: bottone icona vero e proprio — colore accento e dimensione allineate
+   alle altre icone dell'app, non un glifo grigio che si confonde col testo. */
+.pane-collapse-btn{background:none;border:1px solid transparent;color:var(--blue);cursor:pointer;padding:4px 6px;border-radius:6px;font-size:15px;line-height:1;flex-shrink:0}
+.pane-collapse-btn:hover{background:var(--card);color:var(--text);border-color:var(--border)}
+.track-labels.pane-collapsed{width:30px!important}
+.track-labels.pane-collapsed .label-header{padding:0;justify-content:center;height:72px}
+.track-labels.pane-collapsed .label-header>span,
+.track-labels.pane-collapsed #collapseAllBtn,
+.track-labels.pane-collapsed .label-search-row,
+.track-labels.pane-collapsed .labels-inner,
+.track-labels.pane-collapsed .label-resize-handle{display:none}
+.widget-dock.pane-collapsed{width:30px!important}
+.widget-dock.pane-collapsed .dock-head{padding:0;justify-content:center}
+.widget-dock.pane-collapsed .dock-title,
+.widget-dock.pane-collapsed .dock-body,
+.widget-dock.pane-collapsed .dock-resize-handle{display:none}
+
+/* ── dock dei widget agganciati (spec TODO 52) ── */
+.widget-dock{width:var(--dock-w,340px);flex-shrink:0;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;z-index:12;position:relative}
+/* Maniglia sul bordo SINISTRO (spec TODO 54): è il lato che confina col Gantt. */
+.dock-resize-handle{position:absolute;top:0;left:0;width:6px;height:100%;cursor:col-resize;z-index:25;background:transparent}
+.dock-resize-handle:hover,.dock-resize-handle.dragging{background:var(--blue)}
+html.lang-rtl .dock-resize-handle{left:auto;right:0}
+.dock-head{height:34px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid var(--border);background:var(--ruler-bg)}
+.dock-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:7px}
+.dock-body{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:10px}
+.dock-widget{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.dock-widget-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;font-size:12px;font-weight:600;color:var(--text);border-bottom:1px solid var(--border)}
+.dock-widget-head i{color:var(--blue)}
+.dock-widget-btn{background:none;border:none;color:var(--muted);cursor:pointer;padding:2px 5px;border-radius:5px;font-size:11px}
+.dock-widget-btn:hover{background:var(--border);color:var(--text)}
+.dock-widget-sub{display:flex;align-items:center;gap:7px;padding:7px 10px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--border)}
+.dock-widget-sub input{width:64px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:5px;padding:3px 6px;font-size:11px;outline:none}
+.dock-widget-body{overflow:auto;max-height:60vh}
+.capacity-table .cap-week{font-weight:700;white-space:nowrap}
+.capacity-table .cap-sprint{font-weight:500;font-size:9.5px;color:var(--muted);max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.dock-widget-body .capacity-table{font-size:10.5px}
+.dock-widget-body .capacity-table th,.dock-widget-body .capacity-table td{padding:3px 5px}
+html.lang-rtl .widget-dock{border-left:none;border-right:1px solid var(--border)}
+
+/* ── layout ──────────────────────────────────────────────────────── */
+.gantt-wrap{display:flex;flex:1;overflow:hidden;position:relative}
+.track-labels{width:var(--label-w);flex-shrink:0;background:var(--label-bg);border-right:1px solid var(--border);overflow:hidden;position:relative;z-index:10}
+.label-resize-handle{position:absolute;top:0;right:0;width:6px;height:100%;cursor:col-resize;z-index:25;background:transparent}
+.label-resize-handle:hover,.label-resize-handle.dragging{background:var(--blue)}
+.label-header{height:72px;background:var(--ruler-bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;flex-shrink:0}
+.label-header>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.label-header .tb-btn{flex-shrink:0;font-size:11px;padding:4px 8px}
+.label-header span{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.label-search-row{height:var(--label-search-h);display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--label-bg);border-bottom:1px solid var(--border);flex-shrink:0}
+.label-search-icon{font-size:11px;color:var(--muted);flex-shrink:0}
+.label-search-input{flex:1;background:var(--card);border:1px solid var(--border);color:var(--text);padding:4px 8px;border-radius:6px;font-size:11px;outline:none;min-width:0}
+.label-search-input:focus{border-color:var(--blue)}
+.label-search-clear{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:11px;flex-shrink:0;padding:2px 4px;border-radius:4px}
+.label-search-clear:hover{color:var(--text);background:var(--border)}
+.labels-inner{position:absolute;top:calc(72px + var(--label-search-h));left:0;right:0;bottom:0;overflow:hidden}
+.track-label{height:var(--row-h);display:flex;align-items:center;padding:0 8px 0 10px;border-bottom:1px solid var(--border);cursor:pointer;transition:.1s;gap:6px}
+.track-label:hover{background:var(--border)}
+.lbl-caret{width:16px;align-self:stretch;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--muted);cursor:pointer;user-select:none;border-radius:3px}
+.lbl-caret:hover{background:var(--border);color:var(--text)}
+.lbl-caret-spacer{cursor:default}
+.lbl-caret-spacer:hover{background:none}
+.lbl-badge{font-size:var(--row-font-badge);font-weight:700;padding:1px 5px;border-radius:4px;font-family:ui-monospace,'JetBrains Mono',monospace;flex-shrink:0;min-width:60px;text-align:center}
+.lbl-title{font-size:var(--row-font);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.lbl-state{width:6px;align-self:stretch;border-radius:0 3px 3px 0;flex-shrink:0}
+.canvas-area{flex:1;position:relative;overflow:hidden}
+canvas{position:absolute;top:0;left:0;pointer-events:none}
+canvas#ui{pointer-events:auto;cursor:default}
+.statusbar{background:var(--surface);border-top:1px solid var(--border);height:24px;display:flex;align-items:center;padding:0 16px;gap:24px;flex-shrink:0;font-size:11px;color:var(--muted);font-family:ui-monospace,'JetBrains Mono',monospace}
+.statusbar .sb-item b{color:var(--text)}
+.sb-debug{display:none;color:var(--orange);font-weight:700}
+.sb-debug.on{display:inline}
+
+/* ── tooltip ─────────────────────────────────────────────────────── */
+/* Sized to roughly 1/6 of a typical screen. Interactive (pointer-events:auto, v1.7.2) so
+   the mouse can move off the bar and into the tooltip to scroll the description or click
+   a link — closing is handled by a grace-timer + outside-click in app.js
+   (scheduleHideTooltip/cancelHideTooltip/setupTooltipInteractivity), not by making the
+   tooltip transparent to the canvas's hitTest like earlier versions did. */
+/* Spec TODO 59: più larga e con testo più grande (era 440px/12px, dimensionata quando il
+   tooltip conteneva metà delle informazioni di oggi). `overflow-y:auto` invece di hidden è
+   il punto chiave: con le spiegazioni degli indicatori il contenuto può superare l'altezza
+   della finestra, e prima veniva semplicemente TAGLIATO senza modo di leggerlo. */
+.tooltip{position:absolute;background:var(--tooltip-bg);border:1px solid var(--border);border-radius:11px;padding:16px 18px;font-size:13px;pointer-events:auto;z-index:200;width:min(560px,44vw);max-height:min(78vh,760px);overflow-y:auto;overflow-x:hidden;box-shadow:0 8px 32px rgba(0,0,0,.55);line-height:1.6}
+.tt-head{margin-bottom:2px}
+.tt-badges{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.tt-title{font-weight:700;font-size:16.5px;color:var(--text);line-height:1.35;margin-bottom:5px}
+.tt-project{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12.5px}
+.tt-project i{width:14px;text-align:center}
+.tt-agg-note{color:var(--muted);font-style:italic;font-size:11px;margin-top:4px;display:flex;align-items:center;gap:7px}
+.tt-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;font-size:11.5px;font-weight:600}
+
+/* description: the one scrollable, clickable island inside an otherwise inert tooltip */
+.tt-desc-wrap{margin:11px 0}
+.tt-desc{pointer-events:auto;max-height:240px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:11px 13px;font-size:12.5px;line-height:1.65;color:var(--text)}
+.tt-desc p{margin:0 0 8px}
+.tt-desc p:last-child{margin-bottom:0}
+.tt-desc ul,.tt-desc ol{margin:0 0 8px 18px;padding:0}
+.tt-desc img{max-width:100%;border-radius:4px}
+.tt-desc a{color:var(--blue);text-decoration:underline}
+.tt-desc table{border-collapse:collapse;width:100%;font-size:11px;margin-bottom:8px}
+.tt-desc td,.tt-desc th{border:1px solid var(--border);padding:4px 6px}
+.tt-desc code,.tt-desc pre{background:var(--bg);border-radius:4px;padding:1px 5px;font-family:ui-monospace,'JetBrains Mono',monospace;font-size:10.5px}
+.tt-desc blockquote{border-left:3px solid var(--border);margin:0 0 8px;padding:2px 0 2px 10px;color:var(--muted)}
+.tt-desc h1,.tt-desc h2,.tt-desc h3,.tt-desc h4,.tt-desc h5,.tt-desc h6{font-size:12.5px;margin:0 0 6px;color:var(--text)}
+
+/* tabular info block: replaces the old one-row-per-line stack */
+.tt-table{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;font-size:12.5px;align-items:center}
+.tt-table .tk{display:flex;align-items:center;gap:7px;color:var(--muted);white-space:nowrap}
+.tt-table .tk i{width:15px;text-align:center;flex-shrink:0;font-size:12px}
+.tt-table .tv{color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+
+/* description images: subtle shimmer while the authenticated fetch is in flight */
+.tt-desc img.tt-img-loading{background:linear-gradient(90deg,var(--border) 25%,var(--card) 50%,var(--border) 75%);background-size:200% 100%;animation:tt-img-shimmer 1.3s ease-in-out infinite;min-height:60px;min-width:80px}
+.tt-desc img.tt-img-error{opacity:.4}
+@keyframes tt-img-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* attachments list */
+/* Bar annotations (spec TODO 51): the "what am I looking at" block in the tooltip, plus
+   the standalone hint shown when hovering a mark drawn outside the bar itself. */
+/* Editor assegnatario dentro il tooltip (spec TODO 52) */
+/* overflow:visible obbligatorio: `.tt-table .tv` è overflow:hidden (serve all'ellissi
+   delle altre righe) e ritagliava la lista a comparsa all'altezza della cella. */
+.tt-table .tv.tt-assignee-cell{overflow:visible}
+.tt-assignee-cell{cursor:pointer;display:flex;align-items:center;gap:7px;min-height:26px}
+.tt-assignee-cell:hover{color:var(--blue)}
+.tt-assignee-pen{font-size:10.5px;opacity:.6}
+.tt-unassigned{color:var(--muted);font-weight:500}
+/* La lista è ASSOLUTA sopra il resto del tooltip: dentro una griglia a due colonne un
+   elenco in flusso faceva crescere la riga e disallineava l'etichetta accanto. */
+.tt-assignee-box{position:relative;display:flex;flex-direction:column;gap:6px;width:100%}
+.tt-assignee-input-row{display:flex;gap:6px}
+.tt-assignee-input{flex:1;min-width:0;background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 11px;border-radius:7px;font-size:13px;outline:none;font-family:inherit}
+.tt-assignee-input:focus{border-color:var(--blue)}
+.tt-assignee-ok{background:var(--blue);border:1px solid var(--blue);color:#fff;border-radius:7px;padding:0 13px;cursor:pointer;font-size:13px}
+.tt-assignee-ok:hover{opacity:.85}
+.tt-assignee-list{position:absolute;top:100%;left:0;right:0;margin-top:5px;z-index:5;max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;background:var(--card);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.tt-assignee-item{display:flex;align-items:center;gap:9px;padding:8px 11px;font-size:12.5px;cursor:pointer;color:var(--text)}
+.tt-assignee-item i{width:12px;text-align:center;color:var(--muted);font-size:10px}
+.tt-assignee-item:hover{background:var(--border)}
+.tt-state-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.tt-assignee-item .tt-it-dates{color:var(--muted);font-size:10px;font-family:ui-monospace,'JetBrains Mono',monospace;margin-left:4px}
+.tt-assignee-item.sel{background:color-mix(in srgb,var(--blue) 22%,transparent);color:var(--blue)}
+.tt-assignee-item.sel i{color:var(--blue)}
+
+.tt-notes{margin-top:11px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:7px}
+.tt-notes-label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
+.tt-notes-label i{width:14px;text-align:center}
+.tt-note{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.tt-note i{width:14px;text-align:center;flex-shrink:0;margin-top:2px}
+.tt-note b{color:var(--text);font-weight:600}
+.ann-hint{position:fixed;z-index:1250;pointer-events:none;background:var(--tooltip-bg);border:1px solid var(--border);border-radius:9px;padding:10px 13px;width:max-content;max-width:320px;box-shadow:0 8px 26px rgba(0,0,0,.5)}
+.ann-hint .ah-title{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:4px}
+.ann-hint .ah-meta{display:flex;align-items:center;gap:6px;margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-size:10.5px;color:var(--muted)}
+.ann-hint .ah-meta i{width:12px;text-align:center;font-size:9px}
+.ann-hint .ah-body{font-size:11.5px;line-height:1.6;color:var(--muted)}
+.tt-attachments{margin-top:11px;padding-top:10px;border-top:1px solid var(--border)}
+.tt-attachments-label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;margin-bottom:7px}
+.tt-attachments-label i{width:14px;text-align:center}
+.tt-attachments-list{display:flex;flex-wrap:wrap;gap:6px}
+.tt-attachment{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:11px;color:var(--text);max-width:200px}
+.tt-attachment i{color:var(--muted);flex-shrink:0}
+.tt-attachment span.tt-attachment-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt-attachment-img{cursor:zoom-in}
+.tt-attachment-img:hover{border-color:var(--blue)}
+
+/* image attachment hover preview — a small, non-interactive floating popup */
+.attachment-preview{position:absolute;pointer-events:none;z-index:300;background:var(--tooltip-bg);border:1px solid var(--border);border-radius:8px;padding:8px;box-shadow:0 10px 34px rgba(0,0,0,.55);max-width:300px;max-height:300px}
+.attachment-preview img{display:block;max-width:100%;max-height:260px;border-radius:5px}
+.attachment-preview .ap-status{font-size:11px;color:var(--muted);padding:16px 24px;text-align:center}
+
+/* ── modal ───────────────────────────────────────────────────────── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;display:flex;align-items:center;justify-content:center}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;width:500px;max-width:calc(100vw - 32px);max-height:calc(100vh - 48px);overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.modal h3{font-size:15px;font-weight:700;margin-bottom:8px}
+.modal p{font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.7}
+.modal p code{background:var(--card);padding:1px 5px;border-radius:4px;font-family:ui-monospace,'JetBrains Mono',monospace;font-size:11px}
+.modal input:not([type=checkbox]){width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:6px;font-size:13px;font-family:ui-monospace,'JetBrains Mono',monospace;outline:none;margin-bottom:12px;letter-spacing:.03em}
+.modal input:focus{border-color:var(--blue)}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end}
+
+/* ── overlays ────────────────────────────────────────────────────── */
+.loading-overlay{position:fixed;inset:0;background:rgba(8,13,20,.88);z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.spinner{width:44px;height:44px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-msg{font-size:14px;color:var(--text);font-weight:600}
+.loading-sub{font-size:12px;color:var(--muted)}
+.empty-state{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:var(--muted);text-align:center;padding:40px;z-index:5}
+.empty-state .es-icon{font-size:40px}
+.empty-state .es-title{font-size:14px;color:var(--text);font-weight:600}
+.empty-state .es-sub{font-size:12px;max-width:400px;line-height:1.6}
+.toast{position:fixed;bottom:34px;right:16px;background:var(--card);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:1500;opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s;max-width:360px;line-height:1.5}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.error{border-color:var(--red);color:var(--red)}
+
+/* ── dropdowns (Project / Epic / State) ──────────────────────────── */
+.epic-dropdown-wrap{position:relative}
+.epic-dropdown-panel{display:none;position:absolute;top:calc(100% + 6px);left:0;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px;min-width:280px;max-height:340px;overflow-y:auto;z-index:150;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.epic-dropdown-actions{display:flex;gap:6px;margin-bottom:8px}
+.epic-search-input{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:6px;font-size:12px;outline:none;margin-bottom:8px}
+.epic-search-input:focus{border-color:var(--blue)}
+.epic-no-results{font-size:12px;color:var(--muted);text-align:center;padding:14px 4px}
+.epic-group-header{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:8px 2px 4px;border-top:1px solid var(--border);margin-top:4px}
+.epic-group-header:first-child{border-top:none;margin-top:0;padding-top:2px}
+.epic-checkbox-row{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:12px}
+.epic-checkbox-row input[type=checkbox]{cursor:pointer;flex-shrink:0}
+.epic-checkbox-row label{cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.custom-fields-hint{font-size:11px;color:var(--muted);margin:6px 0 8px;line-height:1.6}
+
+/* ── export dropdown (PNG/JPG/Excel) ─────────────────────────────── */
+.export-dropdown-panel{min-width:180px;flex-direction:column;gap:6px;padding:8px}
+.export-option-btn{width:100%;justify-content:flex-start}
+.export-option-btn.on{background:var(--blue);color:#fff}
+.baseline-status{font-size:11px;color:var(--muted);padding:2px 4px 6px;line-height:1.5}
+
+/* ── dependency editor modal (TODO 44) ───────────────────────────── */
+.dep-current-list{display:flex;flex-wrap:wrap;gap:6px;min-height:20px}
+.dep-chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:4px 6px 4px 10px;font-size:12px}
+.dep-chip button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;padding:2px 4px;line-height:1}
+.dep-chip button:hover{color:var(--red)}
+.dep-search-results{max-height:180px;overflow-y:auto;margin-top:6px;border:1px solid var(--border);border-radius:6px}
+.dep-search-results:empty{display:none;border:none}
+.dep-result-row{padding:7px 10px;font-size:12.5px;cursor:pointer;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center}
+.dep-result-row:last-child{border-bottom:none}
+.dep-result-row:hover{background:var(--card)}
+.dep-result-row .dep-result-id{font-family:ui-monospace,"JetBrains Mono",monospace;font-size:11px;color:var(--muted);flex-shrink:0}
+
+/* ── saved views dropdown (TODO 44) ──────────────────────────────── */
+.saved-views-list{max-height:200px;overflow-y:auto}
+.saved-view-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:6px;cursor:pointer}
+.saved-view-row:hover{background:var(--card)}
+.saved-view-name{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.saved-view-delete{background:none;border:none;color:var(--muted);cursor:pointer;padding:3px 5px;border-radius:4px}
+.saved-view-delete:hover{color:var(--red);background:var(--border)}
+
+/* ── bulk multi-select action bar (TODO 44) ──────────────────────── */
+.bulk-action-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:44px;z-index:50;display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 14px;box-shadow:0 12px 32px rgba(0,0,0,.4);font-size:13px}
+.bulk-action-bar input[type="number"]{background:var(--card);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:4px 6px}
+#bulkActionCount{font-weight:600}
+.lbl-selected{background:var(--blue)22!important}
+.export-saved-path{font-family:ui-monospace,"JetBrains Mono",monospace;font-size:12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px 10px;word-break:break-all;color:var(--text)}
+.custom-fields-list{max-height:320px;overflow-y:auto;margin-top:6px;border:1px solid var(--border);border-radius:6px;padding:4px 8px}
+.custom-fields-count{font-size:11px;color:var(--muted);margin:2px 0 6px}
+.custom-fields-count b{color:var(--text)}
+
+/* ── sidebar row hover actions (＋ crea figlio, ✏️ rinomina) ─────── */
+.lbl-actions{display:none;gap:2px;flex-shrink:0;align-items:center}
+.track-label:hover .lbl-actions{display:flex}
+.lbl-action-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);width:20px;height:20px;border-radius:5px;font-size:11px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.lbl-action-btn:hover{color:var(--text);border-color:var(--blue);background:var(--border)}
+
+/* menu scelta tipo work item da creare */
+.type-menu{position:fixed;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:4px;z-index:1200;box-shadow:0 12px 30px rgba(0,0,0,.4);min-width:170px}
+.type-menu-item{display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:12px;color:var(--text);border-radius:5px;cursor:pointer;white-space:nowrap}
+.type-menu-item:hover{background:var(--border)}
+
+/* drag verticale User Story (riassegnazione parent) */
+.track-label.drag-source{opacity:.35}
+.track-label.drop-target{background:var(--border);box-shadow:inset 0 0 0 2px var(--blue)}
+.track-label.drop-invalid{box-shadow:inset 0 0 0 2px var(--red)}
+body.dragging-row{cursor:grabbing!important;user-select:none}
+.drag-ghost{position:fixed;pointer-events:none;z-index:1300;background:var(--card);border:1px solid var(--blue);border-radius:6px;padding:4px 10px;font-size:11px;color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,.5);opacity:.95;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* rinomina inline */
+.lbl-rename-input{flex:1;background:var(--bg);border:1px solid var(--blue);color:var(--text);font-size:var(--row-font);padding:2px 6px;border-radius:4px;outline:none;font-family:inherit;min-width:60px}
+
+/* modale creazione work item */
+.modal .form-row,.wizard-panel .form-row{display:flex;gap:10px;margin-bottom:10px}
+.modal .form-field,.wizard-panel .form-field{flex:1;display:flex;flex-direction:column;gap:4px}
+.modal .form-field label,.wizard-panel .form-field label{font-size:11px;color:var(--muted);font-weight:600}
+.modal .form-field input,.modal .form-field textarea,.wizard-panel .form-field input{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);padding:7px 10px;border-radius:6px;font-size:13px;outline:none;margin-bottom:0;font-family:inherit;letter-spacing:normal;color-scheme:dark}
+/* `$=` (ends-with) rather than `="light"`: spec TODO 22 added light VARIANTS of every
+   design-system family (e.g. "stripe-light"), not just the bare "light" theme — native
+   form-control chrome (date pickers etc.) needs to follow the family's mode too. */
+[data-theme$="-light"] .modal .form-field input,[data-theme$="-light"] .modal .form-field textarea,[data-theme$="-light"] .wizard-panel .form-field input,
+[data-theme="light"] .modal .form-field input,[data-theme="light"] .modal .form-field textarea,[data-theme="light"] .wizard-panel .form-field input{color-scheme:light}
+.modal .form-field input:focus,.modal .form-field textarea:focus,.wizard-panel .form-field input:focus{border-color:var(--blue)}
+.modal .form-field textarea{resize:vertical;min-height:56px}
+.create-context{font-size:11px;color:var(--muted);background:var(--card);border:1px solid var(--border);border-radius:6px;padding:8px 10px;margin-bottom:14px;line-height:1.6}
+.create-context b{color:var(--text)}
+
+/* ── Font Awesome flat icon system (DevOps Time family requirement) ── */
+/* ADO-like work item type colors */
+.wi-epic{color:#e06c00}
+.wi-feature{color:#a259cf}
+.wi-us{color:#0098c7}
+.wi-task{color:#d9b514}
+/* tooltip / toast icon alignment */
+.tt-ic{width:14px;text-align:center;color:var(--muted);flex-shrink:0}
+.toast-ic{margin-right:4px}
+.toast:not(.error) .toast-ic{color:var(--green)}
+.warn-ic{color:var(--yellow)}
+/* empty state icon */
+.empty-state .es-icon{font-size:40px;color:var(--muted)}
+/* sidebar carets */
+.lbl-caret i{font-size:10px}
+/* statusbar inline icons */
+.statusbar i{font-size:10px}
+/* modal headers */
+.modal h3 i{color:var(--blue);margin-right:4px}
+/* pat badge */
+.pat-badge{color:var(--yellow)}
+
+/* ── settings modal tabs (spec TODO 9.3: Generale / Provider & PAT / Campi Custom) ── */
+.modal-tabbed{padding-top:0}
+.modal-wide{width:900px}
+.capacity-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px;margin-top:8px}
+.capacity-table{border-collapse:collapse;font-size:11.5px;width:100%}
+.capacity-table th,.capacity-table td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--border);white-space:nowrap}
+.capacity-table th{background:var(--card);color:var(--muted);font-weight:600;position:sticky;top:0}
+.capacity-table td:first-child,.capacity-table th:first-child{text-align:left;position:sticky;left:0;background:var(--surface);z-index:1;font-weight:600}
+.capacity-table th:first-child{background:var(--card);z-index:2}
+.settings-tabs{display:flex;gap:2px;margin:0 -24px 18px;padding:0 24px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1}
+.settings-tab{background:transparent;border:none;border-bottom:2px solid transparent;color:var(--muted);padding:12px 4px;margin-right:20px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.15s}
+.settings-tab:hover{color:var(--text)}
+.settings-tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.settings-tab-panel{animation:settings-tab-in .12s ease-out}
+@keyframes settings-tab-in{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+.provider-future{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px}
+
+/* ── other providers (spec TODO 7 real-provider phase): one collapsible card per
+   registered non-ado adapter, generated at runtime in setupOtherProvidersUI() ── */
+.other-providers{margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+.provider-card{border:1px solid var(--border);border-radius:8px;background:var(--card)}
+.provider-card-head{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;user-select:none}
+.provider-card-head:hover{background:var(--border)}
+.provider-card-name{font-size:13px;font-weight:700;flex:1}
+.provider-card-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.provider-card-dot.on{background:var(--green)}
+.provider-card-chevron{font-size:11px;color:var(--muted);transition:transform .15s}
+.provider-card.open .provider-card-chevron{transform:rotate(180deg)}
+.provider-card-add{padding:3px 7px;font-size:11px}
+.provider-card-body{display:none;padding:0 14px 14px}
+.provider-card.open .provider-card-body{display:block}
+.provider-card-body p{font-size:11px;color:var(--muted);margin:0 0 10px;line-height:1.6}
+.provider-card-body label{display:block;font-size:11px;color:var(--muted);font-weight:600;margin:0 0 4px}
+.provider-card-body input{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:7px 10px;border-radius:6px;font-size:12.5px;outline:none;margin-bottom:10px;font-family:ui-monospace,'JetBrains Mono',monospace}
+.provider-card-body input:focus{border-color:var(--blue)}
+.provider-card-status{font-size:11px;margin-bottom:10px}
+.query-list{margin-bottom:8px}
+.query-row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.query-row input{margin-bottom:0;flex:1}
+.query-row-remove{padding:5px 9px;flex-shrink:0}
+.query-list-add{font-size:11px;padding:4px 9px;margin-bottom:10px}
+
+/* ── first-run wizard (spec TODO 9.1) ── */
+.wizard-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1100;display:flex;align-items:center;justify-content:center;padding:24px}
+.wizard-panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px 30px;width:560px;max-width:100%;max-height:calc(100vh - 48px);overflow-y:auto;box-shadow:0 24px 70px rgba(0,0,0,.65)}
+.wizard-header{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.wizard-header img{width:44px;height:44px;border-radius:10px;flex-shrink:0}
+.wizard-title{font-size:18px;font-weight:800}
+.wizard-sub{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.5}
+.wizard-step{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.wizard-step:last-of-type{border-bottom:none;padding-bottom:0}
+.wizard-step-title{font-size:13px;font-weight:700;margin-bottom:6px;color:var(--blue)}
+.wizard-step-body{font-size:12px;color:var(--muted);line-height:1.7}
+.wizard-step-body strong{color:var(--text)}
+.wizard-org-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
+.wizard-org-badge{font-size:11px;color:var(--muted);background:var(--card);border:1px solid var(--border);border-radius:6px;padding:5px 9px;display:inline-flex;align-items:center;gap:6px}
+.wizard-org-badge b{color:var(--text)}
+.wizard-step input{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:6px;font-size:13px;font-family:ui-monospace,'JetBrains Mono',monospace;outline:none;margin-top:10px;letter-spacing:.03em}
+.wizard-step input:focus{border-color:var(--blue)}
+#wizardStatusHint{color:var(--red)}
+
+/* ── RTL (Arabic) — mirror UI chrome, but the Gantt timeline always reads chronologically
+   left-to-right regardless of language (spec TODO 9.2) ── */
+html.lang-rtl body{direction:rtl}
+html.lang-rtl .canvas-area,html.lang-rtl .track-labels,html.lang-rtl .statusbar{direction:ltr}
+html.lang-rtl .track-label{padding:0 10px 0 8px}
+html.lang-rtl .label-header,html.lang-rtl .create-context,html.lang-rtl .wizard-org-row{direction:ltr;text-align:left}
+html.lang-rtl .modal,html.lang-rtl .wizard-panel{text-align:right}
+html.lang-rtl .modal-btns{justify-content:flex-start}
+
+/* ── Help modal (spec TODO 11; redesigned in TODO 51) ──
+   Was a 720px column of 12.5px muted text — legible only if you leaned in, and with ~20
+   sections it scrolled forever with no index. Now: a wide two-column layout (sticky nav +
+   reading column), body text at 14px on a 1.75 line-height in the FULL text color (the
+   muted gray is kept for secondary notes only), and a live search that filters sections. */
+.help-modal{width:1080px;max-width:calc(100vw - 40px);padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 40px)}
+.help-modal-head{display:flex;align-items:center;gap:16px;padding:18px 24px;border-bottom:1px solid var(--border);flex-shrink:0}
+.help-modal-head h3{font-size:17px;margin:0;white-space:nowrap}
+.help-search{position:relative;flex:1;display:flex;align-items:center;max-width:420px;margin-left:auto}
+.help-search i{position:absolute;left:11px;color:var(--muted);font-size:12px;pointer-events:none}
+/* Specificity note: `.modal input:not([type=checkbox])` (monospace, 12px bottom margin,
+   symmetric padding) would otherwise win over a plain `.help-search input` and leave the
+   text running under the magnifier icon — hence the extra `.help-modal` qualifier. */
+.help-modal .help-search input{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 30px 8px 32px;border-radius:8px;font-size:13px;outline:none;font-family:inherit;letter-spacing:normal;margin-bottom:0}
+.help-modal .help-search input:focus{border-color:var(--blue)}
+.help-search-clear{position:absolute;right:6px;background:none;border:none;color:var(--muted);cursor:pointer;padding:4px 6px;font-size:12px}
+.help-search-clear:hover{color:var(--text)}
+.help-modal-layout{display:flex;min-height:0;flex:1}
+.help-nav{width:236px;flex-shrink:0;border-right:1px solid var(--border);overflow-y:auto;padding:14px 10px 22px;display:flex;flex-direction:column;gap:2px}
+.help-nav-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:7px;font-size:12.5px;color:var(--muted);cursor:pointer;border:none;background:none;text-align:left;font-family:inherit;line-height:1.35;width:100%}
+.help-nav-item i{width:15px;text-align:center;font-size:12px;flex-shrink:0;opacity:.85}
+.help-nav-item:hover{background:var(--card);color:var(--text)}
+.help-nav-item.active{background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue);font-weight:600}
+.help-modal-body{overflow-y:auto;padding:24px 30px 36px;display:flex;flex-direction:column;gap:26px;flex:1;scroll-behavior:smooth}
+.help-section{display:flex;gap:16px;align-items:flex-start;scroll-margin-top:12px}
+.help-section-icon{width:42px;height:42px;border-radius:11px;background:color-mix(in srgb,var(--blue) 14%,var(--card));color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.help-section h4{font-size:15.5px;font-weight:700;margin:6px 0 8px}
+.help-section p{font-size:14px;color:var(--text);line-height:1.75;margin:0;max-width:64ch}
+.help-shot{display:block;max-width:100%;margin-top:12px;border-radius:8px;border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.help-no-results{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px;padding:18px 4px}
+html.lang-rtl .help-modal-head{flex-direction:row-reverse}
+html.lang-rtl .help-nav{border-right:none;border-left:1px solid var(--border)}
+html.lang-rtl .help-nav-item{text-align:right}
+
+/* Bar legend inside the guide — CSS swatches, not a screenshot, so they follow the theme */
+/* Anteprima palette barre in Impostazioni (spec TODO 52) */
+.palette-preview{display:flex;gap:3px;margin-top:8px;flex-wrap:wrap}
+.palette-swatch{width:20px;height:12px;border-radius:3px;border:1px solid var(--border)}
+
+.help-legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:9px 18px;margin-top:14px}
+.hl-item{display:flex;align-items:center;gap:10px;font-size:12.8px;color:var(--text);line-height:1.45}
+.hl-swatch{width:52px;height:16px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px}
+.hl-bar{background:#38bdf8b3;box-shadow:inset 3px 0 0 #22c55e}
+.hl-container{background:#a78bfa33;border:1.5px dashed #a78bfacc}
+.hl-overrun{background:#ef444426;border:1px dashed #ef444488;color:#ef4444}
+.hl-placeholder{background:linear-gradient(90deg,#38bdf8b3,#38bdf805);border:1.5px dashed #38bdf899}
+.hl-target{background:#38bdf818;border:1px dashed #38bdf866;color:#38bdf8}
+.hl-milestone{background:none;color:#a78bfa;font-size:13px}
+.hl-baseline{background:#94a3b833;border:1.5px dashed #94a3b8aa}
+.hl-critical{background:#38bdf866;border:2.5px solid #f97316}
+.hl-progress{background:#00000055;box-shadow:inset 30px 0 0 #22c55e}
+.hl-dep{background:none;color:#94a3b8;font-size:12px}
+.help-legend-note{margin-top:12px !important;font-size:12.8px !important;color:var(--muted) !important;font-style:italic}
+
+/* ── Guided tour (spec TODO 11) — spotlight via a huge box-shadow "hole" ── */
+.tour-overlay{position:fixed;inset:0;z-index:1300;pointer-events:none}
+.tour-spotlight{position:fixed;border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.65);transition:top .25s ease,left .25s ease,width .25s ease,height .25s ease;pointer-events:none}
+.tour-popup{position:fixed;z-index:1301;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;width:280px;box-shadow:0 12px 34px rgba(0,0,0,.45);pointer-events:auto;transition:top .25s ease,left .25s ease}
+.tour-popup-step{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.tour-popup h4{font-size:13.5px;font-weight:700;margin:0 0 6px}
+.tour-popup p{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 14px}
+.tour-popup-btns{display:flex;justify-content:space-between;gap:8px}
+
+/* ── Donation modal (spec TODO 11) ── */
+.donation-modal{width:400px}
+.donation-amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 4px}
+.donation-amount{justify-content:center;font-weight:700;font-size:14px;padding:10px 8px}
+.donation-amount:hover{background:var(--red);border-color:var(--red);color:#fff}

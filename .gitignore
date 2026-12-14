@@ -1,0 +1,29 @@
+# Dependencies & build output
+node_modules/
+dist/
+bin/
+logs/
+*.log
+
+# Release binaries (published as GitHub Releases, not in git)
+website/updates/*.zip
+rcedit.exe
+
+# Local / private material — never publish
+Devops Time References/
+graphify-out/
+.claude/
+.env
+.env.*
+secret.json
+
+# OS
+.DS_Store
+
+# Marketing website: kept in a separate private repo (ScientistMe/gantt-ai-site), deployed to gantt-ai.fly.dev
+website/
+
+# Legacy pre-port prototype and original port spec (kept locally, in git history up to the first commit)
+Gantt_V3.html
+startGanttV3.sh
+NEUTRALINO-PORT-SPEC.md

@@ -1,0 +1,26 @@
+{
+  "name": "gantt-ai",
+  "version": "1.17.45",
+  "description": "Gantt AI — Live Gantt visualizer for Azure DevOps (Epic → Feature → User Story) with drag-to-edit dates",
+  "main": "resources/index.html",
+  "scripts": {
+    "start": "neu run",
+    "build": "neu build",
+    "update": "neu update"
+  },
+  "keywords": [
+    "neutralino",
+    "azure-devops",
+    "gantt",
+    "project-management"
+  ],
+  "author": "Daniele Ciattaglia",
+  "license": "MIT",
+  "devDependencies": {
+    "@neutralinojs/neu": "^11.7.2",
+    "sharp": "^0.35.3"
+  },
+  "overrides": {
+    "uuid": "9.0.1"
+  }
+}

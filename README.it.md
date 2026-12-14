@@ -1,0 +1,53 @@
+# Gantt AI
+
+**Visualizzatore Gantt live per Azure DevOps** — applicazione desktop Neutralino.js.
+
+Gerarchia **Epic → Feature → User Story** renderizzata su canvas, con rollup
+effort/consuntivato a cascata dai Task, filtri Project → Epic → State, e
+**drag&drop delle barre** che scrive Start/Finish/Target direttamente su ADO.
+
+App gemella di **DevOps Time** (stesse convenzioni, stesso sistema di build/logging).
+
+## Avvio rapido
+
+```bash
+npm install          # solo la prima volta (CLI neu)
+npx neu run          # sviluppo
+```
+
+Al primo avvio: bottone **⚙️** → incolla un PAT Azure DevOps con scope
+`Work Items (Read)` (`Read & Write` per il drag&drop delle date) → **💾 Salva & Carica**.
+
+## Build distribuzione
+
+```bash
+./build-package.sh          # macOS/Linux — bump patch + ZIP in dist/
+./build-package.sh minor    # bump feature
+.\build-package.ps1         # Windows (applica icona/metadati exe via rcedit)
+```
+
+## Scorciatoie
+
+| Comando | Azione |
+|---|---|
+| Ctrl+scroll | Zoom timeline (centrato sul cursore) |
+| Alt+scroll | Zoom verticale righe |
+| Shift+scroll | Pan orizzontale |
+| Ctrl+drag | Pan orizzontale |
+| Drag bordo/corpo barra | Modifica Start / Finish / entrambe (su ADO) |
+| Drag diamante 🎯 | Modifica Target date (su ADO) |
+| Doppio click riga sidebar | Apri work item su Azure DevOps |
+| **Ctrl+Shift+D** | Toggle debug mode (log estesi su file) |
+
+## Dati locali
+
+`~/Library/Application Support/Gantt AI/` (macOS) · `%APPDATA%/Gantt AI/` (Windows):
+`settings.json` (preferenze), `cache.json` (ultimo fetch), `secret.json` (PAT offuscato),
+`logs/app.log`.
+
+## Documentazione
+
+- [docs/STRUTTURA_PROGETTO.md](docs/STRUTTURA_PROGETTO.md) — architettura e moduli
+- [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md) — note di rilascio
+- [docs/BACKLOG.md](docs/BACKLOG.md) — TODO futuri (spec §8)
+- [.github/agents/gantt-ai-expert.agent.md](.github/agents/gantt-ai-expert.agent.md) — agente esperto

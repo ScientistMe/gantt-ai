@@ -1,0 +1,30 @@
+<!-- Gantt AI app icon — family style shared with DevOps Time (rounded rect + gradient) -->
+<svg width="256" height="256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4f91f0;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1d3557;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="sparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#fbbf24;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#fb923c;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="256" height="256" rx="40" fill="url(#bgGrad)"/>
+
+  <!-- Timeline "today" line -->
+  <line x1="150" y1="40" x2="150" y2="216" stroke="#ffffff" stroke-opacity="0.35" stroke-width="4" stroke-dasharray="8 8"/>
+
+  <!-- Gantt bars (white, rounded, staggered like the app) -->
+  <rect x="36"  y="56"  width="132" height="28" rx="10" fill="#ffffff" opacity="0.95"/>
+  <rect x="60"  y="100" width="104" height="28" rx="10" fill="#b5ead7" opacity="0.95"/>
+  <rect x="84"  y="144" width="120" height="28" rx="10" fill="#a8d8ea" opacity="0.95"/>
+
+  <!-- Target diamond on the last bar -->
+  <path d="M 214 158 L 226 172 L 214 186 L 202 172 Z" fill="#ffd6a5"/>
+
+  <!-- AI spark (4-point star), bottom-left -->
+  <path d="M 62 178 L 70 198 L 90 206 L 70 214 L 62 234 L 54 214 L 34 206 L 54 198 Z" fill="url(#sparkGrad)"/>
+</svg>

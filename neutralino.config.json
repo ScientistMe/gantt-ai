@@ -1,0 +1,56 @@
+{
+  "applicationId": "com.ganttai.app",
+  "version": "1.17.45",
+  "defaultMode": "window",
+  "port": 0,
+  "documentRoot": "/resources/",
+  "url": "/",
+  "enableServer": true,
+  "enableNativeAPI": true,
+  "tokenSecurity": "one-time",
+  "logging": {
+    "enabled": false,
+    "writeToLogFile": false
+  },
+  "nativeAllowList": [
+    "app.*",
+    "os.*",
+    "debug.*",
+    "storage.*",
+    "filesystem.*",
+    "window.*",
+    "events.*",
+    "computer.*",
+    "clipboard.*"
+  ],
+  "globalVariables": {
+    "APP_NAME": "Gantt AI",
+    "APP_VERSION": "1.17.45"
+  },
+  "modes": {
+    "window": {
+      "title": "Gantt AI",
+      "width": 1500,
+      "height": 920,
+      "minWidth": 1100,
+      "minHeight": 650,
+      "fullScreen": false,
+      "alwaysOnTop": false,
+      "icon": "/resources/icons/appIcon.png",
+      "enableInspector": false,
+      "borderless": false,
+      "maximize": false,
+      "hidden": false,
+      "resizable": true,
+      "exitProcessOnClose": false
+    }
+  },
+  "cli": {
+    "binaryName": "gantt-ai",
+    "resourcesPath": "/resources/",
+    "extensionsPath": "/extensions/",
+    "clientLibrary": "/resources/js/neutralino.js",
+    "binaryVersion": "4.14.1",
+    "clientVersion": "3.12.0"
+  }
+}

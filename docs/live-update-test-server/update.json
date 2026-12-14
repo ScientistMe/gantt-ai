@@ -1,0 +1,17 @@
+{
+  "app": {
+    "version": "99.0.0",
+    "notesUrl": "http://localhost:8791/v99.0.0-[LANG].html",
+    "packages": {
+      "darwin": "http://localhost:8791/gantt-ai-update-darwin.zip",
+      "win32": "http://localhost:8791/gantt-ai-update-win32.zip",
+      "linux": "http://localhost:8791/gantt-ai-update-linux.zip"
+    },
+    "isUpdaterPackage": false
+  },
+  "updater": {
+    "version": "1.0.0",
+    "scripts": {},
+    "isUpdaterPackage": true
+  }
+}

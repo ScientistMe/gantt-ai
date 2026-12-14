@@ -1,6 +1,8 @@
 # Gantt AI
 
-**Visualizzatore Gantt live per Azure DevOps** — applicazione desktop Neutralino.js.
+**Gantt live per Azure DevOps, Jira, GitLab e altri provider** — applicazione desktop Neutralino.js, open source (MIT).
+
+Sito: https://scientistme.github.io/gantt-ai/ · Sostieni il progetto: https://paypal.me/upper81
 
 Gerarchia **Epic → Feature → User Story** renderizzata su canvas, con rollup
 effort/consuntivato a cascata dai Task, filtri Project → Epic → State, e

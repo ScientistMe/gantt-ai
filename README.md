@@ -10,7 +10,7 @@ A free, open-source desktop app (macOS · Windows · Linux) that turns your Azur
 GitLab, GitHub Issues, Linear, Trello, YouTrack, ClickUp or Shortcut backlog into one interactive
 timeline, and writes every change back to your tracker.
 
-[Website & demo](https://gantt-ai.fly.dev) · [Download](https://github.com/ScientistMe/gantt-ai/releases/latest) · [Release notes](docs/RELEASE_NOTES.md) · [Italiano](README.it.md)
+[Website](https://scientistme.github.io/gantt-ai/) · [Download](https://github.com/ScientistMe/gantt-ai/releases/latest) · [Release notes](docs/RELEASE_NOTES.md) · [Support ♥](https://paypal.me/upper81) · [Italiano](README.it.md)
 
 <img src="docs/assets/demo-hero.gif" alt="Gantt AI demo" width="900">
 
@@ -70,7 +70,13 @@ Each provider is a single module in `resources/js/` (`ado.js`, `jira.js`, `gitla
 - The app sends an **anonymous** usage ping (app version, OS platform and coarse event names such as
   "app launched") to a self-hosted [Umami](https://umami.is) instance. No user IDs, no organisation
   names, no work-item data. See `trackAppEvent` in [resources/js/app.js](resources/js/app.js).
-- Update checks read a public manifest from `gantt-ai.fly.dev`.
+- Update checks read a public manifest from `gantt-ai.fly.dev`, which also hosts the anonymous statistics.
+
+## Support
+
+Gantt AI is free and will stay free. If it saves you time, you can support its development with a
+small donation on [PayPal](https://paypal.me/upper81). The app has the same option behind the ♥ button.
+Starring the repo and telling your team about it helps too.
 
 ## Contributing
 
